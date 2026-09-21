@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clase 02 — ¿Qué es la Informática? Hardware, Software y Encendido Correcto</title>
+<meta name="description" content="Clase 02 del curso Autonomía Digital Personal — Prof. Juan Gabriel Mollo. Teoría, diapositivas, práctica y quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  // Configuración de Tailwind: tipografías Poppins (títulos) e Inter (texto)
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['Poppins', 'sans-serif'],
+          sans: ['Inter', 'sans-serif']
+        }
+      }
+    }
+  };
+</script>
+<style>
+  html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+  body { font-family: 'Inter', sans-serif; }
+  .font-display { font-family: 'Poppins', sans-serif; }
+
+  /* Foco visible para navegación con teclado */
+  a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+    outline: 3px solid #7e22ce;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* --- Diapositivas: el texto escala con el ancho del visor (también en pantalla completa) --- */
+  .deck { container-type: inline-size; }
+  .slide { font-size: 1.6cqw; }
+  .slide h3 { font-size: 3.1em; line-height: 1.1; }
+  .slide li, .slide p { font-size: 1.45em; line-height: 1.55; }
+  .slide .portada-titulo { font-size: 4.2em; line-height: 1.05; }
+  .slide .portada-sub { font-size: 1.9em; }
+  .slide .portada-pie { font-size: 1.25em; }
+  /* En el celular, una caja 16:9 dejaría el texto en ~10 px: ilegible.
+     Por eso liberamos la altura y usamos tamaños fijos cómodos de leer.
+     Desde tablet en adelante (y en el proyector) vuelve el 16:9 exacto. */
+  @media (max-width: 639px) {
+    /* Usamos el id para tener prioridad sobre las clases de Tailwind */
+    #lienzo { aspect-ratio: auto; }
+    #lienzo .slide {
+      position: relative;
+      font-size: 1rem;
+      padding-top: 1.75rem;
+      padding-bottom: 1.75rem;
+      min-height: 15rem;
+    }
+    #lienzo .slide h3 { font-size: 1.65em; }
+    #lienzo .slide li, #lienzo .slide p { font-size: 1.05em; }
+    #lienzo .slide .portada-titulo { font-size: 2.1em; }
+    #lienzo .slide .portada-sub { font-size: 1.15em; }
+    #lienzo .slide .portada-pie { font-size: .95em; }
+  }
+
+  /* Paso de la práctica tachado al completarlo */
+  .paso-hecho .paso-texto { text-decoration: line-through; color: #94a3b8; }
+  .paso-texto { transition: color .25s ease, text-decoration-color .25s ease; }
+
+  /* Acordeón de la práctica */
+  details > summary { list-style: none; cursor: pointer; }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] .flecha-acordeon { transform: rotate(180deg); }
+
+  /* --- Impresión --- */
+  @media print {
+    .no-print { display: none !important; }
+    body { background: #fff !important; }
+    .rompe-pagina { break-inside: avoid; }
+    a[href]::after { content: ""; }
+  }
+  /* Modo "imprimir solo mi ficha de práctica" */
+  @media print {
+    body.solo-practica .no-ficha { display: none !important; }
+    body.solo-practica #practica { background: #fff !important; }
+    body.solo-practica #practica details { display: block !important; }
+    /* Los datos escritos deben verse en el papel */
+    body.solo-practica .campo {
+      background: #fff !important;
+      border-bottom: 1px solid #475569 !important;
+    }
+  }
+
+  /* --- Visor a pantalla completa: la diapositiva se centra y ocupa todo --- */
+  #visor:fullscreen { display: flex; align-items: center; justify-content: center; background: #0f172a; }
+  #visor:fullscreen #lienzo { width: min(100vw, calc(100vh * 16 / 9)); }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-700">
+
+<!-- Barra de progreso de lectura -->
+<div class="fixed top-0 left-0 w-full h-1 bg-transparent z-50 no-print" aria-hidden="true">
+  <div id="progreso-lectura" class="h-full bg-purple-600 w-0 transition-[width] duration-150"></div>
+</div>
+
+<!-- ============================ HERO ============================ -->
+<header class="no-ficha bg-gradient-to-br from-purple-600 to-cyan-500 text-white">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20 text-center">
+    <p class="font-display font-semibold tracking-widest uppercase text-white/80 text-sm sm:text-base">Clase 02</p>
+    <h1 class="font-display font-extrabold text-3xl sm:text-5xl leading-tight mt-3">¿Qué es la Informática?</h1>
+    <p class="font-display text-xl sm:text-2xl text-white/95 mt-3">Hardware, Software y Encendido Correcto</p>
+    <p class="mt-5 text-white/90 text-base sm:text-lg">Bloque 1: Fundamentos de Informática y Windows</p>
+    <p class="text-white/90 text-base sm:text-lg font-semibold">Prof. Juan Gabriel Mollo</p>
+
+    <ul class="mt-9 flex flex-wrap justify-center gap-3">
+      <li><a href="#teoria" class="inline-block bg-white/15 hover:bg-white/25 ring-1 ring-white/30 rounded-full px-5 py-2 text-base sm:text-lg font-semibold transition hover:-translate-y-1">📘 Teoría</a></li>
+      <li><a href="#diapositivas" class="inline-block bg-white/15 hover:bg-white/25 ring-1 ring-white/30 rounded-full px-5 py-2 text-base sm:text-lg font-semibold transition hover:-translate-y-1">🖥️ Diapositivas</a></li>
+      <li><a href="#practica" class="inline-block bg-white/15 hover:bg-white/25 ring-1 ring-white/30 rounded-full px-5 py-2 text-base sm:text-lg font-semibold transition hover:-translate-y-1">🛠️ Práctica</a></li>
+      <li><a href="#quiz" class="inline-block bg-white/15 hover:bg-white/25 ring-1 ring-white/30 rounded-full px-5 py-2 text-base sm:text-lg font-semibold transition hover:-translate-y-1">❓ Quiz</a></li>
+    </ul>
+  </div>
+</header>
+
+<!-- ============================ NAVEGACIÓN ============================ -->
+<nav class="no-ficha sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm no-print" aria-label="Secciones de la clase">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6">
+    <div class="flex items-center justify-between h-16">
+      <span class="font-display font-bold text-purple-700 text-lg">Clase 02</span>
+
+      <ul class="hidden md:flex items-center gap-1">
+        <li><a href="#teoria" class="px-4 py-2 rounded-full font-semibold text-slate-700 hover:text-purple-700 hover:bg-purple-50 transition">📘 Teoría</a></li>
+        <li><a href="#diapositivas" class="px-4 py-2 rounded-full font-semibold text-slate-700 hover:text-purple-700 hover:bg-purple-50 transition">🖥️ Diapositivas</a></li>
+        <li><a href="#practica" class="px-4 py-2 rounded-full font-semibold text-slate-700 hover:text-purple-700 hover:bg-purple-50 transition">🛠️ Práctica</a></li>
+        <li><a href="#quiz" class="px-4 py-2 rounded-full font-semibold text-slate-700 hover:text-purple-700 hover:bg-purple-50 transition">❓ Quiz</a></li>
+      </ul>
+
+      <button id="btn-menu" class="md:hidden p-2 rounded-lg text-purple-700 hover:bg-purple-50 transition" aria-label="Abrir el menú de secciones" aria-expanded="false" aria-controls="menu-movil">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+
+    <ul id="menu-movil" class="hidden md:hidden pb-4 space-y-1">
+      <li><a href="#teoria" class="block px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-purple-50 hover:text-purple-700 transition">📘 Teoría</a></li>
+      <li><a href="#diapositivas" class="block px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-purple-50 hover:text-purple-700 transition">🖥️ Diapositivas</a></li>
+      <li><a href="#practica" class="block px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-purple-50 hover:text-purple-700 transition">🛠️ Práctica</a></li>
+      <li><a href="#quiz" class="block px-4 py-3 rounded-xl font-semibold text-slate-700 hover:bg-purple-50 hover:text-purple-700 transition">❓ Quiz</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============================ TEORÍA ============================ -->
+<section id="teoria" class="no-ficha max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20 scroll-mt-20">
+  <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-purple-700 flex items-center gap-3 mb-10">
+    <span class="text-4xl sm:text-5xl" aria-hidden="true">📘</span> Teoría
+  </h2>
+
+  <!-- ---------- 1 ---------- -->
+  <article class="bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-purple-600 p-6 sm:p-8 mb-8 transition hover:shadow-md rompe-pagina">
+    <h3 class="flex items-start gap-4 mb-5">
+      <span class="shrink-0 w-11 h-11 rounded-full bg-purple-600 text-white font-display font-bold text-xl flex items-center justify-center shadow">1</span>
+      <span class="font-display text-2xl sm:text-3xl font-bold text-purple-700 leading-tight self-center">¿Qué es la informática?</span>
+    </h3>
+
+    <p class="text-lg leading-relaxed max-w-3xl">La palabra <strong>informática</strong> nace de unir dos términos: <strong>INFORmación</strong> y auto<strong>MÁTICA</strong>. Es la ciencia que estudia cómo <strong>procesar información de forma automática</strong> mediante máquinas: las computadoras.</p>
+
+    <p class="text-lg leading-relaxed max-w-3xl mt-4">Toda tarea informática sigue siempre el mismo ciclo de tres pasos:</p>
+
+    <ol class="mt-4 space-y-3 max-w-3xl">
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">1</span><span><strong>Entrada:</strong> ingresamos datos (escribimos, hacemos clic, sacamos una foto, hablamos al micrófono).</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">2</span><span><strong>Proceso:</strong> la computadora trabaja con esos datos (calcula, ordena, busca, compara).</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">3</span><span><strong>Salida:</strong> nos devuelve un resultado útil (un texto en pantalla, un documento impreso, un sonido).</span></li>
+    </ol>
+
+    <div class="my-7 flex items-start gap-4 rounded-2xl bg-gradient-to-r from-purple-50 to-cyan-50 ring-1 ring-purple-100 p-5">
+      <span class="text-4xl sm:text-5xl leading-none shrink-0" aria-hidden="true">🍳</span>
+      <p class="text-lg leading-relaxed"><strong>Pensalo como una cocina.</strong> Los <strong>datos</strong> son los ingredientes sueltos: harina, huevos, leche. Por sí solos no son una comida. El <strong>proceso</strong> es la receta y la cocción. La <strong>información</strong> es el plato terminado, listo para servir. Una computadora es una cocina ultrarrápida: recibe ingredientes, los procesa y entrega platos en segundos.</p>
+    </div>
+
+    <p class="text-lg leading-relaxed max-w-3xl"><strong>Dato vs. Información:</strong> un dato aislado ("15.000") no dice nada. Cuando lo procesamos y le damos contexto ("La factura de luz de marzo es de $15.000"), se transforma en información que nos sirve para decidir.</p>
+
+    <div class="my-7 flex items-start gap-4 rounded-2xl bg-gradient-to-r from-purple-50 to-cyan-50 ring-1 ring-purple-100 p-5">
+      <span class="text-4xl sm:text-5xl leading-none shrink-0" aria-hidden="true">📱</span>
+      <p class="text-lg leading-relaxed"><strong>Ya usás una computadora todos los días.</strong> Tu <strong>celular es una computadora</strong>: tiene procesador, memoria, almacenamiento, pantalla y programas (las "apps"). Todo lo que ya sabés hacer en el celular es informática. En este curso trasladamos esa experiencia a la computadora de escritorio o notebook, que suma una pantalla más grande, un teclado físico y mayor comodidad para escribir, organizar documentos y hacer trámites.</p>
+    </div>
+  </article>
+
+  <!-- ---------- 2 ---------- -->
+  <article class="bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-purple-600 p-6 sm:p-8 mb-8 transition hover:shadow-md rompe-pagina">
+    <h3 class="flex items-start gap-4 mb-5">
+      <span class="shrink-0 w-11 h-11 rounded-full bg-purple-600 text-white font-display font-bold text-xl flex items-center justify-center shadow">2</span>
+      <span class="font-display text-2xl sm:text-3xl font-bold text-purple-700 leading-tight self-center">Hardware y Software: el cuerpo y la mente</span>
+    </h3>
+
+    <p class="text-lg leading-relaxed max-w-3xl">Toda computadora está formada por dos grandes componentes que funcionan juntos:</p>
+
+    <div class="overflow-x-auto my-6 rounded-xl ring-1 ring-slate-200">
+      <table class="min-w-full text-left">
+        <thead class="bg-purple-600 text-white font-display">
+          <tr><th class="px-4 py-3"></th><th class="px-4 py-3">Hardware</th><th class="px-4 py-3">Software</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 text-base sm:text-lg">
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold">¿Qué es?</td><td class="px-4 py-3">La parte <strong>física</strong>: todo lo que se puede tocar</td><td class="px-4 py-3">La parte <strong>lógica</strong>: los programas e instrucciones</td></tr>
+          <tr class="bg-cyan-50"><td class="px-4 py-3 font-semibold">Ejemplos</td><td class="px-4 py-3">Monitor, teclado, mouse, cables, procesador</td><td class="px-4 py-3">Windows, Google Chrome, WhatsApp, Word</td></tr>
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold">Si falla...</td><td class="px-4 py-3">Se repara o se reemplaza una pieza</td><td class="px-4 py-3">Se reinstala o se actualiza el programa</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="my-7 flex items-start gap-4 rounded-2xl bg-gradient-to-r from-purple-50 to-cyan-50 ring-1 ring-purple-100 p-5">
+      <span class="text-4xl sm:text-5xl leading-none shrink-0" aria-hidden="true">🧍</span>
+      <p class="text-lg leading-relaxed"><strong>Imaginá el cuerpo humano.</strong> El <strong>hardware</strong> es el cuerpo: los ojos, las manos, el cerebro como órgano. El <strong>software</strong> son los conocimientos y habilidades: saber leer, saber manejar, saber cocinar. Un cuerpo sin conocimientos no puede hacer nada útil, y los conocimientos necesitan un cuerpo para ponerse en práctica.</p>
+    </div>
+
+    <div class="my-6 flex items-start gap-3 rounded-xl bg-cyan-50 border-l-4 border-cyan-500 p-4 sm:p-5">
+      <span class="text-2xl shrink-0" aria-hidden="true">💡</span>
+      <p class="text-lg leading-relaxed"><strong>Regla práctica:</strong> si lo podés patear, es hardware. Si solo lo podés insultar, es software. 😄</p>
+    </div>
+  </article>
+
+  <!-- ---------- 3 ---------- -->
+  <article class="bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-purple-600 p-6 sm:p-8 mb-8 transition hover:shadow-md rompe-pagina">
+    <h3 class="flex items-start gap-4 mb-5">
+      <span class="shrink-0 w-11 h-11 rounded-full bg-purple-600 text-white font-display font-bold text-xl flex items-center justify-center shadow">3</span>
+      <span class="font-display text-2xl sm:text-3xl font-bold text-purple-700 leading-tight self-center">Unidades de medida: ¿cuánto "pesa" la información?</span>
+    </h3>
+
+    <p class="text-lg leading-relaxed max-w-3xl">Antes de hablar de memorias y discos, necesitamos entender <strong>cómo se mide</strong> la información, porque todas las características de una computadora se expresan en estas unidades.</p>
+
+    <p class="text-lg leading-relaxed max-w-3xl mt-4">La computadora solo entiende dos estados: <strong>encendido (1)</strong> y <strong>apagado (0)</strong>. Cada uno de esos valores es un <strong>bit</strong>, la unidad mínima de información. Agrupando bits se forman unidades cada vez más grandes:</p>
+
+    <div class="overflow-x-auto my-6 rounded-xl ring-1 ring-slate-200">
+      <table class="min-w-full text-left">
+        <thead class="bg-purple-600 text-white font-display">
+          <tr><th class="px-4 py-3">Unidad</th><th class="px-4 py-3">Equivale a</th><th class="px-4 py-3">Ejemplo concreto</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 text-base sm:text-lg">
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold whitespace-nowrap">bit (b)</td><td class="px-4 py-3 whitespace-nowrap">Un 0 o un 1</td><td class="px-4 py-3">Una lamparita: prendida o apagada</td></tr>
+          <tr class="bg-cyan-50"><td class="px-4 py-3 font-semibold whitespace-nowrap">Byte (B)</td><td class="px-4 py-3 whitespace-nowrap">8 bits</td><td class="px-4 py-3">Una letra, como la "A"</td></tr>
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold whitespace-nowrap">Kilobyte (KB)</td><td class="px-4 py-3 whitespace-nowrap">1.024 Bytes</td><td class="px-4 py-3">Un mail de texto simple (≈ 2 a 10 KB)</td></tr>
+          <tr class="bg-cyan-50"><td class="px-4 py-3 font-semibold whitespace-nowrap">Megabyte (MB)</td><td class="px-4 py-3 whitespace-nowrap">1.024 KB</td><td class="px-4 py-3">Una foto del celular (≈ 3 a 5 MB) · Una canción (≈ 4 MB) · Un libro de Kindle (≈ 1 a 3 MB)</td></tr>
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold whitespace-nowrap">Gigabyte (GB)</td><td class="px-4 py-3 whitespace-nowrap">1.024 MB</td><td class="px-4 py-3">Una película en HD (≈ 2 a 4 GB) · Windows instalado (≈ 25 GB)</td></tr>
+          <tr class="bg-cyan-50"><td class="px-4 py-3 font-semibold whitespace-nowrap">Terabyte (TB)</td><td class="px-4 py-3 whitespace-nowrap">1.024 GB</td><td class="px-4 py-3">Unas 250.000 fotos de celular</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="my-6 flex items-start gap-3 rounded-xl bg-purple-50 border-l-4 border-purple-600 p-4 sm:p-5">
+      <span class="text-2xl shrink-0" aria-hidden="true">📏</span>
+      <p class="text-lg leading-relaxed"><strong>Regla para hacer cuentas rápidas:</strong> cada unidad es aproximadamente <strong>1.000 veces</strong> la anterior. 1.000 KB ≈ 1 MB · 1.000 MB ≈ 1 GB · 1.000 GB ≈ 1 TB. Técnicamente son 1.024, pero para el día a día redondear a 1.000 alcanza.</p>
+    </div>
+
+    <div class="my-6 flex items-start gap-3 rounded-xl bg-white border-2 border-dashed border-cyan-400 p-4 sm:p-5">
+      <span class="text-2xl shrink-0" aria-hidden="true">🧩</span>
+      <p class="text-lg leading-relaxed"><strong>Ejemplo práctico:</strong> si tu celular tiene 128 GB y cada foto pesa 4 MB, ¿cuántas fotos entran? 128 GB ≈ 128.000 MB → 128.000 ÷ 4 = <strong>unas 32.000 fotos</strong> (en la práctica, menos, porque el sistema y las apps también ocupan lugar).</p>
+    </div>
+
+    <div class="my-6 rounded-xl bg-amber-50 border-l-4 border-amber-500 p-4 sm:p-5">
+      <p class="inline-flex items-center gap-2 bg-amber-500 text-white text-sm font-display font-semibold rounded-full px-3 py-1 mb-3">⚠️ Situación problemática</p>
+      <p class="text-lg leading-relaxed"><strong>"¡Me estafaron con el disco!"</strong> Comprás una notebook con <strong>512 GB</strong> y Windows muestra solo <strong>476 GB</strong>. No es una estafa: los fabricantes cuentan de a 1.000 y Windows cuenta de a 1.024. Esa diferencia de cálculo "hace desaparecer" unos 36 GB en papel. Es normal y le pasa a todos los equipos.</p>
+    </div>
+
+    <div class="my-6 flex items-start gap-3 rounded-xl bg-cyan-50 border-l-4 border-cyan-500 p-4 sm:p-5">
+      <span class="text-2xl shrink-0" aria-hidden="true">💡</span>
+      <p class="text-lg leading-relaxed"><strong>Consejo: no confundir MB con Mb.</strong> La <strong>B mayúscula</strong> es Byte; la <strong>b minúscula</strong> es bit. La velocidad de internet se mide en <strong>megabits por segundo (Mbps)</strong>. Por eso, con un plan de <strong>100 Mbps</strong> los archivos bajan a unos <strong>12,5 MB por segundo</strong> (100 ÷ 8). No es que el proveedor te dé menos velocidad: son unidades distintas.</p>
+    </div>
+  </article>
+
+  <!-- ---------- 4 ---------- -->
+  <article class="bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-purple-600 p-6 sm:p-8 mb-8 transition hover:shadow-md rompe-pagina">
+    <h3 class="flex items-start gap-4 mb-5">
+      <span class="shrink-0 w-11 h-11 rounded-full bg-purple-600 text-white font-display font-bold text-xl flex items-center justify-center shadow">4</span>
+      <span class="font-display text-2xl sm:text-3xl font-bold text-purple-700 leading-tight self-center">Las partes internas: dónde "piensa" y dónde "guarda" la computadora</span>
+    </h3>
+
+    <p class="text-lg leading-relaxed max-w-3xl">Dentro del gabinete (o debajo del teclado, en una notebook) hay tres piezas fundamentales. Son las que aparecen en cualquier publicidad de computadoras, así que conocerlas es clave para comprar bien.</p>
+
+    <h4 class="font-display text-xl sm:text-2xl font-semibold text-cyan-600 border-l-4 border-cyan-300 pl-3 mt-8 mb-3">a) Procesador (CPU): el cerebro</h4>
+
+    <p class="text-lg leading-relaxed max-w-3xl">Es la pieza que <strong>ejecuta todas las instrucciones</strong> y hace los cálculos. Cada clic, cada letra que escribís y cada video que mirás pasa por él.</p>
+
+    <p class="text-lg leading-relaxed max-w-3xl mt-4"><strong>¿Qué son los Hz?</strong> El procesador trabaja siguiendo un "pulso", como un metrónomo. Cada pulso es un <strong>ciclo</strong>, y en cada ciclo realiza operaciones básicas. La cantidad de ciclos por segundo se mide en <strong>Hercios (Hz)</strong>:</p>
+
+    <ul class="mt-4 space-y-2 max-w-3xl">
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="text-cyan-500 font-bold">•</span><span><strong>1 Hz</strong> = 1 ciclo por segundo</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="text-cyan-500 font-bold">•</span><span><strong>1 MHz (Megahercio)</strong> = 1 millón de ciclos por segundo</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="text-cyan-500 font-bold">•</span><span><strong>1 GHz (Gigahercio)</strong> = 1.000 millones de ciclos por segundo</span></li>
+    </ul>
+
+    <p class="text-lg leading-relaxed max-w-3xl mt-4">Un procesador de <strong>3 GHz</strong> realiza <strong>3.000 millones de ciclos por segundo</strong>. Los procesadores actuales van, en general, de 2 a 5 GHz.</p>
+
+    <div class="my-7 flex items-start gap-4 rounded-2xl bg-gradient-to-r from-purple-50 to-cyan-50 ring-1 ring-purple-100 p-5">
+      <span class="text-4xl sm:text-5xl leading-none shrink-0" aria-hidden="true">🥁</span>
+      <p class="text-lg leading-relaxed"><strong>Pensalo como un tambor.</strong> Los GHz indican qué tan rápido golpea el tambor que marca el ritmo del trabajo. A más golpes por segundo, más tareas se completan en el mismo tiempo.</p>
+    </div>
+
+    <p class="text-lg leading-relaxed max-w-3xl"><strong>¿Qué hace que un procesador sea rápido?</strong> Los GHz importan, pero <strong>no son lo único</strong>. La velocidad real depende de tres factores combinados:</p>
+
+    <ol class="mt-4 space-y-3 max-w-3xl">
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">1</span><span><strong>Frecuencia (GHz):</strong> la velocidad de cada ciclo.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">2</span><span><strong>Núcleos (cores):</strong> cuántas tareas puede hacer <strong>en paralelo</strong>. Un procesador de 8 núcleos es como tener 8 "mini cerebros" trabajando a la vez.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">3</span><span><strong>Generación:</strong> qué tan moderno es su diseño. Un procesador nuevo hace <strong>más trabajo por cada ciclo</strong> que uno viejo, aunque tenga los mismos GHz.</span></li>
+    </ol>
+
+    <div class="my-7 flex items-start gap-4 rounded-2xl bg-gradient-to-r from-purple-50 to-cyan-50 ring-1 ring-purple-100 p-5">
+      <span class="text-4xl sm:text-5xl leading-none shrink-0" aria-hidden="true">🧑‍🍳</span>
+      <p class="text-lg leading-relaxed"><strong>Imaginá un restaurante.</strong> Los <strong>GHz</strong> son la velocidad de cada cocinero. Los <strong>núcleos</strong> son la cantidad de cocineros en la cocina. La <strong>generación</strong> es la experiencia y las herramientas que tienen. Un solo cocinero muy rápido no le gana a ocho cocineros buenos con utensilios modernos cuando hay muchos pedidos a la vez.</p>
+    </div>
+
+    <p class="text-lg leading-relaxed max-w-3xl"><strong>¿Cómo se mide la rapidez real?</strong> Como los tres factores se combinan, para comparar procesadores de verdad se usan <strong>pruebas de rendimiento (benchmarks)</strong>: programas que ponen a trabajar al procesador y le asignan un puntaje. Sitios como <em>PassMark</em> o <em>Cinebench</em> publican rankings: <strong>a mayor puntaje, más rápido</strong>. Buscar en Google <em>"[modelo del procesador] benchmark"</em> es la forma más confiable de comparar dos equipos.</p>
+
+    <p class="text-lg leading-relaxed max-w-3xl mt-6"><strong>Escala de procesadores: de los más rápidos a los más lentos</strong><br>Intel y AMD son las dos grandes marcas. Sus líneas se corresponden aproximadamente así:</p>
+
+    <div class="overflow-x-auto my-6 rounded-xl ring-1 ring-slate-200">
+      <table class="min-w-full text-left">
+        <thead class="bg-purple-600 text-white font-display">
+          <tr><th class="px-4 py-3">Nivel</th><th class="px-4 py-3">Intel</th><th class="px-4 py-3">AMD</th><th class="px-4 py-3">Ideal para</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 text-base sm:text-lg">
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold whitespace-nowrap">🚀 Muy alto</td><td class="px-4 py-3">Core i9 / Core Ultra 9</td><td class="px-4 py-3">Ryzen 9</td><td class="px-4 py-3">Edición de video profesional, diseño 3D, juegos exigentes</td></tr>
+          <tr class="bg-cyan-50"><td class="px-4 py-3 font-semibold whitespace-nowrap">⚡ Alto</td><td class="px-4 py-3">Core i7 / Core Ultra 7</td><td class="px-4 py-3">Ryzen 7</td><td class="px-4 py-3">Uso profesional intenso, mucha multitarea, edición de fotos y video</td></tr>
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold whitespace-nowrap">✅ Medio</td><td class="px-4 py-3">Core i5 / Core Ultra 5</td><td class="px-4 py-3">Ryzen 5</td><td class="px-4 py-3">Trabajo de oficina fluido, muchas pestañas, uso cotidiano sin esperas</td></tr>
+          <tr class="bg-cyan-50"><td class="px-4 py-3 font-semibold whitespace-nowrap">🙂 Básico</td><td class="px-4 py-3">Core i3 / Core 3</td><td class="px-4 py-3">Ryzen 3</td><td class="px-4 py-3">Internet, correo, documentos, videollamadas</td></tr>
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold whitespace-nowrap">🐢 Muy básico</td><td class="px-4 py-3">Celeron, Pentium, Intel N100 / N200</td><td class="px-4 py-3">Athlon</td><td class="px-4 py-3">Tareas mínimas. Se sienten lentos con varias cosas abiertas</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="my-6 flex items-start gap-3 rounded-xl bg-purple-50 border-l-4 border-purple-600 p-4 sm:p-5">
+      <span class="text-2xl shrink-0" aria-hidden="true">📏</span>
+      <p class="text-lg leading-relaxed"><strong>Regla de la generación:</strong> el número del modelo indica qué tan nuevo es. En un <strong>Intel Core i5-1235U</strong>, los primeros dígitos (<strong>12</strong>) son la generación: 12.ª generación. En un <strong>AMD Ryzen 5 7530U</strong>, el primer dígito (<strong>7</strong>) indica la serie 7000. <strong>A mayor número, más moderno.</strong> Un Core i5 reciente puede superar a un Core i7 de hace ocho años.</p>
+    </div>
+
+    <div class="my-6 flex items-start gap-3 rounded-xl bg-cyan-50 border-l-4 border-cyan-500 p-4 sm:p-5">
+      <span class="text-2xl shrink-0" aria-hidden="true">💡</span>
+      <p class="text-lg leading-relaxed"><strong>Consejo sobre las letras finales:</strong> en notebooks, la <strong>U</strong> indica bajo consumo (más batería, rendimiento moderado) y la <strong>H</strong> indica alto rendimiento (más potencia, menos batería).</p>
+    </div>
+
+    <h4 class="font-display text-xl sm:text-2xl font-semibold text-cyan-600 border-l-4 border-cyan-300 pl-3 mt-8 mb-3">b) Memoria RAM: la mesa de trabajo</h4>
+
+    <p class="text-lg leading-relaxed max-w-3xl">Guarda lo que estás usando <strong>en este momento</strong>: el navegador abierto, el documento que escribís, la videollamada. Es muy rápida, pero <strong>temporal</strong>: al apagar la computadora, <strong>se borra</strong>. Se mide en <strong>GB</strong>.</p>
+
+    <ul class="mt-4 space-y-2 max-w-3xl">
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="text-cyan-500 font-bold">•</span><span><strong>4 GB:</strong> insuficiente hoy. El equipo se "arrastra" con dos o tres programas abiertos.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="text-cyan-500 font-bold">•</span><span><strong>8 GB:</strong> mínimo cómodo para uso personal.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="text-cyan-500 font-bold">•</span><span><strong>16 GB:</strong> holgado para multitarea y uso profesional.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="text-cyan-500 font-bold">•</span><span><strong>32 GB o más:</strong> edición de video, diseño y juegos.</span></li>
+    </ul>
+
+    <h4 class="font-display text-xl sm:text-2xl font-semibold text-cyan-600 border-l-4 border-cyan-300 pl-3 mt-8 mb-3">c) Almacenamiento: el archivero</h4>
+
+    <p class="text-lg leading-relaxed max-w-3xl">Es la <strong>memoria permanente</strong>: guarda tus archivos, fotos y programas aunque apagues el equipo. Se mide en <strong>GB</strong> o <strong>TB</strong>. Hay dos tecnologías:</p>
+
+    <div class="overflow-x-auto my-6 rounded-xl ring-1 ring-slate-200">
+      <table class="min-w-full text-left">
+        <thead class="bg-purple-600 text-white font-display">
+          <tr><th class="px-4 py-3"></th><th class="px-4 py-3">HDD (disco rígido)</th><th class="px-4 py-3">SSD (disco de estado sólido)</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 text-base sm:text-lg">
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold">Funcionamiento</td><td class="px-4 py-3">Disco que gira, con partes mecánicas</td><td class="px-4 py-3">Chips electrónicos, sin partes móviles</td></tr>
+          <tr class="bg-cyan-50"><td class="px-4 py-3 font-semibold">Velocidad</td><td class="px-4 py-3">Lento</td><td class="px-4 py-3">Entre 5 y 20 veces más rápido</td></tr>
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold">Encendido de Windows</td><td class="px-4 py-3">1 a 2 minutos</td><td class="px-4 py-3">10 a 20 segundos</td></tr>
+          <tr class="bg-cyan-50"><td class="px-4 py-3 font-semibold">Ante golpes</td><td class="px-4 py-3">Frágil</td><td class="px-4 py-3">Más resistente</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="my-7 flex items-start gap-4 rounded-2xl bg-gradient-to-r from-purple-50 to-cyan-50 ring-1 ring-purple-100 p-5">
+      <span class="text-4xl sm:text-5xl leading-none shrink-0" aria-hidden="true">🗂️</span>
+      <p class="text-lg leading-relaxed"><strong>Tu oficina lo explica todo.</strong> El <strong>procesador</strong> sos vos trabajando. La <strong>RAM</strong> es tu <strong>escritorio</strong>: ahí ponés los papeles que usás ahora; cuanto más grande, más carpetas abiertas a la vez sin amontonarte. El <strong>almacenamiento</strong> es el <strong>archivero</strong>: guarda todo de forma permanente. Al final del día limpiás el escritorio (se borra la RAM), pero el archivero sigue lleno (el disco conserva todo). Y un <strong>SSD</strong> es un archivero con cajones que se abren solos; un <strong>HDD</strong>, uno de cajones pesados y trabados.</p>
+    </div>
+
+    <div class="my-6 rounded-xl bg-amber-50 border-l-4 border-amber-500 p-4 sm:p-5">
+      <p class="inline-flex items-center gap-2 bg-amber-500 text-white text-sm font-display font-semibold rounded-full px-3 py-1 mb-3">⚠️ Situación problemática</p>
+      <p class="text-lg leading-relaxed"><strong>"Mi computadora nueva es lentísima."</strong> Un vendedor ofrece una notebook muy barata con <em>"¡1 TB de disco!"</em>. El detalle está en la letra chica: <strong>HDD</strong>, <strong>4 GB de RAM</strong> y <strong>Intel Celeron</strong>. Mucho espacio, pero lenta en todo lo demás. Para el uso diario, <strong>un SSD de 256 GB rinde muchísimo más que un HDD de 1 TB</strong>.</p>
+    </div>
+  </article>
+
+  <!-- ---------- 5 ---------- -->
+  <article class="bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-purple-600 p-6 sm:p-8 mb-8 transition hover:shadow-md rompe-pagina">
+    <h3 class="flex items-start gap-4 mb-5">
+      <span class="shrink-0 w-11 h-11 rounded-full bg-purple-600 text-white font-display font-bold text-xl flex items-center justify-center shadow">5</span>
+      <span class="font-display text-2xl sm:text-3xl font-bold text-purple-700 leading-tight self-center">¿Cómo decidir la compra de una computadora?</span>
+    </h3>
+
+    <p class="text-lg leading-relaxed max-w-3xl">Con los conceptos anteriores ya podés leer una publicidad y entender qué estás comprando. La clave es <strong>elegir según el uso real</strong>, no según el número más grande.</p>
+
+    <h4 class="font-display text-xl sm:text-2xl font-semibold text-cyan-600 border-l-4 border-cyan-300 pl-3 mt-8 mb-3">Paso 1 — Definir para qué la vas a usar</h4>
+
+    <div class="overflow-x-auto my-6 rounded-xl ring-1 ring-slate-200">
+      <table class="min-w-full text-left">
+        <thead class="bg-purple-600 text-white font-display">
+          <tr><th class="px-4 py-3">Perfil</th><th class="px-4 py-3">Uso típico</th><th class="px-4 py-3">Procesador</th><th class="px-4 py-3">RAM</th><th class="px-4 py-3">Almacenamiento</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 text-base sm:text-lg">
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold whitespace-nowrap">Básico</td><td class="px-4 py-3">Correo, internet, documentos, videollamadas, home banking, Kindle</td><td class="px-4 py-3">Core i3 / Ryzen 3 (reciente)</td><td class="px-4 py-3 whitespace-nowrap">8 GB</td><td class="px-4 py-3 whitespace-nowrap">SSD 256 GB</td></tr>
+          <tr class="bg-cyan-50"><td class="px-4 py-3 font-semibold whitespace-nowrap">Intermedio</td><td class="px-4 py-3">Lo anterior + muchas pestañas, planillas grandes, fotos, varias apps a la vez</td><td class="px-4 py-3">Core i5 / Ryzen 5</td><td class="px-4 py-3 whitespace-nowrap">16 GB</td><td class="px-4 py-3 whitespace-nowrap">SSD 512 GB</td></tr>
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold whitespace-nowrap">Exigente</td><td class="px-4 py-3">Edición de video, diseño, juegos</td><td class="px-4 py-3">Core i7 / Ryzen 7 o superior</td><td class="px-4 py-3 whitespace-nowrap">16 a 32 GB</td><td class="px-4 py-3">SSD 1 TB + placa de video dedicada</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="my-6 flex items-start gap-3 rounded-xl bg-cyan-50 border-l-4 border-cyan-500 p-4 sm:p-5">
+      <span class="text-2xl shrink-0" aria-hidden="true">💡</span>
+      <p class="text-lg leading-relaxed"><strong>Consejo:</strong> si dudás entre dos perfiles, elegí el de arriba. Una computadora se usa entre 5 y 8 años, y los programas se vuelven más exigentes con el tiempo. Un Core i5 con 16 GB es la compra más equilibrada para la mayoría de las personas.</p>
+    </div>
+
+    <h4 class="font-display text-xl sm:text-2xl font-semibold text-cyan-600 border-l-4 border-cyan-300 pl-3 mt-8 mb-3">Paso 2 — ¿Notebook o PC de escritorio?</h4>
+
+    <ul class="mt-4 space-y-2 max-w-3xl">
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="text-cyan-500 font-bold">•</span><span><strong>Notebook:</strong> portátil, ocupa poco lugar, tiene batería. Ideal si vas a moverte o trabajar en distintos lugares.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="text-cyan-500 font-bold">•</span><span><strong>PC de escritorio:</strong> mismo rendimiento a menor precio, pantalla más grande y más fácil de reparar o mejorar. Ideal para un lugar fijo de trabajo.</span></li>
+    </ul>
+
+    <h4 class="font-display text-xl sm:text-2xl font-semibold text-cyan-600 border-l-4 border-cyan-300 pl-3 mt-8 mb-3">Paso 3 — Revisar los detalles que marcan la diferencia</h4>
+
+    <ol class="mt-4 space-y-3 max-w-3xl">
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">1</span><span><strong>Tipo de disco:</strong> que diga <strong>SSD</strong> (o NVMe, que es un SSD aún más rápido). Evitar HDD como único disco y la memoria <strong>eMMC</strong>, lenta y de poca capacidad.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">2</span><span><strong>Pantalla (notebooks):</strong> 14" o 15,6" con resolución <strong>Full HD (1920 × 1080)</strong> para ver nítido y sin forzar la vista.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">3</span><span><strong>Sistema operativo incluido:</strong> verificar que venga con <strong>Windows</strong>. Muchos equipos económicos traen <strong>FreeDOS</strong> o "sin sistema operativo", y luego hay que comprar la licencia aparte.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">4</span><span><strong>Puertos:</strong> al menos 2 USB, HDMI (para conectar un monitor o televisor) y lector de tarjetas si usás cámara.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">5</span><span><strong>Batería (notebooks):</strong> buscar 6 horas o más de autonomía real.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">6</span><span><strong>Garantía oficial:</strong> preferir vendedores con garantía del fabricante de al menos 12 meses.</span></li>
+    </ol>
+
+    <div class="my-6 rounded-xl bg-amber-50 border-l-4 border-amber-500 p-4 sm:p-5">
+      <p class="inline-flex items-center gap-2 bg-amber-500 text-white text-sm font-display font-semibold rounded-full px-3 py-1 mb-3">⚠️ Situación problemática</p>
+      <p class="text-lg leading-relaxed"><strong>"La compré y no tenía Windows."</strong> La publicidad decía <em>"Notebook Core i5, 8 GB, SSD 512 GB"</em> a un precio excelente. Al encenderla, aparece una pantalla negra con letras blancas: venía con <strong>FreeDOS</strong>. Siempre hay que buscar en la descripción la frase <strong>"Windows 11 incluido"</strong> o <strong>"con licencia de Windows"</strong>.</p>
+    </div>
+
+    <div class="my-6 flex items-start gap-3 rounded-xl bg-white border-2 border-dashed border-cyan-400 p-4 sm:p-5">
+      <span class="text-2xl shrink-0" aria-hidden="true">🧩</span>
+      <p class="text-lg leading-relaxed"><strong>Ejemplo: leer una publicidad.</strong> <em>"Notebook 15,6" FHD · Intel Core i5-1235U · 16 GB RAM · SSD 512 GB · Windows 11 Home"</em>. Traducción: pantalla grande y nítida, procesador de nivel medio de 12.ª generación y bajo consumo, memoria de trabajo holgada, almacenamiento rápido con buen espacio y sistema operativo incluido. <strong>Una excelente compra para perfil básico o intermedio.</strong></p>
+    </div>
+  </article>
+
+  <!-- ---------- 6 ---------- -->
+  <article class="bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-purple-600 p-6 sm:p-8 mb-8 transition hover:shadow-md rompe-pagina">
+    <h3 class="flex items-start gap-4 mb-5">
+      <span class="shrink-0 w-11 h-11 rounded-full bg-purple-600 text-white font-display font-bold text-xl flex items-center justify-center shadow">6</span>
+      <span class="font-display text-2xl sm:text-3xl font-bold text-purple-700 leading-tight self-center">Periféricos: cómo nos comunicamos con la computadora</span>
+    </h3>
+
+    <p class="text-lg leading-relaxed max-w-3xl">Los <strong>periféricos</strong> son los dispositivos que se conectan a la computadora. Se clasifican según la dirección en que viaja la información:</p>
+
+    <ul class="mt-4 space-y-2 max-w-3xl">
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="text-cyan-500 font-bold">•</span><span><strong>Entrada</strong> (de nosotros hacia la PC): teclado, mouse, micrófono, cámara web, escáner.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="text-cyan-500 font-bold">•</span><span><strong>Salida</strong> (de la PC hacia nosotros): monitor, parlantes, auriculares, impresora.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="text-cyan-500 font-bold">•</span><span><strong>Entrada/Salida</strong> (en ambos sentidos): pantalla táctil, pendrive, impresora multifunción, <strong>el celular conectado por USB</strong> (como vimos en la Clase 1).</span></li>
+    </ul>
+
+    <div class="my-7 flex items-start gap-4 rounded-2xl bg-gradient-to-r from-purple-50 to-cyan-50 ring-1 ring-purple-100 p-5">
+      <span class="text-4xl sm:text-5xl leading-none shrink-0" aria-hidden="true">👁️</span>
+      <p class="text-lg leading-relaxed"><strong>Son los sentidos de la computadora.</strong> Los periféricos de entrada son sus <strong>oídos y ojos</strong>: por ahí nos escucha y nos ve. Los de salida son su <strong>boca y sus gestos</strong>: por ahí nos responde.</p>
+    </div>
+  </article>
+
+  <!-- ---------- 7 ---------- -->
+  <article class="bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-purple-600 p-6 sm:p-8 mb-8 transition hover:shadow-md rompe-pagina">
+    <h3 class="flex items-start gap-4 mb-5">
+      <span class="shrink-0 w-11 h-11 rounded-full bg-purple-600 text-white font-display font-bold text-xl flex items-center justify-center shadow">7</span>
+      <span class="font-display text-2xl sm:text-3xl font-bold text-purple-700 leading-tight self-center">Tipos de software</span>
+    </h3>
+
+    <ul class="space-y-3 max-w-3xl">
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="text-cyan-500 font-bold">•</span><span><strong>Sistema operativo:</strong> el programa principal, que administra todo el equipo. En computadoras, el más usado es <strong>Windows</strong>; en celulares, <strong>Android</strong> o <strong>iOS</strong>. Sin él, la computadora no arranca. Lo veremos en detalle en la Clase 4.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="text-cyan-500 font-bold">•</span><span><strong>Aplicaciones (programas):</strong> herramientas para tareas concretas: navegar por internet (Chrome), escribir (Word o Google Docs), leer libros (Kindle), hacer videollamadas (Zoom).</span></li>
+    </ul>
+
+    <div class="my-7 flex items-start gap-4 rounded-2xl bg-gradient-to-r from-purple-50 to-cyan-50 ring-1 ring-purple-100 p-5">
+      <span class="text-4xl sm:text-5xl leading-none shrink-0" aria-hidden="true">🏢</span>
+      <p class="text-lg leading-relaxed"><strong>El encargado y los inquilinos.</strong> El sistema operativo es el <strong>encargado del edificio</strong>: maneja la luz, el agua, los ascensores y decide quién entra a cada departamento. Las aplicaciones son los <strong>inquilinos</strong>: cada una hace su actividad, pero todas dependen del encargado.</p>
+    </div>
+  </article>
+
+  <!-- ---------- 8 ---------- -->
+  <article class="bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-purple-600 p-6 sm:p-8 mb-8 transition hover:shadow-md rompe-pagina">
+    <h3 class="flex items-start gap-4 mb-5">
+      <span class="shrink-0 w-11 h-11 rounded-full bg-purple-600 text-white font-display font-bold text-xl flex items-center justify-center shadow">8</span>
+      <span class="font-display text-2xl sm:text-3xl font-bold text-purple-700 leading-tight self-center">Encendido y apagado correcto</span>
+    </h3>
+
+    <p class="text-lg leading-relaxed max-w-3xl">Parece simple, pero apagar mal la computadora es una de las causas más comunes de archivos dañados y errores.</p>
+
+    <h4 class="font-display text-xl sm:text-2xl font-semibold text-cyan-600 border-l-4 border-cyan-300 pl-3 mt-8 mb-3">Encendido</h4>
+
+    <ol class="mt-4 space-y-3 max-w-3xl">
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">1</span><span>Verificar que el equipo esté enchufado (y la zapatilla o estabilizador encendidos, en una PC de escritorio).</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">2</span><span>Presionar <strong>una sola vez</strong> el botón de encendido (símbolo ⏻). En una PC de escritorio, encender también el monitor.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">3</span><span><strong>Esperar con paciencia</strong> a que Windows cargue por completo, hasta ver el escritorio.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">4</span><span>Si pide contraseña o PIN, ingresarlo y presionar <strong>Enter</strong>.</span></li>
+    </ol>
+
+    <div class="my-6 flex items-start gap-3 rounded-xl bg-cyan-50 border-l-4 border-cyan-500 p-4 sm:p-5">
+      <span class="text-2xl shrink-0" aria-hidden="true">💡</span>
+      <p class="text-lg leading-relaxed"><strong>Consejo:</strong> presionar teclas o hacer clics mientras carga no la acelera; al contrario, puede abrir programas de más cuando termina de cargar.</p>
+    </div>
+
+    <h4 class="font-display text-xl sm:text-2xl font-semibold text-cyan-600 border-l-4 border-cyan-300 pl-3 mt-8 mb-3">Las tres opciones de apagado</h4>
+
+    <div class="overflow-x-auto my-6 rounded-xl ring-1 ring-slate-200">
+      <table class="min-w-full text-left">
+        <thead class="bg-purple-600 text-white font-display">
+          <tr><th class="px-4 py-3">Opción</th><th class="px-4 py-3">¿Qué hace?</th><th class="px-4 py-3">¿Cuándo usarla?</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 text-base sm:text-lg">
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold whitespace-nowrap">Suspender</td><td class="px-4 py-3">"Pausa" el equipo con todo abierto, gastando muy poca energía</td><td class="px-4 py-3">Pausas cortas (almuerzo, un rato)</td></tr>
+          <tr class="bg-cyan-50"><td class="px-4 py-3 font-semibold whitespace-nowrap">Reiniciar</td><td class="px-4 py-3">Apaga y vuelve a encender automáticamente</td><td class="px-4 py-3">Cuando algo anda lento o Windows lo pide tras una actualización</td></tr>
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold whitespace-nowrap">Apagar</td><td class="px-4 py-3">Cierra todo y apaga el equipo por completo</td><td class="px-4 py-3">Al terminar el día</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="my-7 flex items-start gap-4 rounded-2xl bg-gradient-to-r from-purple-50 to-cyan-50 ring-1 ring-purple-100 p-5">
+      <span class="text-4xl sm:text-5xl leading-none shrink-0" aria-hidden="true">🏪</span>
+      <p class="text-lg leading-relaxed"><strong>Como cerrar un negocio.</strong> <strong>Apagar correctamente</strong> es guardar la caja, ordenar los papeles, apagar las luces y cerrar con llave. <strong>Desenchufar de golpe</strong> es irse corriendo con todo tirado: al día siguiente algo puede faltar o estar roto.</p>
+    </div>
+
+    <h4 class="font-display text-xl sm:text-2xl font-semibold text-amber-600 border-l-4 border-amber-400 pl-3 mt-8 mb-3">⚠️ Nunca hacer</h4>
+
+    <ul class="mt-4 space-y-2 max-w-3xl rounded-xl bg-amber-50 border-l-4 border-amber-500 p-4 sm:p-5">
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="text-amber-600 font-bold">•</span><span>Desenchufar la computadora estando encendida.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="text-amber-600 font-bold">•</span><span>Apagar mientras aparece el mensaje <em>"No apagues el equipo"</em> (se está actualizando).</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="text-amber-600 font-bold">•</span><span>Apagar sin antes <strong>guardar</strong> los documentos abiertos.</span></li>
+    </ul>
+
+    <div class="my-6 rounded-xl bg-amber-50 border-l-4 border-amber-500 p-4 sm:p-5">
+      <p class="inline-flex items-center gap-2 bg-amber-500 text-white text-sm font-display font-semibold rounded-full px-3 py-1 mb-3">⚠️ Situación problemática</p>
+      <p class="text-lg leading-relaxed"><strong>"Se congeló la pantalla."</strong> Estás escribiendo y de repente nada responde: ni el mouse ni el teclado. Qué hacer, en este orden:</p>
+      <ol class="mt-4 space-y-3">
+        <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-amber-200 text-amber-800 font-bold text-sm flex items-center justify-center mt-1">1</span><span><strong>Esperar</strong> 1 o 2 minutos: muchas veces está procesando algo.</span></li>
+        <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-amber-200 text-amber-800 font-bold text-sm flex items-center justify-center mt-1">2</span><span>Presionar <strong>Ctrl + Alt + Supr</strong> y elegir <em>Administrador de tareas</em> para cerrar el programa que no responde.</span></li>
+        <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-amber-200 text-amber-800 font-bold text-sm flex items-center justify-center mt-1">3</span><span><strong>Último recurso:</strong> mantener presionado el botón de encendido entre 5 y 10 segundos.</span></li>
+      </ol>
+    </div>
+  </article>
+
+  <!-- ---------- EN RESUMEN ---------- -->
+  <article class="bg-white rounded-2xl shadow-md border-4 border-purple-600 p-6 sm:p-8 rompe-pagina">
+    <h3 class="font-display text-2xl sm:text-3xl font-bold text-purple-700 flex items-center gap-3 mb-6">
+      <span class="text-3xl sm:text-4xl" aria-hidden="true">🧠</span> EN RESUMEN
+    </h3>
+
+    <!-- En pantallas grandes: tabla -->
+    <div class="hidden lg:block overflow-x-auto rounded-xl ring-1 ring-slate-200">
+      <table class="min-w-full text-left">
+        <thead class="bg-purple-600 text-white font-display">
+          <tr><th class="px-4 py-3">Concepto</th><th class="px-4 py-3">Qué es</th><th class="px-4 py-3">Para recordarlo</th></tr>
+        </thead>
+        <tbody id="resumen-tabla" class="divide-y divide-slate-200 text-base"></tbody>
+      </table>
+    </div>
+
+    <!-- En móvil: una mini tarjeta por fila -->
+    <div id="resumen-tarjetas" class="lg:hidden space-y-3"></div>
+  </article>
+</section>
+
+<!-- ============================ DIAPOSITIVAS ============================ -->
+<section id="diapositivas" class="no-ficha bg-slate-100 border-y border-slate-200 scroll-mt-20">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-purple-700 flex items-center gap-3 mb-8">
+      <span class="text-4xl sm:text-5xl" aria-hidden="true">🖥️</span> Diapositivas
+    </h2>
+
+    <div id="visor" class="deck bg-white rounded-2xl shadow-lg ring-1 ring-slate-200 overflow-hidden">
+      <div id="lienzo" class="relative aspect-video w-full bg-white" aria-live="polite">
+        <!-- Las diapositivas se dibujan acá desde JavaScript -->
+      </div>
+    </div>
+
+    <!-- Controles -->
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-3 no-print">
+      <button id="btn-anterior" class="inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-full px-5 py-3 transition hover:-translate-y-1 disabled:opacity-40 disabled:hover:translate-y-0" aria-label="Diapositiva anterior">
+        <span aria-hidden="true">←</span> Anterior
+      </button>
+
+      <p class="font-display font-bold text-purple-700 text-lg px-3 tabular-nums" aria-live="polite">
+        <span id="contador">1 / 10</span>
+      </p>
+
+      <button id="btn-siguiente" class="inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-full px-5 py-3 transition hover:-translate-y-1 disabled:opacity-40 disabled:hover:translate-y-0" aria-label="Diapositiva siguiente">
+        Siguiente <span aria-hidden="true">→</span>
+      </button>
+
+      <button id="btn-pantalla-completa" class="inline-flex items-center gap-2 bg-cyan-100 hover:bg-cyan-200 text-cyan-700 border border-cyan-300 font-semibold rounded-full px-5 py-3 transition hover:-translate-y-1" aria-label="Ver las diapositivas en pantalla completa">
+        ⛶ Pantalla completa
+      </button>
+    </div>
+
+    <!-- Puntos indicadores -->
+    <div id="puntos" class="mt-5 flex flex-wrap justify-center gap-2 no-print" role="tablist" aria-label="Ir a una diapositiva"></div>
+
+    <p class="mt-5 text-center text-slate-500 no-print">Podés moverte con las flechas <strong>←</strong> y <strong>→</strong> del teclado.</p>
+  </div>
+</section>
+
+<!-- ============================ PRÁCTICA ============================ -->
+<section id="practica" class="bg-cyan-100 scroll-mt-20">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-purple-700 flex items-center gap-3 mb-3">
+      <span class="text-4xl sm:text-5xl" aria-hidden="true">🛠️</span> Práctica
+    </h2>
+    <p class="font-display text-xl sm:text-2xl font-semibold text-cyan-700 mb-8">"La ficha técnica de mi computadora"</p>
+
+    <!-- Tarjeta resumen -->
+    <div class="bg-white rounded-2xl shadow-sm border-l-4 border-purple-600 p-6 sm:p-8 mb-8">
+      <p class="text-lg leading-relaxed"><strong class="text-purple-700">🎯 Objetivo:</strong> conocer el equipo propio por dentro y por fuera, y dominar el encendido y apagado.</p>
+      <p class="text-lg leading-relaxed mt-2"><strong class="text-purple-700">⏱️ Duración estimada:</strong> 35 minutos.</p>
+    </div>
+
+    <!-- Barra de progreso de la práctica -->
+    <div class="bg-white rounded-2xl shadow-sm p-5 sm:p-6 mb-8 sticky top-16 z-30 no-print">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <p class="font-display font-bold text-purple-700 text-lg"><span id="pasos-hechos">0</span> de 24 pasos</p>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-imprimir" class="bg-purple-600 hover:bg-purple-700 text-white text-sm sm:text-base font-semibold rounded-full px-4 py-2 transition hover:-translate-y-1">🖨️ Imprimir mi ficha</button>
+          <button id="btn-reiniciar" class="bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-sm sm:text-base font-semibold rounded-full px-4 py-2 transition hover:-translate-y-1">↺ Reiniciar práctica</button>
+        </div>
+      </div>
+      <div class="h-3 w-full bg-slate-200 rounded-full overflow-hidden">
+        <div id="barra-practica" class="h-full w-0 bg-gradient-to-r from-purple-600 to-cyan-500 rounded-full transition-[width] duration-300"></div>
+      </div>
+    </div>
+
+    <!-- ---------- Parte A ---------- -->
+    <details open class="bg-white rounded-2xl shadow-sm mb-5 overflow-hidden rompe-pagina">
+      <summary class="flex items-center justify-between gap-4 p-5 sm:p-6 bg-white hover:bg-purple-50 transition">
+        <span class="font-display text-xl sm:text-2xl font-bold text-purple-700">Parte A — Reconocer el hardware <span class="text-cyan-600 font-semibold text-base">(10')</span></span>
+        <svg class="flecha-acordeon shrink-0 text-purple-600 transition-transform" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <ol class="px-5 sm:px-6 pb-6 space-y-1">
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p1" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p1" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">1.</span><span class="paso-texto">Observá tu equipo e identificá si es una <strong>notebook</strong> o una <strong>PC de escritorio</strong>.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p2" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p2" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">2.</span><span class="paso-texto">Señalá y nombrá en voz alta cada periférico visible: monitor, teclado, mouse o <em>touchpad</em>, cámara, parlantes.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p3" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p3" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">3.</span><span class="paso-texto">Clasificá cada uno como <strong>entrada</strong>, <strong>salida</strong> o <strong>entrada/salida</strong>.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p4" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p4" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">4.</span><span class="paso-texto">Ubicá los puertos <strong>USB</strong> del equipo (donde conectaste el celular en la Clase 1).</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p5" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p5" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">5.</span><span class="paso-texto">Ubicá el botón de encendido y reconocé el símbolo <strong>⏻</strong>.</span></label></li>
+      </ol>
+    </details>
+
+    <!-- ---------- Parte B ---------- -->
+    <details class="bg-white rounded-2xl shadow-sm mb-5 overflow-hidden rompe-pagina">
+      <summary class="flex items-center justify-between gap-4 p-5 sm:p-6 bg-white hover:bg-purple-50 transition">
+        <span class="font-display text-xl sm:text-2xl font-bold text-purple-700">Parte B — Encendido correcto <span class="text-cyan-600 font-semibold text-base">(5')</span></span>
+        <svg class="flecha-acordeon shrink-0 text-purple-600 transition-transform" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <ol class="px-5 sm:px-6 pb-6 space-y-1">
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p6" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p6" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">6.</span><span class="paso-texto">Verificá que el equipo esté enchufado (o con batería cargada, si es notebook).</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p7" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p7" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">7.</span><span class="paso-texto">Presioná <strong>una sola vez</strong> el botón <strong>⏻</strong>.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p8" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p8" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">8.</span><span class="paso-texto">Esperá sin tocar nada hasta que aparezca la pantalla de bloqueo.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p9" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p9" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">9.</span><span class="paso-texto">Hacé <strong>un clic</strong> en cualquier parte de la pantalla, escribí tu contraseña o PIN y presioná <strong>Enter</strong>.</span></label></li>
+      </ol>
+    </details>
+
+    <!-- ---------- Parte C ---------- -->
+    <details class="bg-white rounded-2xl shadow-sm mb-5 overflow-hidden rompe-pagina">
+      <summary class="flex items-center justify-between gap-4 p-5 sm:p-6 bg-white hover:bg-purple-50 transition">
+        <span class="font-display text-xl sm:text-2xl font-bold text-purple-700">Parte C — Descubrir el procesador y la RAM <span class="text-cyan-600 font-semibold text-base">(10')</span></span>
+        <svg class="flecha-acordeon shrink-0 text-purple-600 transition-transform" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <ol class="px-5 sm:px-6 pb-6 space-y-1">
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p10" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p10" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">10.</span><span class="paso-texto">Hacé clic en el botón <strong>Inicio</strong> (el logo de Windows, abajo a la izquierda o al centro de la barra).</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p11" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p11" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">11.</span><span class="paso-texto">Hacé clic en <strong>Configuración</strong> (el ícono de engranaje ⚙️).</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p12" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p12" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">12.</span><span class="paso-texto">En el menú de la izquierda, hacé clic en <strong>Sistema</strong>.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p13" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p13" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">13.</span><span class="paso-texto">Bajá con la rueda del mouse hasta el final y hacé clic en <strong>Información</strong> <em>(en Windows 10 se llama "Acerca de")</em>.</span></label></li>
+        <li class="paso p-3 rounded-xl hover:bg-slate-50 transition">
+          <div class="flex gap-3 items-start"><input type="checkbox" id="p14" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p14" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">14.</span><span class="paso-texto">En la sección <strong>Especificaciones del dispositivo</strong>, buscá y anotá:</span></label></div>
+          <div class="mt-3 ml-8 space-y-3 max-w-xl">
+            <p class="flex flex-wrap items-center gap-2 text-lg"><label for="c-procesador" class="font-semibold text-slate-600">Procesador:</label><input id="c-procesador" type="text" class="campo flex-1 min-w-[12rem] bg-cyan-50 border-b-2 border-cyan-400 rounded-t-md px-3 py-2 text-slate-800 focus:bg-white focus:border-purple-600 transition" placeholder="Escribí acá…"></p>
+            <p class="flex flex-wrap items-center gap-2 text-lg"><label for="c-ram" class="font-semibold text-slate-600">RAM instalada:</label><input id="c-ram" type="text" class="campo flex-1 min-w-[12rem] bg-cyan-50 border-b-2 border-cyan-400 rounded-t-md px-3 py-2 text-slate-800 focus:bg-white focus:border-purple-600 transition" placeholder="Escribí acá…"></p>
+          </div>
+        </li>
+        <li class="paso p-3 rounded-xl hover:bg-slate-50 transition">
+          <div class="flex gap-3 items-start"><input type="checkbox" id="p15" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p15" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">15.</span><span class="paso-texto">Buscá tu procesador en la <strong>escala de procesadores</strong> de la teoría y anotá en qué nivel está:</span></label></div>
+          <div class="mt-3 ml-8 max-w-xl"><label for="c-nivel" class="sr-only">Nivel del procesador</label><input id="c-nivel" type="text" class="campo w-full bg-cyan-50 border-b-2 border-cyan-400 rounded-t-md px-3 py-2 text-lg text-slate-800 focus:bg-white focus:border-purple-600 transition" placeholder="Escribí acá…"></div>
+        </li>
+        <li class="paso p-3 rounded-xl hover:bg-slate-50 transition">
+          <div class="flex gap-3 items-start"><input type="checkbox" id="p16" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p16" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">16.</span><span class="paso-texto">Un poco más abajo, en <strong>Especificaciones de Windows</strong>, anotá la <strong>Edición</strong> (ejemplo: Windows 11 Home):</span></label></div>
+          <div class="mt-3 ml-8 max-w-xl"><label for="c-edicion" class="sr-only">Edición de Windows</label><input id="c-edicion" type="text" class="campo w-full bg-cyan-50 border-b-2 border-cyan-400 rounded-t-md px-3 py-2 text-lg text-slate-800 focus:bg-white focus:border-purple-600 transition" placeholder="Escribí acá…"></div>
+        </li>
+      </ol>
+    </details>
+
+    <!-- ---------- Parte D ---------- -->
+    <details class="bg-white rounded-2xl shadow-sm mb-5 overflow-hidden rompe-pagina">
+      <summary class="flex items-center justify-between gap-4 p-5 sm:p-6 bg-white hover:bg-purple-50 transition">
+        <span class="font-display text-xl sm:text-2xl font-bold text-purple-700">Parte D — Descubrir el almacenamiento <span class="text-cyan-600 font-semibold text-base">(5')</span></span>
+        <svg class="flecha-acordeon shrink-0 text-purple-600 transition-transform" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <ol class="px-5 sm:px-6 pb-6 space-y-1">
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p17" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p17" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">17.</span><span class="paso-texto">Sin cerrar Configuración, hacé clic en <strong>Sistema</strong> en el menú de la izquierda.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p18" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p18" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">18.</span><span class="paso-texto">Hacé clic en <strong>Almacenamiento</strong>.</span></label></li>
+        <li class="paso p-3 rounded-xl hover:bg-slate-50 transition">
+          <div class="flex gap-3 items-start"><input type="checkbox" id="p19" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p19" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">19.</span><span class="paso-texto">Mirá la barra superior y anotá:</span></label></div>
+          <div class="mt-3 ml-8 space-y-3 max-w-xl">
+            <p class="flex flex-wrap items-center gap-2 text-lg"><label for="c-usado" class="font-semibold text-slate-600">Espacio usado:</label><input id="c-usado" type="text" class="campo w-28 bg-cyan-50 border-b-2 border-cyan-400 rounded-t-md px-3 py-2 text-slate-800 focus:bg-white focus:border-purple-600 transition" placeholder="…"> <span class="font-semibold">GB</span></p>
+            <p class="flex flex-wrap items-center gap-2 text-lg"><label for="c-total" class="font-semibold text-slate-600">Espacio total:</label><input id="c-total" type="text" class="campo w-28 bg-cyan-50 border-b-2 border-cyan-400 rounded-t-md px-3 py-2 text-slate-800 focus:bg-white focus:border-purple-600 transition" placeholder="…"> <span class="font-semibold">GB</span></p>
+          </div>
+        </li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p20" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p20" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">20.</span><span class="paso-texto">Cerrá la ventana haciendo clic en la <strong>X</strong> de la esquina superior derecha.</span></label></li>
+      </ol>
+    </details>
+
+    <!-- ---------- Parte E ---------- -->
+    <details class="bg-white rounded-2xl shadow-sm mb-8 overflow-hidden rompe-pagina">
+      <summary class="flex items-center justify-between gap-4 p-5 sm:p-6 bg-white hover:bg-purple-50 transition">
+        <span class="font-display text-xl sm:text-2xl font-bold text-purple-700">Parte E — Suspender, reiniciar y apagar <span class="text-cyan-600 font-semibold text-base">(5')</span></span>
+        <svg class="flecha-acordeon shrink-0 text-purple-600 transition-transform" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <ol class="px-5 sm:px-6 pb-6 space-y-1">
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p21" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p21" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">21.</span><span class="paso-texto">Hacé clic en <strong>Inicio</strong> → clic en el botón <strong>⏻ Inicio/Apagado</strong> → clic en <strong>Suspender</strong>.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p22" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p22" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">22.</span><span class="paso-texto">Esperá unos segundos y "despertá" el equipo presionando una tecla o moviendo el mouse. Ingresá tu PIN si lo pide. Observá que todo sigue como lo dejaste.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p23" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p23" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">23.</span><span class="paso-texto">Ahora hacé clic en <strong>Inicio</strong> → <strong>⏻</strong> → <strong>Reiniciar</strong>. Esperá a que vuelva a cargar e ingresá nuevamente.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p24" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p24" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">24.</span><span class="paso-texto">Para cerrar la práctica: <strong>Inicio</strong> → <strong>⏻</strong> → <strong>Apagar</strong>. Esperá a que la pantalla quede completamente negra y las luces se apaguen.</span></label></li>
+      </ol>
+    </details>
+
+    <!-- Resultado -->
+    <div class="bg-gradient-to-r from-purple-600 to-cyan-500 text-white rounded-2xl shadow-lg p-6 sm:p-8 rompe-pagina">
+      <p class="text-lg sm:text-xl leading-relaxed"><span class="text-3xl align-middle mr-2" aria-hidden="true">✅</span><strong class="font-display">Resultado:</strong> completaste la ficha técnica de tu computadora. Guardala: te va a servir si alguna vez necesitás soporte técnico o querés comprar un equipo nuevo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ QUIZ ============================ -->
+<section id="quiz" class="no-ficha max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20 scroll-mt-20">
+  <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-purple-700 flex items-center gap-3 mb-3">
+    <span class="text-4xl sm:text-5xl" aria-hidden="true">❓</span> Quiz
+  </h2>
+  <p class="text-lg text-slate-600 mb-10 max-w-3xl">Elegí una opción en cada pregunta. La respuesta correcta aparece recién después de responder.</p>
+
+  <div id="quiz-preguntas" class="space-y-6"></div>
+
+  <!-- Puntaje final -->
+  <div id="quiz-resultado" class="hidden mt-10 bg-white rounded-2xl shadow-md border-4 border-purple-600 p-6 sm:p-10 text-center">
+    <p class="font-display text-lg text-slate-500 uppercase tracking-widest">Tu puntaje</p>
+    <p id="quiz-puntaje" class="font-display font-extrabold text-5xl sm:text-6xl text-purple-700 my-3">0 / 15</p>
+    <p id="quiz-mensaje" class="text-xl leading-relaxed max-w-2xl mx-auto"></p>
+    <button id="btn-reintentar" class="mt-7 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-lg rounded-full px-7 py-3 transition hover:-translate-y-1 no-print">↻ Intentar de nuevo</button>
+  </div>
+</section>
+
+<!-- ============================ CIERRE ============================ -->
+<section id="cierre" class="no-ficha max-w-5xl mx-auto px-4 sm:px-6 pb-16">
+  <div class="bg-gradient-to-br from-purple-600 to-cyan-500 text-white rounded-2xl shadow-lg p-8 sm:p-12 text-center">
+    <p class="text-5xl sm:text-6xl mb-4" aria-hidden="true">🎉</p>
+    <h2 class="font-display font-extrabold text-3xl sm:text-4xl">¡Muchas gracias!</h2>
+    <p class="text-lg sm:text-xl text-white/95 mt-4 max-w-2xl mx-auto leading-relaxed">Registrá tu asistencia para dejar constancia de que participaste de esta clase.</p>
+    <!-- ⬇️ PEGÁ ACÁ EL LINK DEL FORMULARIO DE ASISTENCIA (reemplazá el # del href) ⬇️ -->
+    <a href="#" class="inline-block mt-7 bg-white text-purple-700 hover:bg-purple-50 font-display font-bold text-lg rounded-full px-8 py-4 shadow transition hover:-translate-y-1 no-print">📝 Registrá tu asistencia</a>
+    <!-- ⬆️ PEGÁ ACÁ EL LINK DEL FORMULARIO DE ASISTENCIA ⬆️ -->
+  </div>
+</section>
+</main>
+
+<!-- ============================ PIE ============================ -->
+<footer class="no-ficha bg-slate-800 text-slate-300 py-10">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center">
+    <p class="font-display font-bold text-white text-lg">Autonomía Digital Personal</p>
+    <p class="mt-1">Clase 02 · Bloque 1: Fundamentos de Informática y Windows</p>
+    <p class="mt-3 text-slate-400">Prof. Juan Gabriel Mollo</p>
+  </div>
+</footer>
+
+<script>
+/* =====================================================================
+   CLASE 02 — Autonomía Digital Personal
+   JavaScript sin dependencias externas.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   1. MENÚ MÓVIL
+   ------------------------------------------------------------------ */
+const btnMenu = document.getElementById('btn-menu');
+const menuMovil = document.getElementById('menu-movil');
+
+btnMenu.addEventListener('click', () => {
+  const abierto = !menuMovil.classList.contains('hidden');
+  menuMovil.classList.toggle('hidden');
+  btnMenu.setAttribute('aria-expanded', String(!abierto));
+});
+
+// Al tocar un enlace del menú móvil, lo cerramos
+menuMovil.querySelectorAll('a').forEach(enlace => {
+  enlace.addEventListener('click', () => {
+    menuMovil.classList.add('hidden');
+    btnMenu.setAttribute('aria-expanded', 'false');
+  });
+});
+
+/* ---------------------------------------------------------------------
+   2. BARRA DE PROGRESO DE LECTURA
+   ------------------------------------------------------------------ */
+const barraLectura = document.getElementById('progreso-lectura');
+
+function actualizarProgresoLectura() {
+  const alto = document.documentElement.scrollHeight - window.innerHeight;
+  const porcentaje = alto > 0 ? (window.scrollY / alto) * 100 : 0;
+  barraLectura.style.width = porcentaje + '%';
+}
+window.addEventListener('scroll', actualizarProgresoLectura, { passive: true });
+window.addEventListener('resize', actualizarProgresoLectura);
+actualizarProgresoLectura();
+
+/* ---------------------------------------------------------------------
+   3. TABLA "EN RESUMEN"
+   En pantallas grandes se muestra como tabla; en móvil, como mini tarjetas.
+   ------------------------------------------------------------------ */
+const RESUMEN = [
+  ['Informática', 'Procesamiento automático de la información', '🍳 La cocina: ingredientes → receta → plato'],
+  ['Dato / Información', 'Valor suelto / valor procesado con sentido', '"15.000" vs. "La luz cuesta $15.000"'],
+  ['Hardware', 'Parte física', '🧍 El cuerpo'],
+  ['Software', 'Programas e instrucciones', '🧠 Los conocimientos'],
+  ['Bit / Byte', 'Unidad mínima / 8 bits (una letra)', '💡 Una lamparita prendida o apagada'],
+  ['KB → MB → GB → TB', 'Cada una ≈ 1.000 veces la anterior', '📷 Foto ≈ 4 MB · 🎬 Película ≈ 3 GB'],
+  ['Mbps', 'Velocidad de internet, en bits', '100 Mbps ≈ 12,5 MB por segundo'],
+  ['Procesador (CPU)', 'El cerebro que ejecuta todo', '🧑‍🍳 Los cocineros del restaurante'],
+  ['GHz', 'Ciclos por segundo del procesador', '🥁 La velocidad del tambor'],
+  ['Núcleos', 'Tareas en paralelo', 'Cantidad de cocineros'],
+  ['Generación', 'Qué tan moderno es el procesador', 'A mayor número, más nuevo'],
+  ['Escala', 'i3/R3 → i5/R5 → i7/R7 → i9/R9', 'Básico → Medio → Alto → Muy alto'],
+  ['RAM', 'Memoria de trabajo temporal', '🗂️ El escritorio'],
+  ['Almacenamiento', 'Memoria permanente (SSD rápido, HDD lento)', '🗄️ El archivero'],
+  ['Compra ideal (básico)', 'i3/R3 · 8 GB · SSD 256 GB · Windows incluido', 'Elegir según el uso, no por el número más grande'],
+  ['Periféricos', 'Entrada, salida, entrada/salida', '👁️ Los sentidos'],
+  ['Sistema operativo', 'Administra todo el equipo', '🏢 El encargado del edificio'],
+  ['Apagado correcto', 'Inicio → ⏻ → Apagar', '🏪 Cerrar el negocio en orden']
+];
+
+const cuerpoResumen = document.getElementById('resumen-tabla');
+const tarjetasResumen = document.getElementById('resumen-tarjetas');
+
+RESUMEN.forEach(([concepto, queEs, recordar], i) => {
+  const fila = document.createElement('tr');
+  fila.className = i % 2 === 0 ? 'bg-white' : 'bg-cyan-50';
+  fila.innerHTML =
+    '<td class="px-4 py-3 font-semibold text-purple-700">' + concepto + '</td>' +
+    '<td class="px-4 py-3">' + queEs + '</td>' +
+    '<td class="px-4 py-3">' + recordar + '</td>';
+  cuerpoResumen.appendChild(fila);
+
+  const tarjeta = document.createElement('div');
+  tarjeta.className = 'rounded-xl bg-cyan-50 border-l-4 border-purple-600 p-4';
+  tarjeta.innerHTML =
+    '<p class="font-display font-bold text-purple-700 text-lg">' + concepto + '</p>' +
+    '<p class="mt-1 leading-relaxed">' + queEs + '</p>' +
+    '<p class="mt-2 text-slate-600 leading-relaxed">' + recordar + '</p>';
+  tarjetasResumen.appendChild(tarjeta);
+});
+
+/* ---------------------------------------------------------------------
+   4. DIAPOSITIVAS
+   ------------------------------------------------------------------ */
+const DIAPOSITIVAS = [
+  {
+    portada: true,
+    titulo: '¿Qué es la Informática?',
+    subtitulo: 'Hardware, Software y Encendido Correcto',
+    pie: 'Clase 02 · Bloque 1: Fundamentos · Prof. Juan Gabriel Mollo'
+  },
+  {
+    titulo: '¿Qué es la informática?',
+    puntos: [
+      '<strong>INFORmación + autoMÁTICA</strong>',
+      'Ciencia que estudia el procesamiento automático de la información mediante computadoras.',
+      '<strong>Ciclo básico:</strong> Entrada → Proceso → Salida',
+      '🍳 Ingredientes (datos) → receta (proceso) → plato (información)',
+      '📱 Tu celular ya es una computadora.'
+    ]
+  },
+  {
+    titulo: 'Hardware vs. Software',
+    puntos: [
+      '<strong>Hardware:</strong> la parte física → monitor, teclado, mouse, procesador.',
+      '<strong>Software:</strong> la parte lógica → Windows, Chrome, WhatsApp.',
+      '🧍 Hardware = el cuerpo · Software = los conocimientos',
+      '💡 Si lo podés patear, es hardware.'
+    ]
+  },
+  {
+    titulo: 'Unidades de medida',
+    puntos: [
+      '<strong>bit:</strong> un 0 o un 1 · <strong>Byte:</strong> 8 bits = una letra',
+      '<strong>KB → MB → GB → TB:</strong> cada una ≈ 1.000 veces la anterior',
+      '📷 Foto ≈ 4 MB · 🎵 Canción ≈ 4 MB · 🎬 Película ≈ 3 GB',
+      '⚠️ 512 GB se ven como 476 GB en Windows: es normal.',
+      '💡 Internet en <strong>Mbps</strong> (bits): 100 Mbps ≈ 12,5 MB/s'
+    ]
+  },
+  {
+    titulo: 'El procesador y los GHz',
+    puntos: [
+      '<strong>CPU:</strong> el cerebro que ejecuta todas las instrucciones.',
+      '<strong>1 GHz</strong> = 1.000 millones de ciclos por segundo.',
+      '<strong>Velocidad real =</strong> GHz + núcleos + generación',
+      '🧑‍🍳 GHz = rapidez del cocinero · Núcleos = cantidad de cocineros',
+      'Se compara con <strong>benchmarks</strong>: a mayor puntaje, más rápido.'
+    ]
+  },
+  {
+    titulo: 'Escala de procesadores',
+    puntos: [
+      '🚀 <strong>Muy alto:</strong> Intel Core i9 / Ultra 9 · AMD Ryzen 9',
+      '⚡ <strong>Alto:</strong> Core i7 / Ultra 7 · Ryzen 7',
+      '✅ <strong>Medio:</strong> Core i5 / Ultra 5 · Ryzen 5',
+      '🙂 <strong>Básico:</strong> Core i3 / Core 3 · Ryzen 3',
+      '🐢 <strong>Muy básico:</strong> Celeron, Pentium, N100 · Athlon',
+      '📏 A mayor número de generación, más moderno.'
+    ]
+  },
+  {
+    titulo: 'RAM y Almacenamiento',
+    puntos: [
+      '<strong>RAM:</strong> memoria temporal, se borra al apagar → 8 GB mínimo, 16 GB ideal.',
+      '<strong>Almacenamiento:</strong> memoria permanente → SSD (rápido) vs. HDD (lento).',
+      '🗂️ RAM = el escritorio · Disco = el archivero',
+      '⚠️ Un SSD de 256 GB rinde más que un HDD de 1 TB.'
+    ]
+  },
+  {
+    titulo: '¿Cómo comprar una PC?',
+    puntos: [
+      '<strong>Básico:</strong> i3/Ryzen 3 · 8 GB · SSD 256 GB',
+      '<strong>Intermedio:</strong> i5/Ryzen 5 · 16 GB · SSD 512 GB',
+      '<strong>Exigente:</strong> i7/Ryzen 7+ · 16-32 GB · SSD 1 TB + placa de video',
+      '✔️ Verificar: SSD, Full HD, <strong>Windows incluido</strong>, puertos, garantía.',
+      '⚠️ Cuidado con "FreeDOS": viene sin Windows.'
+    ]
+  },
+  {
+    titulo: 'Periféricos y tipos de software',
+    puntos: [
+      '<strong>Entrada:</strong> teclado, mouse, micrófono, cámara.',
+      '<strong>Salida:</strong> monitor, parlantes, impresora.',
+      '<strong>Entrada/Salida:</strong> pendrive, pantalla táctil, celular por USB.',
+      '<strong>Sistema operativo</strong> (el encargado del edificio) y <strong>aplicaciones</strong> (los inquilinos).'
+    ]
+  },
+  {
+    titulo: 'Encendido y apagado',
+    puntos: [
+      '<strong>Encender:</strong> botón ⏻ una vez y esperar el escritorio.',
+      '<strong>Suspender:</strong> pausas cortas · <strong>Reiniciar:</strong> si anda lento · <strong>Apagar:</strong> fin del día.',
+      '<strong>Ruta:</strong> Inicio → ⏻ Inicio/Apagado → opción',
+      '❌ Nunca desenchufar encendida ni apagar durante una actualización.',
+      '🆘 Si se tilda: esperar → <strong>Ctrl + Alt + Supr</strong> → botón ⏻ entre 5 y 10 segundos.'
+    ]
+  }
+];
+
+const lienzo = document.getElementById('lienzo');
+const contador = document.getElementById('contador');
+const contenedorPuntos = document.getElementById('puntos');
+const btnAnterior = document.getElementById('btn-anterior');
+const btnSiguiente = document.getElementById('btn-siguiente');
+const btnPantallaCompleta = document.getElementById('btn-pantalla-completa');
+let actual = 0;
+
+// Dibuja la diapositiva indicada dentro del visor
+function dibujarDiapositiva(indice) {
+  const d = DIAPOSITIVAS[indice];
+
+  if (d.portada) {
+    lienzo.innerHTML =
+      '<div class="slide absolute inset-0 bg-gradient-to-br from-purple-600 to-cyan-500 text-white flex flex-col items-center justify-center text-center px-[6%]">' +
+        '<p class="portada-titulo font-display font-extrabold">' + d.titulo + '</p>' +
+        '<p class="portada-sub font-display mt-[2%] text-white/95">' + d.subtitulo + '</p>' +
+        '<p class="portada-pie mt-[4%] text-white/85">' + d.pie + '</p>' +
+      '</div>';
+  } else {
+    const items = d.puntos.map(p =>
+      '<li class="flex gap-[0.6em] items-start"><span class="text-cyan-500 font-bold" aria-hidden="true">•</span><span>' + p + '</span></li>'
+    ).join('');
+
+    lienzo.innerHTML =
+      '<div class="slide absolute inset-0 bg-white flex flex-col justify-center px-[7%] py-[5%] overflow-hidden">' +
+        // Franja decorativa celeste
+        '<div class="absolute -right-[8%] -top-[18%] w-[45%] h-[70%] rounded-full bg-cyan-100/70" aria-hidden="true"></div>' +
+        '<div class="absolute left-0 top-0 h-full w-[1.2%] bg-gradient-to-b from-purple-600 to-cyan-500" aria-hidden="true"></div>' +
+        '<div class="relative">' +
+          '<h3 class="font-display font-extrabold text-purple-700">' + d.titulo + '</h3>' +
+          '<ul class="mt-[4%] space-y-[2.2%] text-slate-700">' + items + '</ul>' +
+        '</div>' +
+      '</div>';
+  }
+
+  contador.textContent = (indice + 1) + ' / ' + DIAPOSITIVAS.length;
+  btnAnterior.disabled = indice === 0;
+  btnSiguiente.disabled = indice === DIAPOSITIVAS.length - 1;
+
+  // Puntos indicadores
+  contenedorPuntos.querySelectorAll('button').forEach((punto, i) => {
+    const activo = i === indice;
+    punto.className = 'w-3.5 h-3.5 rounded-full transition ' + (activo ? 'bg-purple-600 scale-125' : 'bg-slate-300 hover:bg-cyan-400');
+    punto.setAttribute('aria-selected', String(activo));
+  });
+}
+
+function irA(indice) {
+  actual = Math.max(0, Math.min(DIAPOSITIVAS.length - 1, indice));
+  dibujarDiapositiva(actual);
+}
+
+// Creamos un punto indicador por diapositiva
+DIAPOSITIVAS.forEach((_, i) => {
+  const punto = document.createElement('button');
+  punto.type = 'button';
+  punto.setAttribute('role', 'tab');
+  punto.setAttribute('aria-label', 'Ir a la diapositiva ' + (i + 1));
+  punto.addEventListener('click', () => irA(i));
+  contenedorPuntos.appendChild(punto);
+});
+
+btnAnterior.addEventListener('click', () => irA(actual - 1));
+btnSiguiente.addEventListener('click', () => irA(actual + 1));
+
+// Flechas del teclado ← →
+document.addEventListener('keydown', (e) => {
+  const escribiendo = ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName);
+  if (escribiendo) return;
+  if (e.key === 'ArrowLeft') irA(actual - 1);
+  if (e.key === 'ArrowRight') irA(actual + 1);
+});
+
+// Pantalla completa (Fullscreen API)
+const visor = document.getElementById('visor');
+btnPantallaCompleta.addEventListener('click', () => {
+  if (!document.fullscreenElement) {
+    visor.requestFullscreen().catch(() => {
+      alert('Tu navegador no permitió la pantalla completa.');
+    });
+  } else {
+    document.exitFullscreen();
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  btnPantallaCompleta.textContent = document.fullscreenElement ? '⤫ Salir de pantalla completa' : '⛶ Pantalla completa';
+});
+
+irA(0);
+
+/* ---------------------------------------------------------------------
+   5. PRÁCTICA: checkboxes, campos, progreso, guardado e impresión
+   ------------------------------------------------------------------ */
+const CLAVE_GUARDADO = 'clase02-practica';
+const checkboxes = Array.from(document.querySelectorAll('#practica .chk'));
+const campos = Array.from(document.querySelectorAll('#practica .campo'));
+const barraPractica = document.getElementById('barra-practica');
+const pasosHechos = document.getElementById('pasos-hechos');
+
+// Lee lo guardado en el navegador (si el navegador lo permite)
+function leerGuardado() {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_GUARDADO)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+// Guarda el estado actual de la práctica
+function guardarEstado() {
+  const estado = { pasos: {}, campos: {} };
+  checkboxes.forEach(chk => { estado.pasos[chk.id] = chk.checked; });
+  campos.forEach(campo => { estado.campos[campo.id] = campo.value; });
+  try {
+    localStorage.setItem(CLAVE_GUARDADO, JSON.stringify(estado));
+  } catch (e) {
+    // Si el navegador bloquea el almacenamiento, la práctica sigue funcionando igual
+  }
+}
+
+// Actualiza el tachado del paso y la barra de progreso
+function actualizarPractica() {
+  let hechos = 0;
+  checkboxes.forEach(chk => {
+    const paso = chk.closest('.paso');
+    paso.classList.toggle('paso-hecho', chk.checked);
+    if (chk.checked) hechos++;
+  });
+  pasosHechos.textContent = hechos;
+  barraPractica.style.width = (hechos / checkboxes.length) * 100 + '%';
+}
+
+checkboxes.forEach(chk => {
+  chk.addEventListener('change', () => { actualizarPractica(); guardarEstado(); });
+});
+campos.forEach(campo => {
+  campo.addEventListener('input', guardarEstado);
+});
+
+// Restauramos lo guardado al abrir la página
+(function restaurarPractica() {
+  const estado = leerGuardado();
+  if (estado.pasos) {
+    checkboxes.forEach(chk => { chk.checked = !!estado.pasos[chk.id]; });
+  }
+  if (estado.campos) {
+    campos.forEach(campo => { campo.value = estado.campos[campo.id] || ''; });
+  }
+  actualizarPractica();
+})();
+
+// Botón "Reiniciar práctica"
+document.getElementById('btn-reiniciar').addEventListener('click', () => {
+  if (!confirm('¿Querés borrar todo lo marcado y lo escrito en la práctica?')) return;
+  checkboxes.forEach(chk => { chk.checked = false; });
+  campos.forEach(campo => { campo.value = ''; });
+  try { localStorage.removeItem(CLAVE_GUARDADO); } catch (e) {}
+  actualizarPractica();
+});
+
+// Botón "Imprimir mi ficha": imprime solamente la práctica, con los datos completados
+document.getElementById('btn-imprimir').addEventListener('click', () => {
+  // Abrimos todos los acordeones para que nada quede oculto en el papel
+  document.querySelectorAll('#practica details').forEach(d => { d.open = true; });
+  document.body.classList.add('solo-practica');
+  window.print();
+});
+window.addEventListener('afterprint', () => {
+  document.body.classList.remove('solo-practica');
+});
+
+/* ---------------------------------------------------------------------
+   6. QUIZ
+   La opción correcta está indicada con "correcta" y no se muestra
+   hasta que el alumno elige una respuesta.
+   ------------------------------------------------------------------ */
+const PREGUNTAS = [
+  { enunciado: '¿Qué significa la palabra "informática"?',
+    opciones: ['Información digital', 'Información automática', 'Internet más matemática', 'Informe técnico'], correcta: 1 },
+
+  { enunciado: '¿Cuál de estos elementos es SOFTWARE?',
+    opciones: ['El teclado', 'El monitor', 'Google Chrome', 'El procesador'], correcta: 2 },
+
+  { enunciado: 'Una foto sacada con el celular pesa, aproximadamente:',
+    opciones: ['4 KB', '4 MB', '4 GB', '4 TB'], correcta: 1 },
+
+  { enunciado: 'Compraste una notebook con un disco de 512 GB y Windows muestra 476 GB. ¿Qué pasó?',
+    opciones: ['El disco vino fallado', 'Te vendieron un disco más chico', 'Es normal: el fabricante cuenta de a 1.000 y Windows de a 1.024', 'Windows ocupó esa diferencia'],
+    correcta: 2, situacion: true },
+
+  { enunciado: 'Un procesador de 3 GHz realiza:',
+    opciones: ['3 millones de ciclos por segundo', '3.000 millones de ciclos por segundo', '3 ciclos por segundo', '3.000 ciclos por minuto'], correcta: 1 },
+
+  { enunciado: '¿Qué factores determinan la velocidad real de un procesador?',
+    opciones: ['Solo los GHz', 'El tamaño del gabinete', 'Los GHz, la cantidad de núcleos y la generación', 'La cantidad de puertos USB'], correcta: 2 },
+
+  { enunciado: '¿Cuál es el procesador AMD equivalente a un Intel Core i5?',
+    opciones: ['Athlon', 'Ryzen 3', 'Ryzen 5', 'Ryzen 9'], correcta: 2 },
+
+  { enunciado: '¿Qué componente se borra cuando apagamos la computadora?',
+    opciones: ['El disco SSD', 'La memoria RAM', 'El disco rígido', 'El pendrive'], correcta: 1 },
+
+  { enunciado: 'Para correo, internet, documentos y videollamadas, ¿qué computadora conviene más?',
+    opciones: ['Intel Celeron · 4 GB RAM · HDD 1 TB', 'Intel Core i3 · 8 GB RAM · SSD 256 GB · Windows incluido', 'Intel Core i9 · 32 GB RAM · SSD 2 TB · placa de video dedicada', 'Cualquiera que tenga el disco más grande'],
+    correcta: 1 },
+
+  { enunciado: 'Una publicidad dice "Notebook Core i5 · 16 GB · SSD 512 GB · FreeDOS". ¿Qué significa FreeDOS?',
+    opciones: ['Que trae Windows gratis de por vida', 'Que no trae Windows y hay que conseguir la licencia aparte', 'Que es un antivirus incluido', 'Que la garantía es gratuita'],
+    correcta: 1, situacion: true },
+
+  { enunciado: 'El micrófono y la cámara web son periféricos de...',
+    opciones: ['Entrada', 'Salida', 'Almacenamiento', 'Procesamiento'], correcta: 0 },
+
+  { enunciado: 'La computadora se congeló y no responde. ¿Qué es lo PRIMERO que hay que hacer?',
+    opciones: ['Desenchufarla', 'Mantener presionado el botón de encendido', 'Esperar 1 o 2 minutos', 'Golpear el teclado'],
+    correcta: 2, situacion: true },
+
+  { enunciado: 'Al terminar de usar la computadora, lo correcto es:',
+    opciones: ['Desenchufarla directamente', 'Mantener presionado el botón de encendido', 'Ir a Inicio → Inicio/Apagado → Apagar', 'Cerrar la tapa y desenchufar'], correcta: 2 },
+
+  { enunciado: 'Contrataste un plan de internet de 300 Mbps, pero al descargar un archivo ves que baja a unos 37 MB por segundo. ¿Qué está pasando?',
+    opciones: ['El proveedor te está dando menos velocidad de la contratada', 'Es correcto: Mbps son megabits y MB son megabytes (300 ÷ 8 ≈ 37)', 'La computadora tiene poca memoria RAM', 'El archivo está dañado'],
+    correcta: 1, situacion: true },
+
+  { enunciado: 'Un amigo te ofrece su notebook usada con un Intel Core i7 de 4.ª generación, y en un comercio hay una nueva con Intel Core i5 de 13.ª generación. Para uso diario, ¿cuál conviene?',
+    opciones: ['La del i7, porque el número 7 siempre es más rápido que el 5', 'Da igual, los dos son Intel', 'La del i5 de 13.ª generación, porque su diseño moderno rinde más por cada ciclo', 'Ninguna, solo sirven los procesadores AMD'],
+    correcta: 2, situacion: true }
+];
+
+const LETRAS = ['a', 'b', 'c', 'd'];
+const contenedorQuiz = document.getElementById('quiz-preguntas');
+const cajaResultado = document.getElementById('quiz-resultado');
+const textoPuntaje = document.getElementById('quiz-puntaje');
+const textoMensaje = document.getElementById('quiz-mensaje');
+let respondidas = 0;
+let aciertos = 0;
+
+// Clases de un botón de opción sin responder
+const OPCION_BASE = 'w-full text-left flex items-start gap-3 p-4 rounded-xl border-2 border-slate-200 bg-white text-lg leading-relaxed transition hover:border-purple-400 hover:bg-purple-50 hover:-translate-y-1';
+
+function dibujarQuiz() {
+  contenedorQuiz.innerHTML = '';
+  respondidas = 0;
+  aciertos = 0;
+  cajaResultado.classList.add('hidden');
+
+  PREGUNTAS.forEach((pregunta, i) => {
+    const tarjeta = document.createElement('article');
+    tarjeta.className = 'bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 rompe-pagina';
+
+    const etiqueta = pregunta.situacion
+      ? '<p class="inline-flex items-center gap-2 bg-amber-500 text-white text-sm font-display font-semibold rounded-full px-3 py-1 mb-3">⚠️ Situación problemática</p>'
+      : '';
+
+    tarjeta.innerHTML =
+      etiqueta +
+      '<h3 class="flex items-start gap-3 mb-4">' +
+        '<span class="shrink-0 w-9 h-9 rounded-full bg-purple-600 text-white font-display font-bold flex items-center justify-center">' + (i + 1) + '</span>' +
+        '<span class="font-display text-lg sm:text-xl font-semibold text-slate-800 leading-snug self-center">' + pregunta.enunciado + '</span>' +
+      '</h3>' +
+      '<div class="space-y-3" role="group"></div>' +
+      '<p class="respuesta-aviso hidden mt-4 font-semibold"></p>';
+
+    const grupo = tarjeta.querySelector('div[role="group"]');
+    const aviso = tarjeta.querySelector('.respuesta-aviso');
+
+    pregunta.opciones.forEach((opcion, j) => {
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = OPCION_BASE;
+      boton.innerHTML =
+        '<span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-0.5">' + LETRAS[j] + '</span>' +
+        '<span>' + opcion + '</span>';
+
+      boton.addEventListener('click', () => responder(pregunta, grupo, aviso, j));
+      grupo.appendChild(boton);
+    });
+
+    contenedorQuiz.appendChild(tarjeta);
+  });
+}
+
+// Marca la respuesta elegida y bloquea la pregunta
+function responder(pregunta, grupo, aviso, elegida) {
+  const botones = Array.from(grupo.children);
+  if (botones[0].disabled) return; // la pregunta ya fue respondida
+
+  botones.forEach((boton, j) => {
+    boton.disabled = true;
+    boton.classList.remove('hover:border-purple-400', 'hover:bg-purple-50', 'hover:-translate-y-1');
+    if (j === pregunta.correcta) {
+      boton.className = 'w-full text-left flex items-start gap-3 p-4 rounded-xl border-2 border-green-500 bg-green-50 text-lg leading-relaxed text-green-900 font-semibold';
+      boton.firstChild.className = 'shrink-0 w-7 h-7 rounded-full bg-green-500 text-white font-bold text-sm flex items-center justify-center mt-0.5';
+    } else if (j === elegida) {
+      boton.className = 'w-full text-left flex items-start gap-3 p-4 rounded-xl border-2 border-red-500 bg-red-50 text-lg leading-relaxed text-red-900';
+      boton.firstChild.className = 'shrink-0 w-7 h-7 rounded-full bg-red-500 text-white font-bold text-sm flex items-center justify-center mt-0.5';
+    } else {
+      boton.classList.add('opacity-50');
+    }
+  });
+
+  const acierto = elegida === pregunta.correcta;
+  if (acierto) aciertos++;
+  aviso.textContent = acierto ? '✅ ¡Muy bien!' : '❌ La respuesta correcta está marcada en verde.';
+  aviso.className = 'respuesta-aviso mt-4 font-semibold ' + (acierto ? 'text-green-700' : 'text-red-700');
+
+  respondidas++;
+  if (respondidas === PREGUNTAS.length) mostrarPuntaje();
+}
+
+// Puntaje final con un mensaje según el resultado
+function mostrarPuntaje() {
+  textoPuntaje.textContent = aciertos + ' / ' + PREGUNTAS.length;
+
+  let mensaje;
+  if (aciertos === PREGUNTAS.length) {
+    mensaje = '🏆 ¡Perfecto! Dominás los contenidos de la clase. ¡Felicitaciones!';
+  } else if (aciertos >= 12) {
+    mensaje = '🌟 ¡Excelente trabajo! Entendiste muy bien los conceptos.';
+  } else if (aciertos >= 9) {
+    mensaje = '👍 ¡Muy bien! Repasá los puntos que fallaste y vas a quedar firme.';
+  } else if (aciertos >= 6) {
+    mensaje = '💪 Vas por buen camino. Volvé a leer la teoría con calma y probá de nuevo.';
+  } else {
+    mensaje = '📘 No te preocupes: repasá la teoría, mirá las diapositivas y volvé a intentarlo. ¡Se aprende practicando!';
+  }
+  textoMensaje.textContent = mensaje;
+
+  cajaResultado.classList.remove('hidden');
+  cajaResultado.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+document.getElementById('btn-reintentar').addEventListener('click', () => {
+  dibujarQuiz();
+  document.getElementById('quiz').scrollIntoView({ behavior: 'smooth' });
+});
+
+dibujarQuiz();
+</script>
+</body>
+</html>
