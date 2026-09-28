@@ -169,7 +169,7 @@ Los **periféricos** son los dispositivos que se conectan a la computadora. Se c
 ---
 
 ### 7. Tipos de software
-- **Sistema operativo:** el programa principal, que administra todo el equipo. En computadoras, el más usado es **Windows**; en celulares, **Android** o **iOS**. Sin él, la computadora no arranca. Lo veremos en detalle en la Clase 4.
+- **Sistema operativo:** el programa principal, que administra todo el equipo. En computadoras, el más usado es **Windows**; en celulares, **Android** o **iOS**. Sin él, la computadora no arranca. Lo veremos en detalle en la Clase 3.
 - **Aplicaciones (programas):** herramientas para tareas concretas: navegar por internet (Chrome), escribir (Word o Google Docs), leer libros (Kindle), hacer videollamadas (Zoom).
 
 > 🏢 **El encargado y los inquilinos.** El sistema operativo es el **encargado del edificio**: maneja la luz, el agua, los ascensores y decide quién entra a cada departamento. Las aplicaciones son los **inquilinos**: cada una hace su actividad, pero todas dependen del encargado.
