@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clase 05 — Del Celular a la PC: Repaso del Explorador</title>
+<meta name="description" content="Clase 05 del curso Autonomía Digital Personal — Prof. Juan Gabriel Mollo. Teoría, práctica y quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  // Configuración de Tailwind: tipografías Poppins (títulos) e Inter (texto)
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['Poppins', 'sans-serif'],
+          sans: ['Inter', 'sans-serif']
+        }
+      }
+    }
+  };
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; }
+  .font-display { font-family: 'Poppins', sans-serif; }
+
+  /* Foco visible para navegación con teclado */
+  a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+    outline: 3px solid #7e22ce;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* Paso de la práctica tachado al completarlo */
+  .paso-hecho .paso-texto { text-decoration: line-through; color: #94a3b8; }
+  .paso-texto { transition: color .25s ease, text-decoration-color .25s ease; }
+
+  /* Acordeón de la práctica */
+  details > summary { list-style: none; cursor: pointer; }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] .flecha-acordeon { transform: rotate(180deg); }
+
+  /* --- Modo juego: animaciones --- */
+  @keyframes entrar { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+  .animar-entrada { animation: entrar .35s ease both; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .animar-items > li { animation: aparecer .45s ease both; }
+  .animar-items > li:nth-child(2) { animation-delay: .12s; }
+  .animar-items > li:nth-child(3) { animation-delay: .24s; }
+  .animar-items > li:nth-child(4) { animation-delay: .36s; }
+  .animar-items > li:nth-child(5) { animation-delay: .48s; }
+  .animar-items > li:nth-child(6) { animation-delay: .60s; }
+  @keyframes sacudir { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+  .sacudir { animation: sacudir .45s ease; }
+  @keyframes girar { 0% { transform: scaleX(1); } 50% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+  .girar { animation: girar .3s ease; }
+  @keyframes confeti { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(110vh) rotate(540deg); opacity: 0; } }
+  .confeti { position: fixed; top: -2rem; font-size: 1.6rem; animation: confeti 2.4s ease-in forwards; pointer-events: none; z-index: 70; }
+  @media (prefers-reduced-motion: reduce) {
+    .animar-entrada, .animar-items > li, .sacudir, .girar, .confeti { animation: none !important; }
+  }
+  /* En el modo lección el texto se agranda para leer cómodo (y proyectar) */
+  #modo-cuerpo .text-lg { font-size: 1.2rem; }
+  @media (min-width: 640px) { #modo-cuerpo .text-lg { font-size: 1.3rem; } }
+
+  /* --- Versión para imprimir la clase (PDF) ---
+     No se ve en pantalla: el botón 🖨️ del camino abre la clase con "#imprimir",
+     se arma #imprimible y se imprime solo eso, con la estética de la guía. */
+  body.ver-imprimible > *:not(#imprimible) { display: none !important; }
+  body.ver-imprimible #imprimible { display: block !important; }
+  @media print {
+    @page { size: A4; margin: 12mm 11mm; }
+    body.imprimiendo-clase { background: #fff !important; }
+    body.imprimiendo-clase * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body.imprimiendo-clase > *:not(#imprimible) { display: none !important; }
+    body.imprimiendo-clase #imprimible { display: block !important; zoom: .8; padding: 0 !important; max-width: none !important; }
+    #imprimible .evitar-corte, #imprimible table, #imprimible tr, #imprimible li,
+    #imprimible #imprimible-practica details > summary { break-inside: avoid; }
+    #imprimible .salto-pagina { break-before: page; }
+    #imprimible h2, #imprimible h3, #imprimible h4 { break-after: avoid; }
+    #imprimible .shadow-sm, #imprimible .shadow-md { box-shadow: none !important; }
+    /* Los temas largos pueden seguir en la página siguiente, pero cada cuadro,
+       tabla o parte de la práctica se mantiene entero */
+    #imprimible article > div, #imprimible details { break-inside: avoid; }
+    /* Los emojis grandes de los títulos no deben asomar en la página anterior */
+    #imprimible .salto-pagina { padding-top: 6px; }
+    #imprimible h2 > span:first-child { line-height: 1.25; }
+    /* Práctica en papel: fondo blanco y cada parte enmarcada en celeste */
+    #imprimible-practica { background: #fff !important; }
+    #imprimible-practica > div { padding-top: 0 !important; padding-bottom: 0 !important; }
+    #imprimible-practica details { border: 2px solid #a5f3fc; }
+  }
+
+  /* --- Impresión --- */
+  @media print {
+    .no-print { display: none !important; }
+    body { background: #fff !important; }
+    .rompe-pagina { break-inside: avoid; }
+    a[href]::after { content: ""; }
+  }
+  /* Modo "imprimir solo mi ficha de práctica" */
+  @media print {
+    body.solo-practica .no-ficha { display: none !important; }
+    body.solo-practica #practica { background: #fff !important; }
+    body.solo-practica #practica details { display: block !important; }
+    /* Los datos escritos deben verse en el papel */
+    body.solo-practica .campo {
+      background: #fff !important;
+      border-bottom: 1px solid #475569 !important;
+    }
+  }
+
+
+</style>
+</head>
+<body class="bg-slate-50 text-slate-700">
+
+<!-- ============================ VERSIÓN PARA IMPRIMIR ============================
+     Vacía y oculta: se arma solo al imprimir la clase desde el botón 🖨️ PDF del camino. -->
+<div id="imprimible" class="hidden max-w-4xl mx-auto p-6"></div>
+
+<!-- ============================ CONTENIDO DE LA TEORÍA ============================
+     No se muestra: es la fuente de las lecciones. Cada tema se parte en bloques
+     y se estudia desde el camino, un bloque por pantalla. -->
+<div id="contenido-teoria" hidden>
+  <!-- ---------- 1 ---------- -->
+  <article id="tema-1" class="scroll-mt-20 bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-purple-600 p-6 sm:p-8 mb-8 transition hover:shadow-md rompe-pagina">
+    <h3 class="flex items-start gap-4 mb-5">
+      <span class="shrink-0 w-11 h-11 rounded-full bg-purple-600 text-white font-display font-bold text-xl flex items-center justify-center shadow">1</span>
+      <span class="font-display text-2xl sm:text-3xl font-bold text-purple-700 leading-tight self-center">Por qué esta clase es un repaso</span>
+    </h3>
+
+    <p class="text-lg leading-relaxed max-w-3xl">El Explorador de archivos es la herramienta que más se usa y la que más cuesta incorporar. Por eso esta clase no trae temas nuevos: <strong>pone a prueba lo de la Clase 4 con archivos reales y propios</strong>, que es la única forma de que el conocimiento se fije.</p>
+
+    <p class="text-lg leading-relaxed max-w-3xl mt-4">El caso que vamos a resolver es el más frecuente de todos: <strong>las fotos que están en el celular y tienen que terminar ordenadas en la computadora</strong>. Es un tema que ya vimos en el encuentro inicial; ahora lo vamos a hacer con criterio, aplicando la estructura de carpetas que armaste.</p>
+
+    <div class="my-7 flex items-start gap-4 rounded-2xl bg-gradient-to-r from-purple-50 to-cyan-50 ring-1 ring-purple-100 p-5">
+      <span class="text-4xl sm:text-5xl leading-none shrink-0" aria-hidden="true">🏋️</span>
+      <div class="min-w-0"><p class="text-lg leading-relaxed"><strong>Es como volver al gimnasio con más peso.</strong> Los movimientos son los mismos: crear, seleccionar, copiar, mover, renombrar. Lo que cambia es que ahora los archivos importan de verdad. Si te equivocás con un <code class="font-mono text-[0.92em] bg-slate-100 text-purple-700 rounded px-1.5 py-0.5">prueba1.txt</code> no pasa nada; con las fotos de un cumpleaños, sí. Practicar con material propio es lo que convierte un paso aprendido en un hábito.</p></div>
+    </div>
+  </article>
+
+  <!-- ---------- 2 ---------- -->
+  <article id="tema-2" class="scroll-mt-20 bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-purple-600 p-6 sm:p-8 mb-8 transition hover:shadow-md rompe-pagina">
+    <h3 class="flex items-start gap-4 mb-5">
+      <span class="shrink-0 w-11 h-11 rounded-full bg-purple-600 text-white font-display font-bold text-xl flex items-center justify-center shadow">2</span>
+      <span class="font-display text-2xl sm:text-3xl font-bold text-purple-700 leading-tight self-center">Las tres formas de pasar archivos del celular a la PC</span>
+    </h3>
+
+    <p class="text-lg leading-relaxed max-w-3xl">Hay varios caminos, y conviene conocerlos para elegir según la situación.</p>
+
+    <div class="overflow-x-auto my-6 rounded-xl ring-1 ring-slate-200">
+      <table class="min-w-full text-left">
+        <thead class="bg-purple-600 text-white font-display">
+          <tr><th class="px-4 py-3">Método</th><th class="px-4 py-3">Cuándo conviene</th><th class="px-4 py-3">Necesita</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 text-base sm:text-lg">
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold">Cable USB</td><td class="px-4 py-3">Muchos archivos o videos pesados</td><td class="px-4 py-3">El cable del cargador</td></tr>
+          <tr class="bg-cyan-50"><td class="px-4 py-3 font-semibold">WhatsApp Web</td><td class="px-4 py-3">Uno o dos archivos, rápido</td><td class="px-4 py-3">Internet en ambos equipos</td></tr>
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold">La nube (Google Fotos / OneDrive)</td><td class="px-4 py-3">Copia de seguridad automática</td><td class="px-4 py-3">Internet y una cuenta</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="text-lg leading-relaxed max-w-3xl">En esta clase trabajamos con el <strong>cable USB</strong>, porque es el más rápido, no consume datos y no depende de internet. Los otros dos los vamos a ver más adelante: WhatsApp Web en la Clase 18 y la nube en la Clase 19.</p>
+
+    <div class="my-7 flex items-start gap-4 rounded-2xl bg-gradient-to-r from-purple-50 to-cyan-50 ring-1 ring-purple-100 p-5">
+      <span class="text-4xl sm:text-5xl leading-none shrink-0" aria-hidden="true">🚚</span>
+      <div class="min-w-0"><p class="text-lg leading-relaxed"><strong>Elegir el transporte según la carga.</strong> Para llevar una caja hasta la casa del vecino alcanza con la mano (WhatsApp). Para mudar todo un departamento hace falta un camión (el cable USB). Y para que las cosas estén guardadas en un depósito sin que te ocupes, se contrata un servicio (la nube).</p></div>
+    </div>
+  </article>
+
+  <!-- ---------- 3 ---------- -->
+  <article id="tema-3" class="scroll-mt-20 bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-purple-600 p-6 sm:p-8 mb-8 transition hover:shadow-md rompe-pagina">
+    <h3 class="flex items-start gap-4 mb-5">
+      <span class="shrink-0 w-11 h-11 rounded-full bg-purple-600 text-white font-display font-bold text-xl flex items-center justify-center shadow">3</span>
+      <span class="font-display text-2xl sm:text-3xl font-bold text-purple-700 leading-tight self-center">Conectar el celular por cable: paso a paso conceptual</span>
+    </h3>
+
+    <p class="text-lg leading-relaxed max-w-3xl">Esta es la parte que suele fallar, y casi siempre por el mismo motivo.</p>
+
+    <p class="text-lg leading-relaxed max-w-3xl mt-4">Al enchufar el celular a un puerto USB de la computadora, el celular <strong>por defecto solo se carga</strong>. No muestra sus archivos hasta que se le da permiso. Ese permiso se otorga desde el <strong>propio celular</strong>:</p>
+
+    <ol class="mt-4 space-y-3 max-w-3xl">
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">1</span><span>Se conecta el cable al celular y al puerto USB de la PC.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">2</span><span>En la pantalla del celular aparece una notificación que dice <strong>"Cargando este dispositivo por USB"</strong> o similar.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">3</span><span>Hay que <strong>tocar esa notificación</strong> (a veces hay que bajar la barra de notificaciones para verla).</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">4</span><span>Se abre una lista de opciones y hay que elegir <strong>"Transferencia de archivos"</strong> o <strong>"Transferir archivos / MTP"</strong>.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">5</span><span>Recién entonces la computadora ve el contenido del celular, y aparece como una <strong>unidad nueva</strong> en el Explorador.</span></li>
+    </ol>
+
+    <div class="my-7 flex items-start gap-4 rounded-2xl bg-gradient-to-r from-purple-50 to-cyan-50 ring-1 ring-purple-100 p-5">
+      <span class="text-4xl sm:text-5xl leading-none shrink-0" aria-hidden="true">🔐</span>
+      <div class="min-w-0"><p class="text-lg leading-relaxed"><strong>Es el portero eléctrico.</strong> La computadora toca el timbre, pero la puerta se abre desde adentro. Mientras el celular no autorice la transferencia, la PC solo le pasa electricidad. Es una medida de seguridad: evita que cualquier computadora ajena lea tu celular con solo enchufarlo.</p></div>
+    </div>
+
+    <div class="my-6 rounded-xl bg-amber-50 border-l-4 border-amber-500 p-4 sm:p-5">
+      <p class="inline-flex items-center gap-2 bg-amber-500 text-white text-sm font-display font-semibold rounded-full px-3 py-1 mb-3">⚠️ Situación problemática</p>
+      <p class="text-lg leading-relaxed"><strong>"Conecté el celular y la PC no lo detecta."</strong> Antes de pensar que algo está roto, revisar en este orden:</p>
+      <ol class="mt-3 space-y-3 max-w-3xl">
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-amber-200 text-amber-800 font-bold text-sm flex items-center justify-center mt-1">1</span><span><strong>El modo USB del celular:</strong> es la causa en nueve de cada diez casos. Hay que elegir "Transferencia de archivos" en la notificación.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-amber-200 text-amber-800 font-bold text-sm flex items-center justify-center mt-1">2</span><span><strong>El celular bloqueado:</strong> si tiene PIN o huella, hay que desbloquearlo. Con la pantalla bloqueada no muestra nada.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-amber-200 text-amber-800 font-bold text-sm flex items-center justify-center mt-1">3</span><span><strong>El cable:</strong> muchos cables baratos son solo de carga y no transmiten datos. Conviene probar con el original.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-amber-200 text-amber-800 font-bold text-sm flex items-center justify-center mt-1">4</span><span><strong>El puerto USB:</strong> probar otro puerto de la computadora.</span></li>
+    </ol>
+    </div>
+
+    <div class="my-6 flex items-start gap-3 rounded-xl bg-cyan-50 border-l-4 border-cyan-500 p-4 sm:p-5">
+      <span class="text-2xl shrink-0" aria-hidden="true">💡</span>
+      <div class="min-w-0"><p class="text-lg leading-relaxed"><strong>Consejo para iPhone:</strong> un iPhone conectado por cable muestra solo la carpeta de fotos (<strong>DCIM</strong>), y a veces pide autorizar "¿Confiar en esta computadora?" en la pantalla del teléfono. Para el resto de los archivos hace falta el programa iTunes o la nube de iCloud.</p></div>
+    </div>
+
+    <h4 class="font-display text-xl sm:text-2xl font-semibold text-cyan-600 border-cyan-300 border-l-4 pl-3 mt-8 mb-3">Dónde están las fotos dentro del celular</h4>
+
+    <p class="text-lg leading-relaxed max-w-3xl">Una vez abierto en el Explorador, el celular muestra sus carpetas. Las que importan:</p>
+
+    <div class="overflow-x-auto my-6 rounded-xl ring-1 ring-slate-200">
+      <table class="min-w-full text-left">
+        <thead class="bg-purple-600 text-white font-display">
+          <tr><th class="px-4 py-3">Carpeta</th><th class="px-4 py-3">Qué contiene</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 text-base sm:text-lg">
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold">DCIM → Camera</td><td class="px-4 py-3">Las fotos y videos que sacaste con la cámara</td></tr>
+          <tr class="bg-cyan-50"><td class="px-4 py-3 font-semibold">Pictures</td><td class="px-4 py-3">Imágenes descargadas o editadas</td></tr>
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold">Download</td><td class="px-4 py-3">Lo que bajaste de internet en el celular</td></tr>
+          <tr class="bg-cyan-50"><td class="px-4 py-3 font-semibold">WhatsApp → Media</td><td class="px-4 py-3">Las fotos, videos y audios recibidos por WhatsApp</td></tr>
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold">Documents</td><td class="px-4 py-3">Los PDF y documentos del celular</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="my-6 flex items-start gap-3 rounded-xl bg-purple-50 border-l-4 border-purple-600 p-4 sm:p-5">
+      <span class="text-2xl shrink-0" aria-hidden="true">📏</span>
+      <div class="min-w-0"><p class="text-lg leading-relaxed"><strong>Regla de oro al traer archivos del celular: siempre COPIAR, nunca CORTAR.</strong> Con <strong>Ctrl + C</strong> las fotos quedan en el celular y llegan a la computadora: si algo falla en la transferencia, el original sigue a salvo. Con <strong>Ctrl + X</strong> se levantan del celular, y si la transferencia se corta a mitad de camino, las fotos pueden perderse para siempre. Una vez que confirmaste que llegaron bien, se borran del celular desde la galería del teléfono.</p></div>
+    </div>
+
+    <div class="my-6 flex items-start gap-3 rounded-xl bg-cyan-50 border-l-4 border-cyan-500 p-4 sm:p-5">
+      <span class="text-2xl shrink-0" aria-hidden="true">💡</span>
+      <div class="min-w-0"><p class="text-lg leading-relaxed"><strong>Consejo:</strong> una transferencia de muchas fotos puede tardar varios minutos. Mientras la barra de progreso avanza, <strong>no hay que desenchufar el cable ni apagar la pantalla del celular</strong>.</p></div>
+    </div>
+  </article>
+
+  <!-- ---------- 4 ---------- -->
+  <article id="tema-4" class="scroll-mt-20 bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-purple-600 p-6 sm:p-8 mb-8 transition hover:shadow-md rompe-pagina">
+    <h3 class="flex items-start gap-4 mb-5">
+      <span class="shrink-0 w-11 h-11 rounded-full bg-purple-600 text-white font-display font-bold text-xl flex items-center justify-center shadow">4</span>
+      <span class="font-display text-2xl sm:text-3xl font-bold text-purple-700 leading-tight self-center">Repaso: las operaciones que vamos a usar</span>
+    </h3>
+
+    <p class="text-lg leading-relaxed max-w-3xl">Todo lo que hace falta ya lo viste en la Clase 4. Este es el recordatorio antes de la práctica:</p>
+
+    <div class="overflow-x-auto my-6 rounded-xl ring-1 ring-slate-200">
+      <table class="min-w-full text-left">
+        <thead class="bg-purple-600 text-white font-display">
+          <tr><th class="px-4 py-3">Acción</th><th class="px-4 py-3">Cómo se hace</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 text-base sm:text-lg">
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold">Abrir el Explorador</td><td class="px-4 py-3"><strong>⊞ + E</strong></td></tr>
+          <tr class="bg-cyan-50"><td class="px-4 py-3 font-semibold">Crear carpeta</td><td class="px-4 py-3">Clic derecho → Nuevo → Carpeta · o <strong>Ctrl + Shift + N</strong></td></tr>
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold">Seleccionar salteados</td><td class="px-4 py-3">Mantener <strong>Ctrl</strong> + clic</td></tr>
+          <tr class="bg-cyan-50"><td class="px-4 py-3 font-semibold">Seleccionar un rango</td><td class="px-4 py-3">Clic en el primero + <strong>Shift</strong> + clic en el último</td></tr>
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold">Seleccionar todo</td><td class="px-4 py-3"><strong>Ctrl + A</strong></td></tr>
+          <tr class="bg-cyan-50"><td class="px-4 py-3 font-semibold">Copiar</td><td class="px-4 py-3"><strong>Ctrl + C</strong></td></tr>
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold">Pegar</td><td class="px-4 py-3"><strong>Ctrl + V</strong></td></tr>
+          <tr class="bg-cyan-50"><td class="px-4 py-3 font-semibold">Cambiar nombre</td><td class="px-4 py-3"><strong>F2</strong></td></tr>
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold">Eliminar</td><td class="px-4 py-3"><strong>Supr</strong> (va a la Papelera)</td></tr>
+          <tr class="bg-cyan-50"><td class="px-4 py-3 font-semibold">Deshacer</td><td class="px-4 py-3"><strong>Ctrl + Z</strong></td></tr>
+          <tr class="bg-white"><td class="px-4 py-3 font-semibold">Ver detalles y ordenar</td><td class="px-4 py-3">Botón <strong>Ver</strong> → Detalles → clic en el encabezado</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="my-6 flex items-start gap-3 rounded-xl bg-cyan-50 border-l-4 border-cyan-500 p-4 sm:p-5">
+      <span class="text-2xl shrink-0" aria-hidden="true">💡</span>
+      <div class="min-w-0"><p class="text-lg leading-relaxed"><strong>Consejo para nombrar carpetas de fotos:</strong> poner el <strong>año y el mes adelante</strong> hace que se ordenen solas y cronológicamente. <code class="font-mono text-[0.92em] bg-slate-100 text-purple-700 rounded px-1.5 py-0.5">2026-03 Cumpleaños</code> y <code class="font-mono text-[0.92em] bg-slate-100 text-purple-700 rounded px-1.5 py-0.5">2026-07 Vacaciones</code> quedan en orden perfecto; <code class="font-mono text-[0.92em] bg-slate-100 text-purple-700 rounded px-1.5 py-0.5">Cumpleaños</code> y <code class="font-mono text-[0.92em] bg-slate-100 text-purple-700 rounded px-1.5 py-0.5">Vacaciones</code> quedan mezcladas alfabéticamente y con los años revueltos.</p></div>
+    </div>
+  </article>
+
+  <!-- ---------- 5 ---------- -->
+  <article id="tema-5" class="scroll-mt-20 bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-purple-600 p-6 sm:p-8 mb-8 transition hover:shadow-md rompe-pagina">
+    <h3 class="flex items-start gap-4 mb-5">
+      <span class="shrink-0 w-11 h-11 rounded-full bg-purple-600 text-white font-display font-bold text-xl flex items-center justify-center shadow">5</span>
+      <span class="font-display text-2xl sm:text-3xl font-bold text-purple-700 leading-tight self-center">Cerrar bien: expulsar el dispositivo</span>
+    </h3>
+
+    <p class="text-lg leading-relaxed max-w-3xl">Cuando termina la transferencia, no hay que desenchufar el cable sin más. Windows puede estar todavía terminando de escribir los archivos, y desconectar en ese momento los deja incompletos o dañados.</p>
+
+    <p class="text-lg leading-relaxed max-w-3xl mt-4">El procedimiento correcto:</p>
+
+    <ol class="mt-4 space-y-3 max-w-3xl">
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">1</span><span><strong>Cerrar</strong> todas las ventanas del Explorador que muestren el celular.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">2</span><span>Hacer <strong>clic derecho</strong> sobre el nombre del celular en el panel izquierdo → <strong>Expulsar</strong>.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">3</span><span>Esperar el aviso de que ya se puede desconectar.</span></li>
+      <li class="flex gap-3 text-lg leading-relaxed"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-bold text-sm flex items-center justify-center mt-1">4</span><span>Recién ahí, <strong>desenchufar el cable</strong>.</span></li>
+    </ol>
+
+    <div class="my-7 flex items-start gap-4 rounded-2xl bg-gradient-to-r from-purple-50 to-cyan-50 ring-1 ring-purple-100 p-5">
+      <span class="text-4xl sm:text-5xl leading-none shrink-0" aria-hidden="true">🍽️</span>
+      <div class="min-w-0"><p class="text-lg leading-relaxed"><strong>Es levantar la mesa antes de irse.</strong> Desenchufar de golpe es irse dejando los platos a medio camino: algo se rompe. Expulsar es avisar que terminaste, para que el otro pueda guardar todo tranquilo. <strong>El mismo procedimiento vale para los pendrives y los discos externos.</strong></p></div>
+    </div>
+  </article>
+
+</div>
+
+<!-- ============================ PRÁCTICA (pantalla propia) ============================ -->
+<!-- Sección oculta: fuente de las tarjetas de la práctica, guarda el avance
+     y es la ficha que se imprime con "Imprimir mi ficha". -->
+<div id="vista-practica" class="hidden bg-cyan-100">
+<!-- ============================ PRÁCTICA ============================ -->
+<section id="practica" class="bg-cyan-100 scroll-mt-16">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-purple-700 flex items-center gap-3 mb-3">
+      <span class="text-4xl sm:text-5xl" aria-hidden="true">🛠️</span> Práctica
+    </h2>
+    <p class="font-display text-xl sm:text-2xl font-semibold text-cyan-700 mb-8">"Rescatando y ordenando mis fotos"</p>
+
+    <!-- Tarjeta resumen -->
+    <div id="practica-objetivo" class="bg-white rounded-2xl shadow-sm border-l-4 border-purple-600 p-6 sm:p-8 mb-8">
+      <p class="text-lg leading-relaxed"><strong class="text-purple-700">🎯 Objetivo:</strong> transferir fotos reales del celular y organizarlas con la estructura de la Clase 4.</p>
+      <p class="text-lg leading-relaxed mt-2"><strong class="text-purple-700">⏱️ Duración estimada:</strong> 35 minutos.</p>
+    </div>
+
+    <!-- Barra de progreso de la práctica -->
+    <div class="bg-white rounded-2xl shadow-sm p-5 sm:p-6 mb-8 sticky top-16 z-30 no-print">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <p class="font-display font-bold text-purple-700 text-lg"><span id="pasos-hechos">0</span> de 38 pasos</p>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-imprimir" class="bg-purple-600 hover:bg-purple-700 text-white text-sm sm:text-base font-semibold rounded-full px-4 py-2 transition hover:-translate-y-1">🖨️ Imprimir mi ficha</button>
+          <button id="btn-reiniciar" class="bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-sm sm:text-base font-semibold rounded-full px-4 py-2 transition hover:-translate-y-1">↺ Reiniciar práctica</button>
+        </div>
+      </div>
+      <div class="h-3 w-full bg-slate-200 rounded-full overflow-hidden">
+        <div id="barra-practica" class="h-full w-0 bg-gradient-to-r from-purple-600 to-cyan-500 rounded-full transition-[width] duration-300"></div>
+      </div>
+    </div>
+
+
+    <!-- ---------- Parte A ---------- -->
+    <details open id="parte-a" class="bg-white rounded-2xl shadow-sm mb-5 overflow-hidden rompe-pagina">
+      <summary class="flex items-center justify-between gap-4 p-5 sm:p-6 bg-white hover:bg-purple-50 transition">
+        <span class="font-display text-xl sm:text-2xl font-bold text-purple-700">Parte A — Preparar el destino <span class="text-cyan-600 font-semibold text-base">(5&#x27;)</span></span>
+        <svg class="flecha-acordeon shrink-0 text-purple-600 transition-transform" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <ol class="px-5 sm:px-6 pb-6 space-y-1">
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p1" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p1" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">1.</span><span class="paso-texto">Encendé la computadora y presioná <strong>⊞ + E</strong> para abrir el <strong>Explorador</strong>.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p2" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p2" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">2.</span><span class="paso-texto">En el panel izquierdo, hacé clic en <strong>Imágenes</strong>.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p3" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p3" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">3.</span><span class="paso-texto">Creá una carpeta con <strong>Ctrl + Shift + N</strong>, escribí <code class="font-mono text-[0.92em] bg-slate-100 text-purple-700 rounded px-1.5 py-0.5">Fotos del celular</code> y presioná <strong>Enter</strong>.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p4" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p4" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">4.</span><span class="paso-texto">Entrá en ella con <strong>doble clic</strong>.</span></label></li>
+        <li class="paso p-3 rounded-xl hover:bg-slate-50 transition">
+          <div class="flex gap-3 items-start"><input type="checkbox" id="p5" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p5" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">5.</span><span class="paso-texto">Pensá un momento en las fotos que tenés en el celular y creá dos carpetas con nombres reales tuyos, respetando el formato de fecha adelante. Por ejemplo:</span></label></div>
+          <div class="mt-3 ml-8 space-y-3 max-w-xl">
+            <ul class="space-y-1"><li class="flex gap-3 text-lg leading-relaxed"><span class="text-cyan-500 font-bold">•</span><span><code class="font-mono text-[0.92em] bg-slate-100 text-purple-700 rounded px-1.5 py-0.5">2026-01 Familia</code></span></li><li class="flex gap-3 text-lg leading-relaxed"><span class="text-cyan-500 font-bold">•</span><span><code class="font-mono text-[0.92em] bg-slate-100 text-purple-700 rounded px-1.5 py-0.5">2026-03 Documentos</code></span></li></ul>
+          </div>
+        </li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p6" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p6" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">6.</span><span class="paso-texto">Dejá esta ventana abierta: es el <strong>destino</strong>.</span></label></li>
+      </ol>
+    </details>
+
+    <!-- ---------- Parte B ---------- -->
+    <details id="parte-b" class="bg-white rounded-2xl shadow-sm mb-5 overflow-hidden rompe-pagina">
+      <summary class="flex items-center justify-between gap-4 p-5 sm:p-6 bg-white hover:bg-purple-50 transition">
+        <span class="font-display text-xl sm:text-2xl font-bold text-purple-700">Parte B — Conectar el celular <span class="text-cyan-600 font-semibold text-base">(6&#x27;)</span></span>
+        <svg class="flecha-acordeon shrink-0 text-purple-600 transition-transform" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <ol class="px-5 sm:px-6 pb-6 space-y-1">
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p7" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p7" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">7.</span><span class="paso-texto">Tomá el cable del cargador y conectá el celular a un <strong>puerto USB</strong> de la computadora.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p8" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p8" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">8.</span><span class="paso-texto">Mirá la pantalla del celular: bajá la barra de notificaciones con el dedo, desde arriba hacia abajo.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p9" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p9" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">9.</span><span class="paso-texto">Buscá la notificación que dice <strong>"Cargando este dispositivo por USB"</strong> y <strong>tocala</strong>.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p10" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p10" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">10.</span><span class="paso-texto">En la lista que aparece, tocá <strong>"Transferencia de archivos"</strong> (o "Transferir archivos", o "MTP").</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p11" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p11" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">11.</span><span class="paso-texto">Si el celular está bloqueado, <strong>desbloquealo</strong> con tu PIN o huella.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p12" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p12" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">12.</span><span class="paso-texto">Volvé a la computadora: en el panel izquierdo del Explorador, buscá el <strong>nombre de tu celular</strong> y hacé clic en él.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p13" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p13" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">13.</span><span class="paso-texto">Si no aparece, revisá los cuatro puntos de la teoría antes de pensar que algo está roto.</span></label></li>
+      </ol>
+    </details>
+
+    <!-- ---------- Parte C ---------- -->
+    <details id="parte-c" class="bg-white rounded-2xl shadow-sm mb-5 overflow-hidden rompe-pagina">
+      <summary class="flex items-center justify-between gap-4 p-5 sm:p-6 bg-white hover:bg-purple-50 transition">
+        <span class="font-display text-xl sm:text-2xl font-bold text-purple-700">Parte C — Encontrar y seleccionar las fotos <span class="text-cyan-600 font-semibold text-base">(8&#x27;)</span></span>
+        <svg class="flecha-acordeon shrink-0 text-purple-600 transition-transform" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <ol class="px-5 sm:px-6 pb-6 space-y-1">
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p14" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p14" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">14.</span><span class="paso-texto">Hacé <strong>doble clic</strong> en el almacenamiento interno del celular (suele llamarse <strong>Almacenamiento interno</strong> o <strong>Phone</strong>).</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p15" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p15" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">15.</span><span class="paso-texto">Buscá la carpeta <strong>DCIM</strong> y entrá con doble clic.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p16" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p16" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">16.</span><span class="paso-texto">Entrá en la carpeta <strong>Camera</strong>. Ahí están todas tus fotos.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p17" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p17" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">17.</span><span class="paso-texto">Hacé clic en el botón <strong>Ver</strong> → <strong>Iconos grandes</strong> para ver las miniaturas y reconocer las fotos.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p18" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p18" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">18.</span><span class="paso-texto">Hacé clic en <strong>Ver</strong> → <strong>Detalles</strong> y después clic en el encabezado <strong>Fecha de modificación</strong> para ordenarlas de la más reciente a la más antigua.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p19" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p19" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">19.</span><span class="paso-texto">Seleccioná <strong>cinco fotos salteadas</strong>: clic en la primera, y manteniendo <strong>Ctrl</strong>, clic en las otras cuatro.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p20" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p20" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">20.</span><span class="paso-texto">Presioná <strong>Ctrl + C</strong> para <strong>copiar</strong>. Recordá: copiar, nunca cortar.</span></label></li>
+      </ol>
+    </details>
+
+    <!-- ---------- Parte D ---------- -->
+    <details id="parte-d" class="bg-white rounded-2xl shadow-sm mb-5 overflow-hidden rompe-pagina">
+      <summary class="flex items-center justify-between gap-4 p-5 sm:p-6 bg-white hover:bg-purple-50 transition">
+        <span class="font-display text-xl sm:text-2xl font-bold text-purple-700">Parte D — Traer y organizar <span class="text-cyan-600 font-semibold text-base">(10&#x27;)</span></span>
+        <svg class="flecha-acordeon shrink-0 text-purple-600 transition-transform" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <ol class="px-5 sm:px-6 pb-6 space-y-1">
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p21" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p21" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">21.</span><span class="paso-texto">En el panel izquierdo, volvé a <strong>Imágenes</strong> → <code class="font-mono text-[0.92em] bg-slate-100 text-purple-700 rounded px-1.5 py-0.5">Fotos del celular</code> → la carpeta que creaste (por ejemplo <code class="font-mono text-[0.92em] bg-slate-100 text-purple-700 rounded px-1.5 py-0.5">2026-01 Familia</code>).</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p22" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p22" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">22.</span><span class="paso-texto">Presioná <strong>Ctrl + V</strong> para pegar. Esperá a que la barra de progreso termine, <strong>sin desenchufar el cable</strong>.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p23" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p23" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">23.</span><span class="paso-texto">Comprobá que las cinco fotos están ahí. Cambiá a vista <strong>Iconos grandes</strong> para verlas.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p24" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p24" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">24.</span><span class="paso-texto">Volvé a la carpeta <strong>Camera</strong> del celular usando el botón <strong>←</strong>.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p25" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p25" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">25.</span><span class="paso-texto">Ahora seleccioná un <strong>rango seguido</strong>: clic en una foto, mantené <strong>Shift</strong> y hacé clic en otra que esté cinco posiciones más abajo. Se seleccionan todas las del medio.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p26" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p26" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">26.</span><span class="paso-texto">Presioná <strong>Ctrl + C</strong> y pegalas en tu otra carpeta (<code class="font-mono text-[0.92em] bg-slate-100 text-purple-700 rounded px-1.5 py-0.5">2026-03 Documentos</code>) con <strong>Ctrl + V</strong>.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p27" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p27" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">27.</span><span class="paso-texto">Elegí una de las fotos que trajiste, seleccionala y presioná <strong>F2</strong>. Escribí un nombre descriptivo, como <code class="font-mono text-[0.92em] bg-slate-100 text-purple-700 rounded px-1.5 py-0.5">cumpleaños mamá</code>, y presioná <strong>Enter</strong>. Fijate que la extensión <code class="font-mono text-[0.92em] bg-slate-100 text-purple-700 rounded px-1.5 py-0.5">.jpg</code> <strong>no se toca</strong>.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p28" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p28" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">28.</span><span class="paso-texto">Renombrá dos fotos más de la misma forma.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p29" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p29" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">29.</span><span class="paso-texto">Seleccioná una foto que no te interese y presioná <strong>Supr</strong>. Después presioná <strong>Ctrl + Z</strong> para recuperarla.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p30" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p30" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">30.</span><span class="paso-texto">Hacé <strong>clic derecho</strong> sobre una foto → <strong>Abrir con</strong> → elegí el visor de fotos, para confirmar que la imagen se abre bien. Cerrá el visor.</span></label></li>
+      </ol>
+    </details>
+
+    <!-- ---------- Parte E ---------- -->
+    <details id="parte-e" class="bg-white rounded-2xl shadow-sm mb-5 overflow-hidden rompe-pagina">
+      <summary class="flex items-center justify-between gap-4 p-5 sm:p-6 bg-white hover:bg-purple-50 transition">
+        <span class="font-display text-xl sm:text-2xl font-bold text-purple-700">Parte E — Expulsar y verificar <span class="text-cyan-600 font-semibold text-base">(6&#x27;)</span></span>
+        <svg class="flecha-acordeon shrink-0 text-purple-600 transition-transform" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <ol class="px-5 sm:px-6 pb-6 space-y-1">
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p31" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p31" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">31.</span><span class="paso-texto">Cerrá todas las ventanas del Explorador que estén mostrando el celular.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p32" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p32" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">32.</span><span class="paso-texto">Abrí el Explorador de nuevo con <strong>⊞ + E</strong> y hacé <strong>clic derecho</strong> sobre el nombre del celular en el panel izquierdo.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p33" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p33" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">33.</span><span class="paso-texto">Hacé clic en <strong>Expulsar</strong> y esperá el aviso de Windows.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p34" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p34" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">34.</span><span class="paso-texto"><strong>Recién ahora</strong> desenchufá el cable del celular.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p35" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p35" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">35.</span><span class="paso-texto">Volvé a entrar en <strong>Imágenes</strong> → <code class="font-mono text-[0.92em] bg-slate-100 text-purple-700 rounded px-1.5 py-0.5">Fotos del celular</code> y recorré tus dos carpetas: verificá que todas las fotos estén completas y se abran.</span></label></li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p36" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p36" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">36.</span><span class="paso-texto">Ahora que confirmaste que llegaron bien, ya podrías borrarlas del celular desde la galería del teléfono, si querés liberar espacio.</span></label></li>
+        <li class="paso p-3 rounded-xl hover:bg-slate-50 transition">
+          <div class="flex gap-3 items-start"><input type="checkbox" id="p37" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p37" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">37.</span><span class="paso-texto">Con la carpeta <code class="font-mono text-[0.92em] bg-slate-100 text-purple-700 rounded px-1.5 py-0.5">Fotos del celular</code> abierta, hacé clic en <strong>Ver</strong> → <strong>Detalles</strong> y mirá el <strong>tamaño</strong> de las fotos. Anotá cuánto pesa una foto:</span></label></div>
+          <div class="mt-3 ml-8 space-y-3 max-w-xl">
+            <p class="flex flex-wrap items-center gap-2 text-lg"><label for="c-37-1" class="sr-only">Con la carpeta Fotos del celular abierta, hacé clic en Ver → Detalles y mirá el tamaño de las fotos. Anotá cuánto pesa una foto:</label><input id="c-37-1" type="text" data-etiqueta="Con la carpeta Fotos del celular abierta, hacé clic en Ver → Detalles y mirá el tamaño de las fotos. Anotá cuánto pesa una foto:" data-unidad="MB" class="campo w-28 bg-cyan-50 border-b-2 border-cyan-400 rounded-t-md px-3 py-2 text-slate-800 focus:bg-white focus:border-purple-600 transition" placeholder="…"> <span class="font-semibold">MB</span> <span class="text-slate-600"><em>(¿coincide con lo que vimos en la Clase 1?)</em></span></p>
+          </div>
+        </li>
+        <li class="paso flex gap-3 items-start p-3 rounded-xl hover:bg-slate-50 transition"><input type="checkbox" id="p38" class="chk mt-1.5 w-5 h-5 shrink-0 accent-purple-600 cursor-pointer"><label for="p38" class="cursor-pointer text-lg leading-relaxed"><span class="font-bold text-purple-600 mr-1">38.</span><span class="paso-texto">Cerrá el Explorador y apagá la computadora correctamente.</span></label></li>
+      </ol>
+    </details>
+
+    <!-- Resultado -->
+    <div class="bg-gradient-to-r from-purple-600 to-cyan-500 text-white rounded-2xl shadow-lg p-6 sm:p-8 rompe-pagina">
+      <p id="practica-resultado" class="text-lg sm:text-xl leading-relaxed"><span class="text-3xl align-middle mr-2" aria-hidden="true">✅</span><strong class="font-display">Resultado:</strong> tus fotos reales están en la computadora, ordenadas en carpetas con nombres que se ordenan solos, y sabés hacer el proceso completo sin ayuda: conectar, autorizar, copiar, organizar y expulsar.</p>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ============================ MODO JUEGO ============================
+     Pantalla completa para estudiar un tema por bloques, abrir el cofre
+     del resumen y jugar el quiz. Se arma desde JavaScript. -->
+<div id="modo" class="fixed inset-0 z-[60] bg-white hidden flex-col no-print" role="dialog" aria-modal="true" aria-labelledby="modo-titulo">
+  <!-- Barra superior: cerrar, progreso y corazones -->
+  <div class="shrink-0">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center gap-3 sm:gap-5">
+      <button id="modo-cerrar" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition" aria-label="Cerrar y volver">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="flex-1 h-4 bg-slate-200 rounded-full overflow-hidden" role="progressbar" aria-label="Avance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="modo-progreso" class="h-full w-0 rounded-full bg-gradient-to-r from-purple-600 to-cyan-500 transition-[width] duration-500"></div>
+      </div>
+      <div id="modo-vidas" class="hidden items-center gap-1 font-display font-bold text-red-500 text-xl" aria-live="polite">
+        <span aria-hidden="true">❤️</span><span id="modo-vidas-num">5</span><span class="sr-only">corazones</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenido de la pantalla -->
+  <div id="modo-scroll" class="flex-1 overflow-y-auto">
+    <div id="modo-cuerpo" class="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10" aria-live="polite"></div>
+  </div>
+
+  <!-- Pie: botones y mensajes de corrección -->
+  <div id="modo-pie" class="shrink-0 border-t-2 border-slate-100 bg-white transition-colors">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-wrap items-center justify-between gap-3">
+      <div id="modo-mensaje" class="hidden w-full sm:w-auto sm:flex-1"></div>
+      <button id="modo-secundario" type="button"></button>
+      <button id="modo-principal" type="button" class="ml-auto"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Aviso breve (logros) -->
+<div id="aviso" role="status" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] max-w-[90vw] bg-slate-800 text-white font-semibold rounded-full px-6 py-3 shadow-lg text-center no-print"></div>
+
+<script>
+/* =====================================================================
+   CLASE 05 — Autonomía Digital Personal
+   JavaScript sin dependencias externas.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   0. PROGRESO DEL CAMINO (compartido con index.html)
+   Guarda qué lecciones se completaron y la experiencia (XP) ganada.
+   Va primero porque la práctica lo usa al cargar.
+   ------------------------------------------------------------------ */
+const CLAVE_PROGRESO = 'adp-progreso';
+const ID_CLASE = 'clase05';
+const XP = { tema: 10, resumen: 20, practica: 30, quiz: 40 };
+
+function leerProgreso() {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_PROGRESO)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function guardarProgreso(progreso) {
+  try {
+    localStorage.setItem(CLAVE_PROGRESO, JSON.stringify(progreso));
+  } catch (e) {
+    // Si el navegador bloquea el almacenamiento, todo sigue funcionando sin guardar
+  }
+}
+
+// Marca una lección como hecha. Devuelve la XP ganada (0 si ya estaba completa).
+function completarLeccion(id, xp, extra) {
+  const progreso = leerProgreso();
+  const clase = progreso[ID_CLASE] = progreso[ID_CLASE] || {};
+  clase.hechas = clase.hechas || {};
+  clase.xp = clase.xp || 0;
+  let ganada = 0;
+  if (!clase.hechas[id]) {
+    clase.hechas[id] = true;
+    clase.xp += xp;
+    ganada = xp;
+  }
+  if (extra) extra(clase);
+  guardarProgreso(progreso);
+  return ganada;
+}
+
+// Aviso breve en la parte de abajo de la pantalla
+let temporizadorAviso;
+function mostrarAviso(texto) {
+  const aviso = document.getElementById('aviso');
+  aviso.textContent = texto;
+  aviso.classList.remove('hidden');
+  clearTimeout(temporizadorAviso);
+  temporizadorAviso = setTimeout(() => aviso.classList.add('hidden'), 3500);
+}
+
+// ¿Está abierta la pantalla completa del modo juego?
+function modoAbierto() {
+  return !document.getElementById('modo').classList.contains('hidden');
+}
+
+/* ---------------------------------------------------------------------
+   3. "EN RESUMEN"
+   Los conceptos del resumen, que se repasan en el cofre como tarjetas.
+   ------------------------------------------------------------------ */
+const RESUMEN = [
+  [
+    "Cable USB",
+    "El método más rápido, sin internet ni datos",
+    "🚚 El camión de la mudanza"
+  ],
+  [
+    "Modo de transferencia",
+    "El celular debe autorizar desde su pantalla",
+    "🔐 El portero: la puerta se abre desde adentro"
+  ],
+  [
+    "Celular no detectado",
+    "Revisar: modo USB, desbloqueo, cable, puerto",
+    "El modo USB es la causa en 9 de 10 casos"
+  ],
+  [
+    "DCIM → Camera",
+    "Donde están las fotos de la cámara",
+    "WhatsApp → Media para lo recibido"
+  ],
+  [
+    "Copiar, nunca cortar",
+    "El original queda a salvo en el celular",
+    "📏 Borrar recién después de confirmar"
+  ],
+  [
+    "Nombres con fecha",
+    "<code class=\"font-mono text-[0.92em] bg-slate-100 text-purple-700 rounded px-1.5 py-0.5\">2026-03 Cumpleaños</code> se ordena solo",
+    "Año y mes adelante"
+  ],
+  [
+    "Expulsar",
+    "Avisar a Windows antes de desenchufar",
+    "🍽️ Levantar la mesa antes de irse"
+  ],
+  [
+    "Vale para pendrives",
+    "El mismo cuidado con discos externos",
+    "Expulsar siempre"
+  ]
+];
+
+/* ---------------------------------------------------------------------
+   5. PRÁCTICA: checkboxes, campos, progreso, guardado e impresión
+   ------------------------------------------------------------------ */
+const CLAVE_GUARDADO = 'clase05-practica';
+const checkboxes = Array.from(document.querySelectorAll('#practica .chk'));
+const campos = Array.from(document.querySelectorAll('#practica .campo'));
+const barraPractica = document.getElementById('barra-practica');
+const pasosHechos = document.getElementById('pasos-hechos');
+
+// Lee lo guardado en el navegador (si el navegador lo permite)
+function leerGuardado() {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_GUARDADO)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+// Guarda el estado actual de la práctica
+function guardarEstado() {
+  const estado = { pasos: {}, campos: {} };
+  checkboxes.forEach(chk => { estado.pasos[chk.id] = chk.checked; });
+  campos.forEach(campo => { estado.campos[campo.id] = campo.value; });
+  try {
+    localStorage.setItem(CLAVE_GUARDADO, JSON.stringify(estado));
+  } catch (e) {
+    // Si el navegador bloquea el almacenamiento, la práctica sigue funcionando igual
+  }
+}
+
+// Actualiza el tachado del paso y la barra de progreso
+function actualizarPractica() {
+  let hechos = 0;
+  checkboxes.forEach(chk => {
+    const paso = chk.closest('.paso');
+    paso.classList.toggle('paso-hecho', chk.checked);
+    if (chk.checked) hechos++;
+  });
+  pasosHechos.textContent = hechos;
+  barraPractica.style.width = (hechos / checkboxes.length) * 100 + '%';
+}
+
+checkboxes.forEach(chk => {
+  chk.addEventListener('change', () => { actualizarPractica(); guardarEstado(); });
+});
+campos.forEach(campo => {
+  campo.addEventListener('input', guardarEstado);
+});
+
+// Restauramos lo guardado al abrir la página
+(function restaurarPractica() {
+  const estado = leerGuardado();
+  if (estado.pasos) {
+    checkboxes.forEach(chk => { chk.checked = !!estado.pasos[chk.id]; });
+  }
+  if (estado.campos) {
+    campos.forEach(campo => { campo.value = estado.campos[campo.id] || ''; });
+  }
+  actualizarPractica();
+})();
+
+// Reiniciar la práctica: borra lo marcado y lo escrito. Devuelve true si el alumno confirmó.
+function reiniciarPractica() {
+  if (!confirm('¿Querés borrar todo lo marcado y lo escrito en la práctica?')) return false;
+  checkboxes.forEach(chk => { chk.checked = false; });
+  campos.forEach(campo => { campo.value = ''; });
+  try { localStorage.removeItem(CLAVE_GUARDADO); } catch (e) {}
+  actualizarPractica();
+  return true;
+}
+document.getElementById('btn-reiniciar').addEventListener('click', reiniciarPractica);
+
+// "Imprimir mi ficha": imprime la práctica completa, con los pasos y los datos anotados
+function imprimirFicha() {
+  // Abrimos todos los acordeones para que nada quede oculto en el papel
+  document.querySelectorAll('#practica details').forEach(d => { d.open = true; });
+  document.getElementById('vista-practica').classList.remove('hidden');
+  document.body.classList.add('solo-practica');
+  window.print();
+}
+document.getElementById('btn-imprimir').addEventListener('click', imprimirFicha);
+window.addEventListener('afterprint', () => {
+  document.body.classList.remove('solo-practica');
+  document.getElementById('vista-practica').classList.add('hidden');
+});
+
+/* ---------------------------------------------------------------------
+   6. QUIZ
+   La opción correcta está indicada con "correcta" y no se muestra
+   hasta que el alumno elige una respuesta.
+   ------------------------------------------------------------------ */
+const PREGUNTAS = [
+  {
+    "enunciado": "¿Cuál es el método más conveniente para pasar muchas fotos y videos del celular a la PC?",
+    "opciones": [
+      "WhatsApp Web",
+      "El cable USB",
+      "Mandarlas por correo una por una",
+      "Sacarle fotos a la pantalla del celular"
+    ],
+    "correcta": 1
+  },
+  {
+    "enunciado": "Conectás el celular con el cable y la PC no muestra sus archivos. ¿Cuál es la causa más probable?",
+    "opciones": [
+      "La computadora no tiene suficiente memoria RAM",
+      "Falta elegir \"Transferencia de archivos\" en la notificación del celular",
+      "El celular está descargado",
+      "Hay que reinstalar Windows"
+    ],
+    "correcta": 1,
+    "situacion": true
+  },
+  {
+    "enunciado": "¿Por qué el celular no muestra sus archivos con solo enchufarlo?",
+    "opciones": [
+      "Porque es una falla del sistema",
+      "Por seguridad: hay que autorizar la transferencia desde el celular",
+      "Porque el cable es muy corto",
+      "Porque falta instalar un programa"
+    ],
+    "correcta": 1
+  },
+  {
+    "enunciado": "¿En qué carpeta del celular están las fotos que sacaste con la cámara?",
+    "opciones": [
+      "Download",
+      "Documents",
+      "DCIM → Camera",
+      "Pictures"
+    ],
+    "correcta": 2
+  },
+  {
+    "enunciado": "¿Dónde están las fotos que te llegaron por WhatsApp?",
+    "opciones": [
+      "En DCIM → Camera",
+      "En WhatsApp → Media",
+      "En Documents",
+      "En la Papelera"
+    ],
+    "correcta": 1
+  },
+  {
+    "enunciado": "Al traer fotos del celular a la PC, ¿qué conviene usar?",
+    "opciones": [
+      "Ctrl + X (cortar), para que no queden duplicadas",
+      "Ctrl + C (copiar), para que el original quede a salvo",
+      "Supr",
+      "F2"
+    ],
+    "correcta": 1
+  },
+  {
+    "enunciado": "¿Por qué es riesgoso usar Ctrl + X para traer fotos del celular?",
+    "opciones": [
+      "Porque tarda más",
+      "Porque si la transferencia se corta, las fotos pueden perderse",
+      "Porque Windows no lo permite",
+      "Porque cambia la extensión de los archivos"
+    ],
+    "correcta": 1
+  },
+  {
+    "enunciado": "¿Cuándo conviene borrar las fotos del celular?",
+    "opciones": [
+      "Antes de copiarlas, para liberar espacio",
+      "Recién después de confirmar que llegaron completas a la PC",
+      "Durante la transferencia",
+      "Nunca hay que borrarlas"
+    ],
+    "correcta": 1
+  },
+  {
+    "enunciado": "¿Cuál de estos nombres de carpeta hace que las fotos se ordenen cronológicamente solas?",
+    "opciones": [
+      "Cumpleaños",
+      "Fotos viejas",
+      "2026-03 Cumpleaños",
+      "Marzo"
+    ],
+    "correcta": 2
+  },
+  {
+    "enunciado": "Estás copiando 300 fotos y la barra de progreso va por la mitad. ¿Qué NO hay que hacer?",
+    "opciones": [
+      "Esperar a que termine",
+      "Desenchufar el cable o apagar la pantalla del celular",
+      "Dejar el celular desbloqueado",
+      "Mirar el avance de la barra"
+    ],
+    "correcta": 1,
+    "situacion": true
+  },
+  {
+    "enunciado": "¿Para qué sirve \"Expulsar\" antes de desenchufar el celular o un pendrive?",
+    "opciones": [
+      "Para apagar la computadora",
+      "Para que Windows termine de escribir todo y los archivos no se dañen",
+      "Para borrar el contenido del dispositivo",
+      "Para cargar el celular más rápido"
+    ],
+    "correcta": 1
+  },
+  {
+    "enunciado": "Le cambiaste el nombre a una foto y quedó vacaciones en lugar de vacaciones.jpg. ¿Qué pasó?",
+    "opciones": [
+      "Nada, se abre igual",
+      "Se borró la extensión y Windows no sabe con qué programa abrirla",
+      "La foto se convirtió en un documento de Word",
+      "Se movió a la Papelera"
+    ],
+    "correcta": 1,
+    "situacion": true
+  },
+  {
+    "enunciado": "Probaste el cable del celular y la PC lo carga pero no lo detecta, incluso con el modo de transferencia activado. ¿Qué conviene revisar?",
+    "opciones": [
+      "La versión de Windows",
+      "Si el cable es solo de carga y no transmite datos, y probar otro puerto USB",
+      "El tamaño del disco",
+      "La velocidad de internet"
+    ],
+    "correcta": 1,
+    "situacion": true
+  },
+  {
+    "enunciado": "Copiaste diez fotos a la PC pero seleccionaste una de más sin querer. ¿Cuál es la forma más simple de solucionarlo?",
+    "opciones": [
+      "Volver a empezar toda la transferencia",
+      "Seleccionar esa foto en la carpeta destino y presionar Supr",
+      "Formatear el celular",
+      "Vaciar la Papelera de reciclaje"
+    ],
+    "correcta": 1,
+    "situacion": true
+  },
+  {
+    "enunciado": "Querés seleccionar veinte fotos que están una al lado de la otra. ¿Cuál es la forma más rápida?",
+    "opciones": [
+      "Hacer clic en cada una manteniendo Ctrl",
+      "Clic en la primera, mantener Shift y clic en la última",
+      "Presionar Ctrl + A y después deseleccionar el resto",
+      "Copiarlas de una en una"
+    ],
+    "correcta": 1,
+    "situacion": true
+  }
+];
+
+
+
+/* =====================================================================
+   9. MODO JUEGO
+   Cada tema de la teoría se estudia en bloques cortos, uno por pantalla,
+   con barra de progreso. Los bloques se copian de las tarjetas de la
+   teoría, así que el contenido es siempre el mismo que el de la guía.
+   ===================================================================== */
+const modo = document.getElementById('modo');
+const modoCuerpo = document.getElementById('modo-cuerpo');
+const modoScroll = document.getElementById('modo-scroll');
+const modoProgreso = document.getElementById('modo-progreso');
+const modoVidas = document.getElementById('modo-vidas');
+const modoVidasNum = document.getElementById('modo-vidas-num');
+const modoPie = document.getElementById('modo-pie');
+const modoMensaje = document.getElementById('modo-mensaje');
+const btnPrincipal = document.getElementById('modo-principal');
+const btnSecundario = document.getElementById('modo-secundario');
+const btnCerrarModo = document.getElementById('modo-cerrar');
+
+// ⬇️ PEGÁ ACÁ EL LINK DEL FORMULARIO DE ASISTENCIA (reemplazá el #) ⬇️
+const LINK_ASISTENCIA = '#';
+
+let estado = null; // qué se está haciendo: una lección, el cofre o el quiz
+
+/* ---------- 9.1 Botones y pie ---------- */
+// Botones "3D": se hunden al tocarlos
+const BTN_BASE = 'font-display font-bold uppercase tracking-wide text-sm sm:text-base rounded-2xl px-4 sm:px-10 py-3 border-2 border-b-4 transition active:border-b-2 active:translate-y-[2px] disabled:cursor-not-allowed';
+const BTN_PRINCIPAL = {
+  violeta: BTN_BASE + ' ml-auto bg-purple-600 hover:bg-purple-500 text-white border-purple-800',
+  verde:   BTN_BASE + ' ml-auto bg-green-500 hover:bg-green-400 text-white border-green-700',
+  rojo:    BTN_BASE + ' ml-auto bg-red-500 hover:bg-red-400 text-white border-red-700',
+  apagado: BTN_BASE + ' ml-auto bg-slate-200 text-slate-400 border-slate-300'
+};
+const BTN_SECUNDARIO = BTN_BASE + ' bg-white hover:bg-slate-50 text-slate-500 border-slate-300';
+const FONDO_PIE = {
+  normal: 'shrink-0 border-t-2 border-slate-100 bg-white transition-colors',
+  bien:   'shrink-0 border-t-2 border-green-200 bg-green-100 transition-colors',
+  mal:    'shrink-0 border-t-2 border-red-200 bg-red-100 transition-colors'
+};
+
+function configurarPie({ principal, color = 'violeta', deshabilitado = false,
+                         secundario = null, secundarioDeshabilitado = false,
+                         fondo = 'normal', mensaje = null }) {
+  modoPie.className = FONDO_PIE[fondo];
+
+  btnPrincipal.textContent = principal;
+  btnPrincipal.disabled = deshabilitado;
+  btnPrincipal.className = deshabilitado ? BTN_PRINCIPAL.apagado : BTN_PRINCIPAL[color];
+
+  btnSecundario.textContent = secundario || '';
+  btnSecundario.disabled = !secundario || secundarioDeshabilitado;
+  btnSecundario.className = BTN_SECUNDARIO + (!secundario || secundarioDeshabilitado ? ' invisible' : '');
+
+  if (mensaje) {
+    modoMensaje.innerHTML = mensaje;
+    modoMensaje.classList.remove('hidden');
+    btnSecundario.classList.add('hidden');
+  } else {
+    modoMensaje.classList.add('hidden');
+  }
+
+  // Si se navega con teclado, el foco pasa al botón principal (con el mouse no hace falta)
+  if (!deshabilitado && usandoTeclado) btnPrincipal.focus({ preventScroll: true });
+}
+
+// ¿El alumno está usando el teclado o el mouse/pantalla táctil?
+let usandoTeclado = false;
+document.addEventListener('keydown', () => { usandoTeclado = true; }, true);
+document.addEventListener('pointerdown', () => { usandoTeclado = false; }, true);
+
+function ponerProgreso(fraccion) {
+  const porcentaje = Math.round(Math.max(0, Math.min(1, fraccion)) * 100);
+  modoProgreso.style.width = porcentaje + '%';
+  modoProgreso.parentElement.setAttribute('aria-valuenow', porcentaje);
+}
+
+function nuevaPantalla(clases = 'animar-entrada') {
+  modoCuerpo.innerHTML = '';
+  modoScroll.scrollTop = 0;
+  const pantalla = document.createElement('div');
+  pantalla.className = clases;
+  modoCuerpo.appendChild(pantalla);
+  return pantalla;
+}
+
+function escaparHtml(texto) {
+  const div = document.createElement('div');
+  div.textContent = texto;
+  return div.innerHTML;
+}
+
+/* ---------- 9.2 Abrir y cerrar ---------- */
+function abrirModo(hash) {
+  modo.classList.remove('hidden');
+  modo.classList.add('flex');
+  document.body.classList.add('overflow-hidden');
+  modoVidas.classList.add('hidden');
+  modoVidas.classList.remove('flex');
+  // El enlace queda en la barra de direcciones: si se recarga, vuelve acá
+  history.replaceState(null, '', location.pathname + location.search + hash);
+}
+
+function cerrarModo() {
+  estado = null;
+  modo.classList.add('hidden');
+  modo.classList.remove('flex');
+  document.body.classList.remove('overflow-hidden');
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
+// Salir siempre lleva al camino
+function salirDelModo() {
+  location.href = 'index.html';
+}
+
+btnCerrarModo.addEventListener('click', () => {
+  const quizEnCurso = estado && estado.tipo === 'quiz' && !estado.terminado && estado.respondidas > 0;
+  if (quizEnCurso && !confirm('¿Querés salir del quiz? Vas a perder el avance de este intento.')) return;
+  salirDelModo();
+});
+
+/* ---------- 9.3 Pantalla de logro ---------- */
+function lanzarConfeti() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const piezas = ['🎉', '⭐', '✨', '💜', '💙', '🎊'];
+  for (let k = 0; k < 26; k++) {
+    const pieza = document.createElement('span');
+    pieza.className = 'confeti';
+    pieza.setAttribute('aria-hidden', 'true');
+    pieza.textContent = piezas[k % piezas.length];
+    pieza.style.left = Math.random() * 100 + 'vw';
+    pieza.style.animationDelay = Math.random() * 0.6 + 's';
+    document.body.appendChild(pieza);
+    setTimeout(() => pieza.remove(), 3200);
+  }
+}
+
+function htmlLogro({ emoji, titulo, medio = '', ganada, extra = '' }) {
+  const xp = ganada
+    ? '<p class="inline-flex items-center gap-2 mt-6 bg-amber-100 text-amber-700 font-display font-bold text-xl rounded-full px-6 py-2">⚡ +' + ganada + ' XP</p>'
+    : '<p class="mt-6 text-slate-500 font-semibold text-lg">Ya lo tenías completado: ¡buen repaso! 💪</p>';
+  return '<p class="text-7xl sm:text-8xl" aria-hidden="true">' + emoji + '</p>' +
+    '<h2 id="modo-titulo" class="font-display font-extrabold text-3xl sm:text-4xl text-purple-700 mt-4">' + titulo + '</h2>' +
+    medio + xp + extra;
+}
+
+function htmlDato(emoji, valor, texto) {
+  return '<div class="rounded-2xl border-2 border-slate-200 p-4">' +
+    '<p class="font-display font-extrabold text-2xl text-slate-800"><span aria-hidden="true">' + emoji + '</span> ' + valor + '</p>' +
+    '<p class="text-slate-500 text-sm mt-1">' + texto + '</p></div>';
+}
+
+/* ---------- 9.4 Lecciones de teoría, por bloques ---------- */
+const TEMAS = Array.from(document.querySelectorAll('#contenido-teoria article[id^="tema-"]'));
+
+// Parte una tarjeta de teoría en bloques cortos.
+// - Los subtítulos (h4) acompañan a los bloques de su sección.
+// - Un párrafo que termina en ":" va junto con la lista o tabla que presenta.
+function construirBloques(tarjeta) {
+  const hijos = Array.from(tarjeta.children)
+    .filter(el => el.tagName !== 'H3' && !el.classList.contains('acceso-leccion'));
+  const bloques = [];
+  let seccion = null;
+  let seccionNueva = false;
+  let pendiente = null;
+
+  hijos.forEach(el => {
+    if (el.tagName === 'H4') {
+      seccion = el;
+      seccionNueva = true;
+      return;
+    }
+    if (pendiente) {
+      pendiente.nodos.push(el);
+      bloques.push(pendiente);
+      pendiente = null;
+      return;
+    }
+    const bloque = { seccion, seccionNueva, nodos: [el] };
+    seccionNueva = false;
+    if (el.tagName === 'P' && el.textContent.trim().endsWith(':')) {
+      pendiente = bloque;
+      return;
+    }
+    bloques.push(bloque);
+  });
+  if (pendiente) bloques.push(pendiente);
+  return bloques;
+}
+
+function abrirLeccion(n) {
+  const tarjeta = document.getElementById('tema-' + n);
+  if (!tarjeta) return;
+  estado = {
+    tipo: 'leccion',
+    n,
+    titulo: tarjeta.querySelector('h3 span:last-child').textContent.trim(),
+    bloques: construirBloques(tarjeta),
+    i: 0,
+    terminado: false
+  };
+  abrirModo('#leccion-tema-' + n);
+  dibujarBloque();
+}
+
+function dibujarBloque() {
+  const { n, titulo, bloques, i } = estado;
+  const bloque = bloques[i];
+  const pantalla = nuevaPantalla();
+
+  const cabecera = document.createElement('div');
+  cabecera.className = 'mb-6';
+  cabecera.innerHTML =
+    '<p class="font-display font-bold uppercase tracking-wider text-sm text-purple-600">📘 Tema ' + n +
+    ' <span class="text-slate-400">· ' + (i + 1) + ' de ' + bloques.length + '</span></p>' +
+    '<h2 id="modo-titulo" class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-1 leading-snug"></h2>';
+  cabecera.querySelector('h2').textContent = titulo;
+  pantalla.appendChild(cabecera);
+
+  // Subtítulo de la sección: completo al empezarla, como etiqueta después
+  if (bloque.seccion) {
+    if (bloque.seccionNueva) {
+      const sub = bloque.seccion.cloneNode(true);
+      sub.classList.remove('mt-8');
+      pantalla.appendChild(sub);
+    } else {
+      const etiqueta = document.createElement('p');
+      etiqueta.className = 'font-display font-semibold text-cyan-600 mb-3';
+      etiqueta.textContent = bloque.seccion.textContent.trim();
+      pantalla.appendChild(etiqueta);
+    }
+  }
+
+  bloque.nodos.forEach(nodo => pantalla.appendChild(prepararNodo(nodo.cloneNode(true))));
+
+  ponerProgreso((i + 1) / (bloques.length + 1));
+  actualizarPieLeccion();
+}
+
+function prepararNodo(nodo) {
+  if (nodo.tagName === 'OL' || nodo.tagName === 'UL') nodo.classList.add('animar-items');
+  nodo.querySelectorAll('ol, ul').forEach(lista => lista.classList.add('animar-items'));
+  return nodo;
+}
+
+
+function actualizarPieLeccion() {
+  configurarPie({
+    principal: 'Continuar',
+    secundario: 'Atrás',
+    secundarioDeshabilitado: estado.i === 0
+  });
+}
+
+function avanzarLeccion() {
+  if (estado.i < estado.bloques.length - 1) {
+    estado.i++;
+    dibujarBloque();
+  } else {
+    terminarLeccion();
+  }
+}
+
+function retrocederLeccion() {
+  if (estado.i > 0) {
+    estado.i--;
+    dibujarBloque();
+  }
+}
+
+function terminarLeccion() {
+  const { n, titulo, bloques } = estado;
+  estado.terminado = true;
+  estado.siguiente = n < TEMAS.length ? n + 1 : null;
+  const ganada = completarLeccion('tema-' + n, XP.tema);
+
+  ponerProgreso(1);
+  const pantalla = nuevaPantalla('animar-entrada text-center py-6');
+  pantalla.innerHTML = htmlLogro({
+    emoji: '🎉',
+    titulo: '¡Tema completado!',
+    medio: '<p class="text-lg sm:text-xl text-slate-600 mt-3 max-w-xl mx-auto">Tema ' + n + ': ' + escaparHtml(titulo) + '</p>',
+    ganada,
+    extra: '<div class="mt-8 grid grid-cols-2 gap-3 max-w-sm mx-auto">' +
+      htmlDato('📚', bloques.length, 'bloques leídos') +
+      htmlDato('✅', n + ' / ' + TEMAS.length, 'temas de la clase') + '</div>'
+  });
+  lanzarConfeti();
+  configurarPie({ principal: 'Continuar', secundario: 'Repasar' });
+}
+
+/* ---------- 9.5 Cofre del resumen: tarjetas que se dan vuelta ---------- */
+const TARJETA_FRENTE = 'min-h-[7.5rem] w-full text-left rounded-2xl border-2 border-b-4 border-slate-200 bg-white p-4 transition hover:-translate-y-1 hover:border-purple-300';
+const TARJETA_DORSO = 'min-h-[7.5rem] w-full text-left rounded-2xl border-2 border-b-4 border-purple-300 bg-purple-50 p-4 transition';
+
+function abrirResumen() {
+  estado = { tipo: 'resumen', vistas: new Set(), terminado: false };
+  abrirModo('#leccion-resumen');
+
+  const pantalla = nuevaPantalla();
+  pantalla.innerHTML =
+    '<p class="font-display font-bold uppercase tracking-wider text-sm text-amber-600">🎁 Cofre del resumen</p>' +
+    '<h2 id="modo-titulo" class="font-display font-bold text-2xl sm:text-3xl text-slate-800 mt-1">🧠 EN RESUMEN</h2>' +
+    '<p class="text-lg text-slate-600 mt-2">Tocá cada tarjeta para darla vuelta. ' +
+    '<span id="contador-tarjetas" class="font-semibold text-purple-700">0 de ' + RESUMEN.length + '</span></p>' +
+    '<div id="tarjetas-resumen" class="mt-6 grid gap-3 sm:grid-cols-2"></div>';
+
+  const grilla = pantalla.querySelector('#tarjetas-resumen');
+  RESUMEN.forEach(([concepto, queEs, recordar], k) => {
+    const tarjeta = document.createElement('button');
+    tarjeta.type = 'button';
+    tarjeta.setAttribute('aria-pressed', 'false');
+    const frente = '<span class="block font-display font-bold text-lg text-purple-700">' + concepto + '</span>' +
+      '<span class="block mt-2 text-sm text-slate-400">👆 Tocá para dar vuelta</span>';
+    const dorso = '<span class="block font-display font-bold text-purple-700">' + concepto + '</span>' +
+      '<span class="block mt-1 text-slate-700 leading-relaxed">' + queEs + '</span>' +
+      '<span class="block mt-2 text-slate-600">' + recordar + '</span>';
+    tarjeta.className = TARJETA_FRENTE;
+    tarjeta.innerHTML = frente;
+
+    tarjeta.addEventListener('click', () => {
+      const mostrandoDorso = tarjeta.getAttribute('aria-pressed') === 'true';
+      tarjeta.classList.remove('girar');
+      void tarjeta.offsetWidth; // reinicia la animación
+      tarjeta.classList.add('girar');
+      setTimeout(() => {
+        tarjeta.innerHTML = mostrandoDorso ? frente : dorso;
+        tarjeta.className = (mostrandoDorso ? TARJETA_FRENTE : TARJETA_DORSO) + ' girar';
+        tarjeta.setAttribute('aria-pressed', String(!mostrandoDorso));
+      }, 150);
+      estado.vistas.add(k);
+      document.getElementById('contador-tarjetas').textContent = estado.vistas.size + ' de ' + RESUMEN.length;
+      ponerProgreso(estado.vistas.size / (RESUMEN.length + 1));
+    });
+    grilla.appendChild(tarjeta);
+  });
+
+  ponerProgreso(0);
+  configurarPie({ principal: 'Abrir el cofre' });
+}
+
+function terminarResumen() {
+  estado.terminado = true;
+  const ganada = completarLeccion('resumen', XP.resumen);
+  ponerProgreso(1);
+  const pantalla = nuevaPantalla('animar-entrada text-center py-6');
+  pantalla.innerHTML = htmlLogro({
+    emoji: '🎁',
+    titulo: '¡Cofre abierto!',
+    medio: '<p class="text-lg sm:text-xl text-slate-600 mt-3">Repasaste ' + estado.vistas.size + ' de ' + RESUMEN.length + ' conceptos de la clase.</p>',
+    ganada
+  });
+  lanzarConfeti();
+  configurarPie({ principal: 'Continuar' });
+}
+
+/* ---------- 9.6 Práctica: una tarjeta por parte ---------- */
+// La práctica se hace en la computadora de cada alumno: cada tarjeta es una
+// parte (A a E) con sus pasos. Los pasos y los campos salen de la sección de
+// práctica (oculta), que además guarda el avance y es la ficha que se imprime.
+// Los campos para anotar salen de la práctica: cada uno trae su etiqueta y su unidad
+const CAMPOS_FICHA = Array.from(document.querySelectorAll('#practica .campo'))
+  .map(campo => [campo.id, campo.dataset.etiqueta, campo.dataset.unidad || '']);
+
+function construirPartesPractica() {
+  return Array.from(document.querySelectorAll('#practica details')).map(parte => {
+    const cabecera = parte.querySelector('summary > span');
+    return {
+      titulo: cabecera.firstChild.textContent.trim(),            // "Parte A — Reconocer el hardware"
+      tiempo: cabecera.querySelector('span').textContent.trim(), // "(10')"
+      pasos: Array.from(parte.querySelectorAll('li.paso'))
+    };
+  });
+}
+
+const parteHecha = parte => parte.pasos.every(li => li.querySelector('.chk').checked);
+
+function abrirPractica() {
+  estado = { tipo: 'practica', partes: construirPartesPractica(), i: 0, terminado: false };
+  abrirModo('#practica');
+  dibujarPractica();
+}
+
+// i = 0: presentación · 1 a 5: una parte cada una · al final: la ficha terminada
+function dibujarPractica() {
+  ponerProgreso(estado.i / (estado.partes.length + 1));
+  if (estado.i === 0) dibujarIntroPractica();
+  else dibujarPartePractica(estado.partes[estado.i - 1], estado.i);
+}
+
+function dibujarIntroPractica() {
+  const hechas = estado.partes.filter(parteHecha).length;
+  const total = estado.partes.length;
+  const pantalla = nuevaPantalla();
+
+  const cabecera = document.createElement('div');
+  cabecera.innerHTML =
+    '<p class="font-display font-bold uppercase tracking-wider text-sm text-purple-600">🛠️ Práctica</p>' +
+    '<h2 id="modo-titulo" class="font-display font-bold text-2xl sm:text-3xl text-slate-800 mt-1 leading-snug"></h2>';
+  cabecera.querySelector('h2').textContent = document.querySelector('#practica h2 + p').textContent.trim();
+  pantalla.appendChild(cabecera);
+
+  const objetivo = document.getElementById('practica-objetivo').cloneNode(true);
+  objetivo.removeAttribute('id');
+  objetivo.classList.remove('mb-8', 'shadow-sm');
+  objetivo.classList.add('mt-6', 'border-2', 'border-b-4', 'border-slate-200');
+  pantalla.appendChild(objetivo);
+
+  if (hechas > 0) {
+    const avance = document.createElement('p');
+    avance.className = 'mt-6 inline-flex items-center gap-2 rounded-full bg-green-100 text-green-700 font-semibold px-4 py-2';
+    avance.textContent = '✅ Llevás ' + hechas + ' de ' + total + (total === 1 ? ' parte hecha' : ' partes hechas');
+    pantalla.appendChild(avance);
+  }
+
+  configurarPie({
+    principal: hechas === 0 ? 'Empezar' : (hechas === total ? 'Ver mi ficha' : 'Seguir'),
+    secundario: hechas > 0 ? 'Reiniciar' : null
+  });
+}
+
+function dibujarPartePractica(parte, n) {
+  const pantalla = nuevaPantalla();
+
+  const cabecera = document.createElement('div');
+  cabecera.className = 'mb-6';
+  cabecera.innerHTML =
+    '<div class="flex flex-wrap items-center gap-3">' +
+      '<p class="font-display font-bold uppercase tracking-wider text-sm text-purple-600">🛠️ Parte ' + n +
+      ' <span class="text-slate-400">de ' + estado.partes.length + '</span></p>' +
+      (parteHecha(parte) ? '<span class="rounded-full bg-green-100 text-green-700 text-xs sm:text-sm font-semibold px-3 py-1">✓ Hecha</span>' : '') +
+    '</div>' +
+    '<h2 id="modo-titulo" class="font-display font-bold text-xl sm:text-2xl text-slate-800 mt-1 leading-snug"></h2>' +
+    '<p class="text-cyan-600 font-semibold"></p>';
+  cabecera.querySelector('h2').textContent = parte.titulo;
+  cabecera.querySelector('h2 + p').textContent = parte.tiempo;
+  pantalla.appendChild(cabecera);
+
+  // Los pasos de la parte, con el mismo texto y número de la práctica
+  const lista = document.createElement('ol');
+  lista.className = 'animar-items rounded-2xl bg-white border-2 border-b-4 border-cyan-200 p-4 sm:p-6 space-y-5';
+  parte.pasos.forEach(li => {
+    const item = document.createElement('li');
+    item.className = 'flex gap-3 items-start';
+    const numero = li.querySelector('label span').textContent.replace('.', '').trim();
+    item.innerHTML = '<span class="shrink-0 w-8 h-8 rounded-full bg-cyan-100 text-cyan-700 font-display font-bold text-sm flex items-center justify-center mt-0.5">' + numero + '</span>';
+    const cuerpo = document.createElement('div');
+    cuerpo.className = 'flex-1 min-w-0';
+    const texto = document.createElement('p');
+    texto.className = 'text-lg leading-relaxed text-slate-800';
+    texto.innerHTML = li.querySelector('.paso-texto').innerHTML;
+    cuerpo.appendChild(texto);
+
+    // Campos para anotar: copias conectadas con los campos de la ficha
+    const origenCampos = li.querySelector(':scope > div.mt-3');
+    if (origenCampos) {
+      const campos = origenCampos.cloneNode(true);
+      campos.classList.remove('ml-8');
+      campos.querySelectorAll('input').forEach(copia => {
+        const original = document.getElementById(copia.id);
+        const etiqueta = campos.querySelector('label[for="' + copia.id + '"]');
+        copia.id = 'tarjeta-' + original.id;
+        if (etiqueta) etiqueta.htmlFor = copia.id;
+        copia.value = original.value;
+        copia.addEventListener('input', () => {
+          original.value = copia.value;
+          original.dispatchEvent(new Event('input')); // guarda en el navegador
+        });
+      });
+      cuerpo.appendChild(campos);
+    }
+    item.appendChild(cuerpo);
+    lista.appendChild(item);
+  });
+  pantalla.appendChild(lista);
+
+  configurarPie({ principal: 'Continuar', secundario: 'Atrás' });
+}
+
+function avanzarPractica() {
+  // Desde la presentación: a la primera parte pendiente (o a la ficha, si están todas)
+  if (estado.i === 0) {
+    const pendiente = estado.partes.findIndex(parte => !parteHecha(parte));
+    if (pendiente === -1) {
+      terminarPractica();
+    } else {
+      estado.i = pendiente + 1;
+      dibujarPractica();
+    }
+    return;
+  }
+  // Tocar CONTINUAR marca como hechos los pasos de la parte
+  estado.partes[estado.i - 1].pasos.forEach(li => {
+    const chk = li.querySelector('.chk');
+    if (!chk.checked) {
+      chk.checked = true;
+      chk.dispatchEvent(new Event('change')); // actualiza y guarda
+    }
+  });
+  if (estado.i < estado.partes.length) {
+    estado.i++;
+    dibujarPractica();
+  } else {
+    terminarPractica();
+  }
+}
+
+function retrocederPractica() {
+  if (estado.i > 0) {
+    estado.i--;
+    dibujarPractica();
+  }
+}
+
+function terminarPractica() {
+  estado.terminado = true;
+  estado.i = estado.partes.length + 1;
+  const completa = estado.partes.every(parteHecha);
+  const ganada = completa ? completarLeccion('practica', XP.practica) : 0;
+  ponerProgreso(1);
+
+  const pantalla = nuevaPantalla('animar-entrada text-center py-4');
+  pantalla.innerHTML = htmlLogro({ emoji: '🎉', titulo: '¡Práctica completada!', ganada });
+
+  // Resultado, con el mismo texto de la práctica
+  const resultado = document.createElement('div');
+  resultado.className = 'mt-8 text-left rounded-2xl bg-gradient-to-r from-purple-600 to-cyan-500 text-white p-5 sm:p-6 shadow-md';
+  const textoResultado = document.getElementById('practica-resultado').cloneNode(true);
+  textoResultado.removeAttribute('id');
+  resultado.appendChild(textoResultado);
+  pantalla.appendChild(resultado);
+
+  // La ficha técnica con lo que anotó el alumno
+  const filas = CAMPOS_FICHA.map(([id, etiqueta, unidad]) => {
+    const valor = document.getElementById(id).value.trim();
+    const conUnidad = valor && unidad && !new RegExp(unidad + '$', 'i').test(valor) ? valor + ' ' + unidad : valor;
+    return '<div class="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2">' +
+      '<dt class="text-slate-500">' + etiqueta + '</dt>' +
+      '<dd class="font-semibold ' + (valor ? 'text-slate-800' : 'text-slate-400') + '">' + (valor ? escaparHtml(conUnidad) : 'Sin completar') + '</dd></div>';
+  }).join('');
+  const ficha = document.createElement('div');
+  ficha.className = 'mt-6 text-left rounded-2xl border-2 border-b-4 border-slate-200 bg-white p-5 sm:p-6';
+  // Si la práctica pide anotar datos, se muestran; si no, queda solo el botón de imprimir
+  ficha.innerHTML =
+    (CAMPOS_FICHA.length
+      ? '<p class="font-display font-bold text-lg text-purple-700">📋 Lo que anotaste</p>' +
+        '<dl class="mt-2 divide-y divide-slate-100 text-lg">' + filas + '</dl>'
+      : '<p class="font-display font-bold text-lg text-purple-700">📋 Tu práctica</p>' +
+        '<p class="mt-1 text-slate-600">Podés imprimirla o guardarla en PDF para repasarla.</p>') +
+    '<button type="button" class="mt-5 w-full sm:w-auto font-display font-bold uppercase tracking-wide text-sm sm:text-base rounded-2xl px-6 py-3 border-2 border-b-4 border-purple-200 text-purple-700 bg-white hover:bg-purple-50 transition active:border-b-2">🖨️ Imprimir mi ficha</button>';
+  ficha.querySelector('button').addEventListener('click', imprimirFicha);
+  pantalla.appendChild(ficha);
+
+  lanzarConfeti();
+  configurarPie({ principal: 'Continuar', secundario: 'Repasar' });
+}
+
+/* ---------- 9.7 Quiz: una pregunta por pantalla, con corazones ---------- */
+const VIDAS_INICIALES = 5;
+const ELOGIOS = ['¡Excelente!', '¡Muy bien!', '¡Correcto!', '¡Genial!'];
+const OPCION = {
+  normal:  'w-full text-left flex items-center justify-between gap-4 rounded-2xl border-2 border-b-4 border-slate-200 bg-white p-4 sm:p-5 text-lg text-slate-700 transition hover:bg-slate-50',
+  elegida: 'w-full text-left flex items-center justify-between gap-4 rounded-2xl border-2 border-b-4 border-purple-400 bg-purple-50 p-4 sm:p-5 text-lg text-purple-800 font-semibold transition',
+  bien:    'w-full text-left flex items-center justify-between gap-4 rounded-2xl border-2 border-b-4 border-green-500 bg-green-50 p-4 sm:p-5 text-lg text-green-800 font-semibold transition',
+  mal:     'w-full text-left flex items-center justify-between gap-4 rounded-2xl border-2 border-b-4 border-red-400 bg-red-50 p-4 sm:p-5 text-lg text-red-800 transition',
+  apagada: 'w-full text-left flex items-center justify-between gap-4 rounded-2xl border-2 border-b-4 border-slate-200 bg-white p-4 sm:p-5 text-lg text-slate-400 opacity-60 transition'
+};
+
+function opcionesEnPantalla() {
+  return Array.from(modoCuerpo.querySelectorAll('[role="radio"]'));
+}
+
+function abrirQuiz() {
+  estado = {
+    tipo: 'quiz', i: 0, vidas: VIDAS_INICIALES, aciertos: 0, respondidas: 0,
+    seleccion: null, comprobado: false, terminado: false, completo: false
+  };
+  abrirModo('#jugar-quiz');
+  modoVidas.classList.remove('hidden');
+  modoVidas.classList.add('flex');
+  modoVidasNum.textContent = estado.vidas;
+  dibujarPregunta();
+}
+
+function dibujarPregunta() {
+  const pregunta = PREGUNTAS[estado.i];
+  estado.seleccion = null;
+  estado.comprobado = false;
+
+  const pantalla = nuevaPantalla();
+  const situacion = pregunta.situacion
+    ? '<span class="inline-flex items-center gap-1 bg-amber-100 text-amber-700 rounded-full px-3 py-1 text-xs sm:text-sm">⚠️ Situación problemática</span>'
+    : '';
+  pantalla.innerHTML =
+    '<div class="flex flex-wrap items-center gap-3">' +
+      '<p class="font-display font-bold uppercase tracking-wider text-sm text-purple-600">❓ Pregunta ' + (estado.i + 1) + ' de ' + PREGUNTAS.length + '</p>' +
+      situacion +
+    '</div>' +
+    '<h2 id="modo-titulo" class="font-display font-bold text-2xl sm:text-3xl text-slate-800 mt-3 leading-snug"></h2>' +
+    '<div class="mt-8 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-labelledby="modo-titulo"></div>';
+  pantalla.querySelector('h2').textContent = pregunta.enunciado;
+
+  const grupo = pantalla.querySelector('[role="radiogroup"]');
+  pregunta.opciones.forEach((texto, j) => {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.setAttribute('role', 'radio');
+    boton.setAttribute('aria-checked', 'false');
+    boton.className = OPCION.normal;
+    boton.innerHTML = '<span class="texto-opcion"></span>' +
+      '<span class="shrink-0 w-8 h-8 rounded-lg border-2 border-slate-200 text-slate-400 text-sm font-bold flex items-center justify-center" aria-hidden="true">' + (j + 1) + '</span>';
+    boton.querySelector('.texto-opcion').textContent = texto;
+    boton.addEventListener('click', () => elegirOpcion(j));
+    grupo.appendChild(boton);
+  });
+
+  ponerProgreso(estado.i / PREGUNTAS.length);
+  configurarPie({ principal: 'Comprobar', deshabilitado: true, secundario: 'Saltar' });
+}
+
+function elegirOpcion(j) {
+  if (estado.comprobado) return;
+  estado.seleccion = j;
+  opcionesEnPantalla().forEach((boton, k) => {
+    boton.className = k === j ? OPCION.elegida : OPCION.normal;
+    boton.setAttribute('aria-checked', String(k === j));
+  });
+  configurarPie({ principal: 'Comprobar', secundario: 'Saltar' });
+}
+
+// Corrige la pregunta. "salteada" = el alumno tocó SALTAR (no pierde corazón).
+function comprobar(salteada) {
+  const pregunta = PREGUNTAS[estado.i];
+  estado.comprobado = true;
+  estado.respondidas++;
+  const acierto = !salteada && estado.seleccion === pregunta.correcta;
+
+  if (acierto) {
+    estado.aciertos++;
+  } else if (!salteada) {
+    estado.vidas--;
+    modoVidasNum.textContent = estado.vidas;
+    modoVidas.classList.remove('sacudir');
+    void modoVidas.offsetWidth; // reinicia la animación
+    modoVidas.classList.add('sacudir');
+  }
+
+  // La correcta en verde, la elegida incorrecta en rojo; la pregunta queda bloqueada
+  opcionesEnPantalla().forEach((boton, k) => {
+    boton.disabled = true;
+    if (k === pregunta.correcta) boton.className = OPCION.bien;
+    else if (k === estado.seleccion && !salteada) boton.className = OPCION.mal;
+    else boton.className = OPCION.apagada;
+  });
+  ponerProgreso((estado.i + 1) / PREGUNTAS.length);
+
+  if (acierto) {
+    const elogio = ELOGIOS[Math.floor(Math.random() * ELOGIOS.length)];
+    configurarPie({
+      principal: 'Continuar', color: 'verde', fondo: 'bien',
+      mensaje: '<div class="flex items-center gap-3">' +
+        '<span class="shrink-0 w-12 h-12 rounded-full bg-white flex items-center justify-center text-2xl" aria-hidden="true">✅</span>' +
+        '<p class="font-display font-bold text-2xl text-green-700">' + elogio + '</p></div>'
+    });
+  } else {
+    configurarPie({
+      principal: 'Continuar', color: 'rojo', fondo: 'mal',
+      mensaje: '<div class="flex items-start gap-3">' +
+        '<span class="shrink-0 w-12 h-12 rounded-full bg-white flex items-center justify-center text-2xl" aria-hidden="true">' + (salteada ? '⏭️' : '❌') + '</span>' +
+        '<div><p class="font-display font-bold text-xl sm:text-2xl text-red-700">' + (salteada ? 'Pregunta salteada' : 'Respuesta incorrecta') + '</p>' +
+        '<p class="text-red-700 mt-1 text-lg"><strong>Respuesta correcta:</strong> ' + escaparHtml(pregunta.opciones[pregunta.correcta]) + '</p></div></div>'
+    });
+  }
+}
+
+function continuarQuiz() {
+  if (estado.vidas <= 0) {
+    terminarQuiz(false);
+  } else if (estado.i < PREGUNTAS.length - 1) {
+    estado.i++;
+    dibujarPregunta();
+  } else {
+    terminarQuiz(true);
+  }
+}
+
+// Mensaje alentador según el puntaje
+function mensajeSegunPuntaje(aciertos) {
+  if (aciertos === PREGUNTAS.length) return '🏆 ¡Perfecto! Dominás los contenidos de la clase. ¡Felicitaciones!';
+  if (aciertos >= 12) return '🌟 ¡Excelente trabajo! Entendiste muy bien los conceptos.';
+  if (aciertos >= 9) return '👍 ¡Muy bien! Repasá los puntos que fallaste y vas a quedar firme.';
+  if (aciertos >= 6) return '💪 Vas por buen camino. Volvé a leer la teoría con calma y probá de nuevo.';
+  return '📘 No te preocupes: repasá la teoría y volvé a intentarlo. ¡Se aprende practicando!';
+}
+
+// Fin de la clase: agradecimiento y botón para registrar la asistencia
+function htmlCierre() {
+  const nuevaPestana = LINK_ASISTENCIA !== '#' ? ' target="_blank" rel="noopener"' : '';
+  return '<div class="mt-10 rounded-2xl bg-gradient-to-br from-purple-600 to-cyan-500 text-white p-6 sm:p-8">' +
+    '<p class="font-display font-extrabold text-2xl sm:text-3xl">¡Muchas gracias!</p>' +
+    '<a href="' + LINK_ASISTENCIA + '"' + nuevaPestana + ' class="inline-block mt-5 bg-white text-purple-700 hover:bg-purple-50 font-display font-bold text-lg rounded-2xl border-2 border-b-4 border-white/60 px-7 py-3 transition active:border-b-2">📝 Registrá tu asistencia</a>' +
+  '</div>';
+}
+
+function terminarQuiz(completo) {
+  estado.terminado = true;
+  estado.completo = completo;
+  const { aciertos, vidas, respondidas } = estado;
+  ponerProgreso(completo ? 1 : respondidas / PREGUNTAS.length);
+
+  if (completo) {
+    let mejor = aciertos;
+    const ganada = completarLeccion('quiz', XP.quiz, clase => {
+      clase.mejorQuiz = Math.max(clase.mejorQuiz || 0, aciertos);
+      mejor = clase.mejorQuiz;
+    });
+    const pantalla = nuevaPantalla('animar-entrada text-center py-4');
+    pantalla.innerHTML = htmlLogro({
+      emoji: '🏆',
+      titulo: '¡Quiz completado!',
+      medio: '<p id="quiz-puntaje" class="font-display font-extrabold text-6xl text-purple-700 mt-6">' + aciertos + ' / ' + PREGUNTAS.length + '</p>' +
+        '<p id="quiz-mensaje" class="text-xl text-slate-700 mt-4 max-w-xl mx-auto leading-relaxed">' + mensajeSegunPuntaje(aciertos) + '</p>',
+      ganada,
+      extra: '<div class="mt-8 grid grid-cols-3 gap-3 max-w-md mx-auto">' +
+        htmlDato('✅', aciertos, 'correctas') +
+        htmlDato('❤️', vidas, 'corazones') +
+        htmlDato('🏅', mejor, 'tu mejor') + '</div>' +
+        htmlCierre()
+    });
+    lanzarConfeti();
+    configurarPie({ principal: 'Continuar', secundario: 'Intentar de nuevo' });
+  } else {
+    const pantalla = nuevaPantalla('animar-entrada text-center py-4');
+    pantalla.innerHTML =
+      '<p class="text-7xl sm:text-8xl" aria-hidden="true">💔</p>' +
+      '<h2 id="modo-titulo" class="font-display font-extrabold text-3xl sm:text-4xl text-red-600 mt-4">Te quedaste sin corazones</h2>' +
+      '<p class="text-xl text-slate-700 mt-4">Respondiste bien <strong>' + aciertos + ' de ' + respondidas + '</strong> preguntas.</p>' +
+      '<p class="text-lg text-slate-600 mt-3 max-w-xl mx-auto leading-relaxed">📘 No te preocupes: repasá la teoría y volvé a intentarlo. ¡Se aprende practicando!</p>';
+    configurarPie({ principal: 'Intentar de nuevo', secundario: 'Salir' });
+  }
+}
+
+
+/* ---------- 9.8 Qué hace cada botón según el momento ---------- */
+btnPrincipal.addEventListener('click', () => {
+  if (!estado || btnPrincipal.disabled) return;
+
+  // Orden de la clase: temas 1 a 8 → cofre del resumen → práctica → quiz → camino
+  if (estado.tipo === 'leccion') {
+    if (!estado.terminado) avanzarLeccion();
+    else if (estado.siguiente) abrirLeccion(estado.siguiente);
+    else abrirResumen();
+  } else if (estado.tipo === 'resumen') {
+    if (!estado.terminado) terminarResumen();
+    else abrirPractica();
+  } else if (estado.tipo === 'practica') {
+    if (!estado.terminado) avanzarPractica();
+    else abrirQuiz();
+  } else if (estado.tipo === 'quiz') {
+    if (estado.terminado) {
+      // Terminar el quiz es terminar la clase: se vuelve al camino para elegir otra
+      if (estado.completo) location.href = 'index.html';
+      else abrirQuiz();
+    } else if (estado.comprobado) {
+      continuarQuiz();
+    } else if (estado.seleccion !== null) {
+      comprobar(false);
+    }
+  }
+});
+
+btnSecundario.addEventListener('click', () => {
+  if (!estado || btnSecundario.disabled) return;
+
+  if (estado.tipo === 'leccion') {
+    if (estado.terminado) {
+      estado.terminado = false;
+      estado.i = 0;
+      dibujarBloque();
+    } else {
+      retrocederLeccion();
+    }
+  } else if (estado.tipo === 'practica') {
+    if (estado.terminado) {
+      // Repasar: vuelve al primer paso
+      estado.terminado = false;
+      estado.i = 1;
+      dibujarPractica();
+    } else if (estado.i === 0) {
+      if (reiniciarPractica()) dibujarPractica();
+    } else {
+      retrocederPractica();
+    }
+  } else if (estado.tipo === 'quiz') {
+    if (estado.terminado) {
+      if (estado.completo) abrirQuiz();
+      else salirDelModo();
+    } else if (!estado.comprobado) {
+      comprobar(true);
+    }
+  }
+});
+
+/* ---------- 9.9 Teclado ---------- */
+document.addEventListener('keydown', (e) => {
+  if (!modoAbierto() || !estado) return;
+
+  if (e.key === 'Escape') {
+    btnCerrarModo.click();
+    return;
+  }
+
+  // Quiz: teclas 1 a 4 para elegir, como en las tarjetas
+  if (estado.tipo === 'quiz' && !estado.comprobado && !estado.terminado && /^[1-9]$/.test(e.key)) {
+    const j = Number(e.key) - 1;
+    if (j < PREGUNTAS[estado.i].opciones.length) elegirOpcion(j);
+    return;
+  }
+
+  // Enter (o → en las lecciones) activa el botón principal.
+  // Si el foco está en un botón del pie o en "cerrar", dejamos que el navegador lo active.
+  const enfocado = document.activeElement;
+  const botonNativo = enfocado && [btnPrincipal, btnSecundario, btnCerrarModo].includes(enfocado);
+  const escribiendo = enfocado && enfocado.tagName === 'INPUT';
+  const conFlechas = (estado.tipo === 'leccion' || estado.tipo === 'practica') && !escribiendo;
+  const avanzar = e.key === 'Enter' || (e.key === 'ArrowRight' && conFlechas);
+  if (avanzar && !(e.key === 'Enter' && botonNativo)) {
+    e.preventDefault();
+    btnPrincipal.click();
+  }
+  if (e.key === 'ArrowLeft' && conFlechas && !estado.terminado) {
+    if (estado.tipo === 'leccion') retrocederLeccion();
+    else retrocederPractica();
+  }
+});
+
+/* =====================================================================
+   10. VERSIÓN PARA IMPRIMIR (PDF)
+   No es una pantalla de la app: el botón 🖨️ PDF del camino abre esta clase
+   con "#imprimir" (en un marco invisible), se arma el documento con la
+   estética de la guía y se abre el diálogo para imprimir o guardar en PDF.
+   El contenido sale de las mismas fuentes que usan las lecciones.
+   ===================================================================== */
+const DATOS_CLASE = {
+  "curso": "Autonomía Digital Personal",
+  "numero": "Clase 05",
+  "titulo": "Del Celular a la PC: Repaso del Explorador",
+  "subtitulo": "",
+  "bloque": "Bloque 1: Fundamentos de Informática y Windows",
+  "profesor": "Prof. Juan Gabriel Mollo"
+};
+
+// Copia un elemento sin sus id (los originales siguen siendo la fuente)
+function copiaSinIds(elemento) {
+  const copia = elemento.cloneNode(true);
+  copia.removeAttribute('id');
+  copia.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+  copia.querySelectorAll('label[for]').forEach(el => el.removeAttribute('for'));
+  return copia;
+}
+
+function construirImprimible() {
+  const hoja = document.getElementById('imprimible');
+  hoja.innerHTML = '';
+  const partes = construirPartesPractica();
+  const ITEM = 'flex items-start gap-3 py-1 text-lg leading-snug text-slate-700';
+
+  // ---------- Portada ----------
+  hoja.insertAdjacentHTML('beforeend', `
+    <header class="evitar-corte rounded-3xl bg-gradient-to-br from-purple-600 to-cyan-500 text-white text-center px-8 py-16">
+      <p class="font-display font-semibold tracking-widest uppercase text-white/80">${DATOS_CLASE.numero}</p>
+      <h1 class="font-display font-extrabold text-5xl leading-tight mt-3">${DATOS_CLASE.titulo}</h1>
+      <p class="font-display text-2xl text-white/95 mt-3">${DATOS_CLASE.subtitulo}</p>
+      <p class="mt-6 text-white/90 text-lg">${DATOS_CLASE.bloque}</p>
+      <p class="text-white/90 text-lg font-semibold">${DATOS_CLASE.profesor}</p>
+      <ul class="mt-9 flex flex-wrap justify-center gap-3">
+        <li class="bg-white/15 ring-1 ring-white/30 rounded-full px-5 py-2 text-lg font-semibold">📘 Teoría</li>
+        <li class="bg-white/15 ring-1 ring-white/30 rounded-full px-5 py-2 text-lg font-semibold">🛠️ Práctica</li>
+        <li class="bg-white/15 ring-1 ring-white/30 rounded-full px-5 py-2 text-lg font-semibold">❓ Quiz</li>
+      </ul>
+    </header>`);
+
+  // ---------- Índice ----------
+  const indiceTemas = TEMAS.map((tarjeta, k) =>
+    `<li class="${ITEM}"><span class="shrink-0 w-7 h-7 rounded-full bg-purple-600 text-white font-display font-bold text-sm flex items-center justify-center">${k + 1}</span><span class="self-center">${escaparHtml(tarjeta.querySelector('h3 span:last-child').textContent.trim())}</span></li>`).join('') +
+    `<li class="${ITEM}"><span class="shrink-0 w-7 h-7 flex items-center justify-center">🧠</span><span class="self-center font-semibold">En resumen</span></li>`;
+  const indicePartes = partes.map(parte => {
+    const [letra, nombre] = parte.titulo.replace('Parte ', '').split(' — ');
+    return `<li class="${ITEM}"><span class="shrink-0 w-7 h-7 rounded-full bg-cyan-100 text-cyan-700 font-display font-bold text-sm flex items-center justify-center">${letra}</span><span class="self-center">${escaparHtml(nombre)}</span></li>`;
+  }).join('');
+  hoja.insertAdjacentHTML('beforeend', `
+    <section class="evitar-corte mt-10 bg-white rounded-2xl border border-slate-200 border-t-4 border-t-cyan-500 p-8">
+      <h2 class="font-display font-extrabold text-3xl text-purple-700 flex items-center gap-3 mb-6"><span>📑</span> Índice de la clase</h2>
+      <div class="grid gap-8 grid-cols-2">
+        <div>
+          <p class="font-display text-xl font-bold text-purple-700">📘 Teoría</p>
+          <ol class="mt-3 space-y-1">${indiceTemas}</ol>
+        </div>
+        <div class="space-y-7">
+          <div>
+            <p class="font-display text-xl font-bold text-purple-700">🛠️ Práctica</p>
+            <p class="text-slate-500 mt-1">${escaparHtml(document.querySelector('#practica h2 + p').textContent.trim())}</p>
+            <ol class="mt-3 space-y-1">${indicePartes}</ol>
+          </div>
+          <p class="font-display text-xl font-bold text-purple-700">❓ Quiz</p>
+        </div>
+      </div>
+    </section>`);
+
+  // ---------- Teoría: las mismas tarjetas de la guía ----------
+  const teoria = document.createElement('section');
+  teoria.className = 'salto-pagina';
+  teoria.innerHTML = '<h2 class="font-display font-extrabold text-4xl text-purple-700 flex items-center gap-3 mb-8"><span class="text-5xl">📘</span> Teoría</h2>';
+  TEMAS.forEach(tarjeta => {
+    const copia = copiaSinIds(tarjeta);
+    copia.classList.remove('rompe-pagina'); // en papel, un tema largo puede seguir en la página siguiente
+    teoria.appendChild(copia);
+  });
+
+  const filasResumen = RESUMEN.map(([concepto, queEs, recordar], k) =>
+    `<tr class="${k % 2 === 0 ? 'bg-white' : 'bg-cyan-50'}"><td class="px-4 py-3 font-semibold text-purple-700">${concepto}</td><td class="px-4 py-3">${queEs}</td><td class="px-4 py-3">${recordar}</td></tr>`).join('');
+  teoria.insertAdjacentHTML('beforeend', `
+    <article class="bg-white rounded-2xl border-4 border-purple-600 p-8">
+      <h3 class="font-display text-3xl font-bold text-purple-700 flex items-center gap-3 mb-6"><span class="text-4xl">🧠</span> EN RESUMEN</h3>
+      <div class="rounded-xl ring-1 ring-slate-200 overflow-hidden">
+        <table class="min-w-full text-left">
+          <thead class="bg-purple-600 text-white font-display"><tr><th class="px-4 py-3">Concepto</th><th class="px-4 py-3">Qué es</th><th class="px-4 py-3">Para recordarlo</th></tr></thead>
+          <tbody class="divide-y divide-slate-200 text-base">${filasResumen}</tbody>
+        </table>
+      </div>
+    </article>`);
+  hoja.appendChild(teoria);
+
+  // ---------- Práctica: la misma sección, como hoja de trabajo en blanco ----------
+  const practica = copiaSinIds(document.getElementById('practica'));
+  practica.id = 'imprimible-practica';
+  practica.classList.add('salto-pagina');
+  practica.querySelectorAll('details').forEach(d => { d.open = true; });
+  practica.querySelectorAll('.paso-hecho').forEach(li => li.classList.remove('paso-hecho'));
+  practica.querySelectorAll('input[type="checkbox"]').forEach(chk => { chk.checked = false; });
+  practica.querySelectorAll('input[type="text"]').forEach(campo => { campo.value = ''; campo.removeAttribute('placeholder'); });
+  practica.querySelectorAll('.flecha-acordeon').forEach(el => el.remove());
+  practica.querySelectorAll('.sticky').forEach(el => el.remove()); // la barra de progreso es de pantalla
+  hoja.appendChild(practica);
+
+  // ---------- Quiz ----------
+  const LETRAS = ['a', 'b', 'c', 'd'];
+  const preguntas = PREGUNTAS.map((p, k) => `
+    <article class="evitar-corte bg-white rounded-2xl border border-slate-200 p-6 mb-4">
+      ${p.situacion ? '<p class="inline-flex items-center gap-2 bg-amber-500 text-white text-sm font-display font-semibold rounded-full px-3 py-1 mb-3">⚠️ Situación problemática</p>' : ''}
+      <h3 class="flex items-start gap-3 mb-4">
+        <span class="shrink-0 w-9 h-9 rounded-full bg-purple-600 text-white font-display font-bold flex items-center justify-center">${k + 1}</span>
+        <span class="font-display text-xl font-semibold text-slate-800 leading-snug self-center">${escaparHtml(p.enunciado)}</span>
+      </h3>
+      <ul class="grid gap-2 pl-12">
+        ${p.opciones.map((op, j) => `<li class="flex items-start gap-3 text-lg"><span class="shrink-0 w-7 h-7 rounded-full border-2 border-purple-300 text-purple-600 text-sm font-bold flex items-center justify-center">${LETRAS[j]}</span><span class="self-center">${escaparHtml(op)}</span></li>`).join('')}
+      </ul>
+    </article>`).join('');
+  hoja.insertAdjacentHTML('beforeend', `
+    <section class="salto-pagina">
+      <h2 class="font-display font-extrabold text-4xl text-purple-700 flex items-center gap-3 mb-3"><span class="text-5xl">❓</span> Quiz</h2>
+      <p class="text-lg text-slate-600 mb-8">Marcá una opción en cada pregunta. Las respuestas están al final.</p>
+      ${preguntas}
+    </section>`);
+
+  // ---------- Respuestas y cierre ----------
+  hoja.insertAdjacentHTML('beforeend', `
+    <section class="salto-pagina evitar-corte">
+      <div class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-purple-600 p-8">
+        <h2 class="font-display font-extrabold text-2xl text-purple-700 flex items-center gap-3 mb-5"><span>🔑</span> Respuestas del quiz</h2>
+        <ol class="grid grid-cols-5 gap-3">
+          ${PREGUNTAS.map((p, k) => `<li class="rounded-xl bg-cyan-50 border border-cyan-200 text-center py-2 font-display font-bold text-lg text-slate-700">${k + 1} · <span class="text-purple-700">${LETRAS[p.correcta]}</span></li>`).join('')}
+        </ol>
+      </div>
+      <div class="mt-10 rounded-3xl bg-gradient-to-br from-purple-600 to-cyan-500 text-white text-center p-12">
+        <p class="text-6xl">🎉</p>
+        <p class="font-display font-extrabold text-4xl mt-4">¡Muchas gracias!</p>
+        <p class="mt-6 font-display font-bold text-lg">${DATOS_CLASE.curso}</p>
+        <p class="text-white/85">${DATOS_CLASE.numero} · ${DATOS_CLASE.bloque} · ${DATOS_CLASE.profesor}</p>
+      </div>
+    </section>`);
+}
+
+// Arma la versión para papel y abre el diálogo de impresión
+function prepararImpresionClase() {
+  construirImprimible();
+  document.body.classList.add('imprimiendo-clase');
+  // Si se abrió en una pestaña propia (iPhone/iPad), también se ve en pantalla
+  if (window.top === window) document.body.classList.add('ver-imprimible');
+  const imprimir = () => setTimeout(() => window.print(), 500);
+  const cuandoCargue = () => (document.fonts ? document.fonts.ready.then(imprimir) : imprimir());
+  if (document.readyState === 'complete') cuandoCargue();
+  else window.addEventListener('load', cuandoCargue);
+}
+
+/* ---------- 9.10 Cada nodo del camino abre su pantalla ---------- */
+function abrirSegunEnlace() {
+  const hash = location.hash;
+  const tema = hash.match(/^#leccion-tema-(\d+)$/);
+  if (tema && document.getElementById('tema-' + tema[1])) abrirLeccion(Number(tema[1]));
+  else if (hash === '#leccion-resumen') abrirResumen();
+  else if (hash === '#practica') abrirPractica();
+  else if (hash === '#jugar-quiz') abrirQuiz();
+  else if (hash === '#imprimir') prepararImpresionClase();
+  // Esta página no se recorre sola: sin una lección elegida, se vuelve al camino
+  else location.replace('index.html');
+}
+abrirSegunEnlace();
+window.addEventListener('hashchange', abrirSegunEnlace);
+</script>
+</body>
+</html>
