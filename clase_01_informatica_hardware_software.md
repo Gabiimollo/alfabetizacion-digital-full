@@ -1,4 +1,4 @@
-# Clase 02 — ¿Qué es la Informática? Hardware, Software y Encendido Correcto
+# Clase 01 — ¿Qué es la Informática? Hardware, Software y Encendido Correcto
 **Prof. Juan Gabriel Mollo** · Bloque 1: Fundamentos de Informática y Windows
 
 ---
@@ -162,7 +162,7 @@ Los **periféricos** son los dispositivos que se conectan a la computadora. Se c
 
 - **Entrada** (de nosotros hacia la PC): teclado, mouse, micrófono, cámara web, escáner.
 - **Salida** (de la PC hacia nosotros): monitor, parlantes, auriculares, impresora.
-- **Entrada/Salida** (en ambos sentidos): pantalla táctil, pendrive, impresora multifunción, **el celular conectado por USB** (como vimos en la Clase 1).
+- **Entrada/Salida** (en ambos sentidos): pantalla táctil, pendrive, impresora multifunción, **el celular conectado por USB**.
 
 > 👁️ **Son los sentidos de la computadora.** Los periféricos de entrada son sus **oídos y ojos**: por ahí nos escucha y nos ve. Los de salida son su **boca y sus gestos**: por ahí nos responde.
 
@@ -238,7 +238,7 @@ Parece simple, pero apagar mal la computadora es una de las causas más comunes 
 ### Diapositiva 1 — Portada
 **¿Qué es la Informática?**
 Hardware, Software y Encendido Correcto
-Clase 02 · Bloque 1: Fundamentos · Prof. Juan Gabriel Mollo
+Clase 01 · Bloque 1: Fundamentos · Prof. Juan Gabriel Mollo
 
 ### Diapositiva 2 — ¿Qué es la informática?
 - **INFORmación + autoMÁTICA**
@@ -311,7 +311,7 @@ Clase 02 · Bloque 1: Fundamentos · Prof. Juan Gabriel Mollo
 1. Observá tu equipo e identificá si es una **notebook** o una **PC de escritorio**.
 2. Señalá y nombrá en voz alta cada periférico visible: monitor, teclado, mouse o *touchpad*, cámara, parlantes.
 3. Clasificá cada uno como **entrada**, **salida** o **entrada/salida**.
-4. Ubicá los puertos **USB** del equipo (donde conectaste el celular en la Clase 1).
+4. Ubicá los puertos **USB** del equipo.
 5. Ubicá el botón de encendido y reconocé el símbolo **⏻**.
 
 ### Parte B — Encendido correcto (5')
