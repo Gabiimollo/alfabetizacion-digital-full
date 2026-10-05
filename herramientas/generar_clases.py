@@ -26,6 +26,7 @@ CURSO = 'Autonomía Digital Personal'
 # algo (no plantean un problema a resolver). Clave: número de clase → {pregunta: bool}
 SITUACION_AJUSTES = {
     '04': {11: False},   # "Presionás Supr sobre un archivo. ¿Dónde queda?"
+    '08': {8: False},    # "Pedís una carta y después escribís 'hacela más corta'. ¿Por qué funciona?"
 }
 
 # Marcado de la barra de progreso de la práctica (es de pantalla, no se imprime)
@@ -154,7 +155,22 @@ def html_ul(items, color='cyan', caja=''):
     return '    <ul class="mt-4 space-y-2 max-w-3xl%s">\n%s    </ul>\n' % (caja, lis)
 
 
+def html_consigna(texto):
+    """Una consigna para escribir tal cual (por ejemplo, un pedido a la IA)."""
+    return ('<div class="consigna my-4 rounded-xl bg-slate-800 text-slate-100 p-4 sm:p-5">'
+            '<span class="block font-display text-xs font-bold uppercase tracking-wider text-cyan-300 mb-2">💬 Consigna</span>'
+            '<span class="block font-mono text-base leading-relaxed whitespace-pre-wrap">%s</span></div>') % html.escape(texto, quote=False)
+
+
+def es_consigna(linea):
+    t = linea.strip()
+    return len(t) > 2 and t.startswith('`') and t.endswith('`') and t.count('`') == 2
+
+
 def html_cita(lineas):
+    # Cita que es solo una consigna entre comillas invertidas: recuadro de consigna
+    if all(es_consigna(l) for l in lineas if l.strip()):
+        return '    ' + ''.join(html_consigna(l.strip()[1:-1]) for l in lineas if l.strip()) + '\n'
     m = re.match(r'^(\S+)\s+(.*)$', lineas[0])
     emoji, resto = m.group(1), m.group(2)
     tipo = {'💡': 'consejo', '📏': 'regla', '🧩': 'ejemplo'}.get(emoji, 'alerta' if emoji.startswith('⚠') else 'cotidiano')
@@ -248,7 +264,7 @@ def html_campo(id_campo, etiqueta, despues, etiqueta_visible):
         ' <span class="text-slate-600">%s</span>' % en_linea(resto) if resto else '')
 
 
-def html_paso(numero, texto, subitems, codigo):
+def html_paso(numero, texto, subitems, codigo, consignas=()):
     extra, campos = [], 0
     blanco = re.search(r'_{4,}', texto)
     if blanco:
@@ -267,6 +283,8 @@ def html_paso(numero, texto, subitems, codigo):
     if lista:
         extra.insert(0, '<ul class="space-y-1">%s</ul>' % ''.join(
             '<li class="flex gap-3 text-lg leading-relaxed"><span class="text-cyan-500 font-bold">•</span><span>%s</span></li>' % en_linea(t) for t in lista))
+    for consigna in consignas:
+        extra.append(html_consigna(consigna).replace('consigna my-4', 'consigna'))
     if codigo:
         extra.append('<pre class="bg-slate-800 text-slate-100 rounded-xl p-4 text-base leading-relaxed whitespace-pre-wrap font-mono">%s</pre>'
                      % html.escape('\n'.join(codigo), quote=False))
@@ -303,10 +321,16 @@ def html_practica(lineas):
             paso = None
         elif re.match(r'^\d+\.\s', l):
             m = re.match(r'^(\d+)\.\s+(.*)$', l)
-            paso = {'n': m.group(1), 'texto': m.group(2), 'sub': [], 'codigo': []}
+            paso = {'n': m.group(1), 'texto': m.group(2), 'sub': [], 'codigo': [], 'consignas': []}
             actual['pasos'].append(paso)
         elif re.match(r'^\s{2,}- ', l) and paso:
             paso['sub'].append(re.sub(r'^\s+- ', '', l))
+        elif re.match(r'^\s{2,}\S', l) and paso:
+            # Línea indentada que acompaña al paso: una consigna para escribir, o texto
+            if es_consigna(l):
+                paso['consignas'].append(l.strip()[1:-1])
+            else:
+                paso['texto'] += ' ' + l.strip()
         elif l.startswith('```') and paso:
             j = i + 1
             while not lineas[j].startswith('```'):
@@ -320,7 +344,7 @@ def html_practica(lineas):
     total = sum(len(p['pasos']) for p in partes)
     detalles = []
     for k, parte in enumerate(partes):
-        pasos = ''.join(html_paso(p['n'], p['texto'], p['sub'], p['codigo']) for p in parte['pasos'])
+        pasos = ''.join(html_paso(p['n'], p['texto'], p['sub'], p['codigo'], p['consignas']) for p in parte['pasos'])
         detalles.append(
             '    <!-- ---------- %s ---------- -->\n'
             '    <details%s id="parte-%s" class="bg-white rounded-2xl shadow-sm mb-5 overflow-hidden rompe-pagina">\n'
@@ -444,7 +468,7 @@ def generar_clase(ruta_md, plantilla):
     (RAIZ / archivo).write_text(pagina, encoding='utf-8')
 
     return {'id': id_clase, 'archivo': archivo, 'numero': 'Clase ' + numero,
-            'bloque': bloque.split(':')[0], 'titulo': titulo, 'subtitulo': subtitulo,
+            'bloque': bloque.split(':')[0], 'bloque_nombre': bloque, 'titulo': titulo, 'subtitulo': subtitulo,
             'temas': [texto_plano(t) for _, t, _ in temas], 'practica': texto_plano(titulo_practica),
             'pasos': total_pasos}
 

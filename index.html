@@ -123,6 +123,7 @@ const CLASES = [
     "archivo": "clase-01.html",
     "numero": "Clase 01",
     "bloque": "Bloque 1",
+    "bloque_nombre": "Bloque 1: Fundamentos de Informática y Windows",
     "titulo": "¿Qué es la Informática?",
     "subtitulo": "Hardware, Software y Encendido Correcto",
     "temas": [
@@ -143,6 +144,7 @@ const CLASES = [
     "archivo": "clase-02.html",
     "numero": "Clase 02",
     "bloque": "Bloque 1",
+    "bloque_nombre": "Bloque 1: Fundamentos de Informática y Windows",
     "titulo": "El Teclado y el Mouse",
     "subtitulo": "",
     "temas": [
@@ -160,6 +162,7 @@ const CLASES = [
     "archivo": "clase-03.html",
     "numero": "Clase 03",
     "bloque": "Bloque 1",
+    "bloque_nombre": "Bloque 1: Fundamentos de Informática y Windows",
     "titulo": "El Sistema Operativo y Windows",
     "subtitulo": "",
     "temas": [
@@ -178,6 +181,7 @@ const CLASES = [
     "archivo": "clase-04.html",
     "numero": "Clase 04",
     "bloque": "Bloque 1",
+    "bloque_nombre": "Bloque 1: Fundamentos de Informática y Windows",
     "titulo": "El Explorador de Archivos",
     "subtitulo": "",
     "temas": [
@@ -195,6 +199,7 @@ const CLASES = [
     "archivo": "clase-05.html",
     "numero": "Clase 05",
     "bloque": "Bloque 1",
+    "bloque_nombre": "Bloque 1: Fundamentos de Informática y Windows",
     "titulo": "Del Celular a la PC: Repaso del Explorador",
     "subtitulo": "",
     "temas": [
@@ -212,6 +217,7 @@ const CLASES = [
     "archivo": "clase-06.html",
     "numero": "Clase 06",
     "bloque": "Bloque 1",
+    "bloque_nombre": "Bloque 1: Fundamentos de Informática y Windows",
     "titulo": "Introducción a Microsoft Word",
     "subtitulo": "",
     "temas": [
@@ -229,6 +235,7 @@ const CLASES = [
     "archivo": "clase-07.html",
     "numero": "Clase 07",
     "bloque": "Bloque 1",
+    "bloque_nombre": "Bloque 1: Fundamentos de Informática y Windows",
     "titulo": "Word: Párrafos, Imágenes, Impresión y PDF",
     "subtitulo": "",
     "temas": [
@@ -241,6 +248,62 @@ const CLASES = [
     ],
     "practica": "\"Una carta formal completa\"",
     "pasos": 44
+  },
+  {
+    "id": "clase08",
+    "archivo": "clase-08.html",
+    "numero": "Clase 08",
+    "bloque": "Bloque 2",
+    "bloque_nombre": "Bloque 2: Inteligencia Artificial y Generación de Textos",
+    "titulo": "¿Qué es la Inteligencia Artificial?",
+    "subtitulo": "",
+    "temas": [
+      "¿Qué es la inteligencia artificial?",
+      "Qué puede hacer bien y qué no",
+      "Los asistentes disponibles",
+      "La pantalla de chat: cómo se usa",
+      "Privacidad: lo que no se le cuenta",
+      "Crear la cuenta: lo que hay que saber"
+    ],
+    "practica": "\"Mi primera conversación con la IA\"",
+    "pasos": 37
+  },
+  {
+    "id": "clase09",
+    "archivo": "clase-09.html",
+    "numero": "Clase 09",
+    "bloque": "Bloque 2",
+    "bloque_nombre": "Bloque 2: Inteligencia Artificial y Generación de Textos",
+    "titulo": "Cómo Pedirle a la IA: La Consigna",
+    "subtitulo": "",
+    "temas": [
+      "El problema de esta clase",
+      "Las cinco partes de una buena consigna",
+      "Las ocho instrucciones que más sirven",
+      "Iterar: el verdadero método de trabajo",
+      "Generar textos desde cero: los casos reales",
+      "Los tres errores más comunes al empezar"
+    ],
+    "practica": "\"El taller de consignas\"",
+    "pasos": 38
+  },
+  {
+    "id": "clase10",
+    "archivo": "clase-10.html",
+    "numero": "Clase 10",
+    "bloque": "Bloque 2",
+    "bloque_nombre": "Bloque 2: Inteligencia Artificial y Generación de Textos",
+    "titulo": "Mejorar, Resumir y Llevar el Texto a Word",
+    "subtitulo": "",
+    "temas": [
+      "Del texto nuevo al texto que ya existe",
+      "Mejorar un texto propio",
+      "Resumir: entender rápido lo que es largo",
+      "Del chat a Word: el paso que casi nadie hace bien",
+      "Verificar: el paso que no se puede saltear"
+    ],
+    "practica": "\"El circuito completo: de la idea al PDF\"",
+    "pasos": 43
   }
 ];
 /* CLASES:FIN */
@@ -303,8 +366,24 @@ function dibujarCamino() {
   let xpTotal = 0, hechasTotal = 0, nodosTotal = 0;
   let hayGlobo = false; // un solo "Seguir acá" en todo el camino: la primera lección pendiente
   let esElPrimero = true;
+  let bloqueAnterior = null;
 
   CLASES.forEach(clase => {
+    // Al empezar un bloque nuevo, un separador con su nombre
+    if (clase.bloque_nombre && clase.bloque_nombre !== bloqueAnterior) {
+      const [numeroBloque, nombreBloque] = clase.bloque_nombre.split(':');
+      const separador = document.createElement('div');
+      separador.className = 'mt-16 first:mt-6 flex items-center gap-3';
+      separador.innerHTML =
+        '<span class="h-0.5 flex-1 bg-slate-200"></span>' +
+        '<div class="text-center">' +
+          '<p class="font-display font-bold uppercase tracking-widest text-xs text-cyan-600">' + escapar(numeroBloque.trim()) + '</p>' +
+          '<p class="font-display font-extrabold text-lg sm:text-xl text-purple-700 leading-tight">' + escapar((nombreBloque || '').trim()) + '</p>' +
+        '</div>' +
+        '<span class="h-0.5 flex-1 bg-slate-200"></span>';
+      contenedor.appendChild(separador);
+      bloqueAnterior = clase.bloque_nombre;
+    }
     const datos = progreso[clase.id] || {};
     const hechas = Object.assign({}, datos.hechas || {});
     if (practicaCompleta(clase)) hechas.practica = true;
