@@ -6,9 +6,9 @@
 ## 📘 TEORÍA
 
 ### 1. De las palabras a la página
-En la Clase 6 trabajamos sobre las **letras**: la fuente, el tamaño, la negrita, el color. Esta clase sube un nivel y trabaja sobre **el párrafo y la página completa**: cómo se acomoda el texto en la hoja, cómo se agregan imágenes y listas, y cómo termina el documento convertido en algo que se puede imprimir o enviar.
+El formato de **letra** —la fuente, el tamaño, la negrita, el color— es solo la primera capa de un documento. Esta clase sube un nivel y trabaja sobre **el párrafo y la página completa**: cómo se acomoda el texto en la hoja, cómo se agregan imágenes y listas, y cómo termina el documento convertido en algo que se puede imprimir o enviar.
 
-> 🏗️ **Es la diferencia entre los ladrillos y los planos.** En la Clase 6 elegimos el material: el tipo de ladrillo, su color, su tamaño. Ahora decidimos **la distribución**: dónde va cada pared, cuánto espacio queda entre los ambientes, dónde se cuelga un cuadro. Un documento con letras lindas pero mal distribuidas se lee mal igual.
+> 🏗️ **Es la diferencia entre los ladrillos y los planos.** El formato de letra elige el material: el tipo de ladrillo, su color, su tamaño. El formato de párrafo y de página decide **la distribución**: dónde va cada pared, cuánto espacio queda entre los ambientes, dónde se cuelga un cuadro. Un documento con letras lindas pero mal distribuidas se lee mal igual.
 
 **Lo que hace la mayor diferencia visual** en un documento no es la fuente: es el espacio. Los márgenes, el interlineado y la separación entre párrafos son lo que distingue un documento profesional de uno amateur.
 

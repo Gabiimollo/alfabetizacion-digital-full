@@ -6,7 +6,7 @@
 ## 📘 TEORÍA
 
 ### 1. El problema que resuelve el Explorador
-En la Clase 3 guardaste un archivo en el escritorio y ahí quedó, a la vista. Pero una computadora que se usa a diario acumula cientos y después miles de archivos: fotos, facturas escaneadas, documentos, descargas, comprobantes. Si todos van al escritorio, en un mes es imposible encontrar nada.
+Guardar un archivo en el escritorio es simple y queda a la vista. Pero una computadora que se usa a diario acumula cientos y después miles de archivos: fotos, facturas escaneadas, documentos, descargas, comprobantes. Si todos van al escritorio, en un mes es imposible encontrar nada.
 
 El **Explorador de archivos** es el programa de Windows que sirve para **ver, organizar y encontrar** todo lo que hay guardado en la computadora. Es, probablemente, el programa más importante de todos: no crea contenido, pero sin él el contenido se pierde.
 

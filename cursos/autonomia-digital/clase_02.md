@@ -6,7 +6,7 @@
 ## 📘 TEORÍA
 
 ### 1. Las dos manos con las que le hablamos a la computadora
-En la Clase 1 vimos que los **periféricos de entrada** son los que llevan información desde nosotros hacia la computadora. Los dos más importantes, los que vas a usar en cada minuto frente a la pantalla, son el **mouse** y el **teclado**.
+Los **periféricos de entrada** son los que llevan información desde nosotros hacia la computadora. Los dos más importantes, los que vas a usar en cada minuto frente a la pantalla, son el **mouse** y el **teclado**.
 
 La diferencia entre alguien que se siente cómodo con la computadora y alguien que sufre cada tarea casi nunca está en la inteligencia: está en el **dominio de estas dos piezas**. Quien conoce sus movimientos trabaja rápido y sin miedo; quien no los conoce se pierde, borra cosas sin querer y termina pidiendo ayuda.
 

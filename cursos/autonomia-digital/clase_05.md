@@ -6,7 +6,7 @@
 ## 📘 TEORÍA
 
 ### 1. Por qué esta clase es un repaso
-El Explorador de archivos es la herramienta que más se usa y la que más cuesta incorporar. Por eso esta clase no trae temas nuevos: **pone a prueba lo de la Clase 4 con archivos reales y propios**, que es la única forma de que el conocimiento se fije.
+El Explorador de archivos es la herramienta que más se usa y la que más cuesta incorporar. Por eso esta clase no trae temas nuevos: **pone a prueba lo ya visto con archivos reales y propios**, que es la única forma de que el conocimiento se fije.
 
 El caso que vamos a resolver es el más frecuente de todos: **las fotos que están en el celular y tienen que terminar ordenadas en la computadora**. Es un tema que ya vimos en el encuentro inicial; ahora lo vamos a hacer con criterio, aplicando la estructura de carpetas que armaste.
 

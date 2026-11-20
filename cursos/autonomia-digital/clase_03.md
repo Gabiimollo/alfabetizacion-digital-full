@@ -6,7 +6,7 @@
 ## 📘 TEORÍA
 
 ### 1. ¿Qué es un sistema operativo?
-En la Clase 1 dijimos que el **software** se divide en dos: el sistema operativo y las aplicaciones. Ahora vamos a fondo con el primero, porque es el que vas a tener delante de los ojos cada vez que enciendas la computadora.
+El **software** de una computadora se divide en dos: el sistema operativo y las aplicaciones. Vamos a fondo con el primero, porque es el que vas a tener delante de los ojos cada vez que enciendas el equipo.
 
 El **sistema operativo** es el programa principal de la computadora. Es el que arranca primero, apenas presionás el botón de encendido, y el que se encarga de que todo lo demás funcione. Sus tareas son cuatro:
 
@@ -15,9 +15,9 @@ El **sistema operativo** es el programa principal de la computadora. Es el que a
 3. **Organizar la información:** guarda tus archivos en carpetas y lleva el registro de dónde está cada cosa.
 4. **Darte una forma de comunicarte:** te ofrece una pantalla con íconos, ventanas y menús para que no tengas que escribir comandos.
 
-> 🏢 **El encargado del edificio.** Retomemos la comparación de la Clase 1, pero ahora en detalle. El sistema operativo es el **encargado**: mantiene la luz y el agua funcionando (el hardware), decide a qué departamento le toca el ascensor (los programas), lleva el libro con quién vive en cada piso (los archivos) y está en la entrada para atenderte (la pantalla que ves). Vos no bajás a la sala de máquinas: le pedís las cosas al encargado.
+> 🏢 **El encargado del edificio.** El sistema operativo es el **encargado**: mantiene la luz y el agua funcionando (el hardware), decide a qué departamento le toca el ascensor (los programas), lleva el libro con quién vive en cada piso (los archivos) y está en la entrada para atenderte (la pantalla que ves). Vos no bajás a la sala de máquinas: le pedís las cosas al encargado.
 
-**Sin sistema operativo, la computadora no sirve para nada.** Por eso, en la Clase 1, vimos que una notebook que viene con "FreeDOS" o "sin sistema operativo" muestra apenas una pantalla negra: el hardware está, pero falta quien lo administre.
+**Sin sistema operativo, la computadora no sirve para nada.** Por eso una notebook que viene con "FreeDOS" o "sin sistema operativo" muestra apenas una pantalla negra: el hardware está, pero falta quien lo administre.
 
 #### Los sistemas operativos más usados
 | Dispositivo | Sistemas operativos |
@@ -34,7 +34,7 @@ Windows fue cambiando con los años. Las versiones que todavía se ven son:
 - **Windows 10:** muy difundida, todavía en uso.
 - **Windows 11:** la versión actual, con el menú Inicio centrado y esquinas redondeadas.
 
-> 💡 **Consejo:** en la Clase 1 anotaste tu edición de Windows en la ficha técnica (Configuración → Sistema → Información). Tenerla presente sirve porque, según la versión, algunos menús cambian de lugar. En esta clase vamos a indicar las diferencias cuando existan.
+> 💡 **Consejo:** conviene tener presente qué edición de Windows tiene tu equipo, dato que figura en Configuración → Sistema → Información. Según la versión, algunos menús cambian de lugar, y en esta clase vamos a indicar las diferencias cuando existan.
 
 ---
 

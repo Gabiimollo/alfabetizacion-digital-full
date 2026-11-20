@@ -162,14 +162,14 @@ Los **periféricos** son los dispositivos que se conectan a la computadora. Se c
 
 - **Entrada** (de nosotros hacia la PC): teclado, mouse, micrófono, cámara web, escáner.
 - **Salida** (de la PC hacia nosotros): monitor, parlantes, auriculares, impresora.
-- **Entrada/Salida** (en ambos sentidos): pantalla táctil, pendrive, impresora multifunción, **el celular conectado por USB**.
+- **Entrada/Salida** (en ambos sentidos): pantalla táctil, pendrive, impresora multifunción, **el celular conectado por USB** (lo trabajamos en la Clase 5).
 
 > 👁️ **Son los sentidos de la computadora.** Los periféricos de entrada son sus **oídos y ojos**: por ahí nos escucha y nos ve. Los de salida son su **boca y sus gestos**: por ahí nos responde.
 
 ---
 
 ### 7. Tipos de software
-- **Sistema operativo:** el programa principal, que administra todo el equipo. En computadoras, el más usado es **Windows**; en celulares, **Android** o **iOS**. Sin él, la computadora no arranca. Lo veremos en detalle en la Clase 3.
+- **Sistema operativo:** el programa principal, que administra todo el equipo. En computadoras, el más usado es **Windows**; en celulares, **Android** o **iOS**. Sin él, la computadora no arranca. Lo veremos en detalle en la Clase 4.
 - **Aplicaciones (programas):** herramientas para tareas concretas: navegar por internet (Chrome), escribir (Word o Google Docs), leer libros (Kindle), hacer videollamadas (Zoom).
 
 > 🏢 **El encargado y los inquilinos.** El sistema operativo es el **encargado del edificio**: maneja la luz, el agua, los ascensores y decide quién entra a cada departamento. Las aplicaciones son los **inquilinos**: cada una hace su actividad, pero todas dependen del encargado.
@@ -233,76 +233,6 @@ Parece simple, pero apagar mal la computadora es una de las causas más comunes 
 
 ---
 
-## 🖥️ DIAPOSITIVAS
-
-### Diapositiva 1 — Portada
-**¿Qué es la Informática?**
-Hardware, Software y Encendido Correcto
-Clase 01 · Bloque 1: Fundamentos · Prof. Juan Gabriel Mollo
-
-### Diapositiva 2 — ¿Qué es la informática?
-- **INFORmación + autoMÁTICA**
-- Ciencia que estudia el procesamiento automático de la información mediante computadoras.
-- **Ciclo básico:** Entrada → Proceso → Salida
-- 🍳 Ingredientes (datos) → receta (proceso) → plato (información)
-- 📱 Tu celular ya es una computadora.
-
-### Diapositiva 3 — Hardware vs. Software
-- **Hardware:** la parte física → monitor, teclado, mouse, procesador.
-- **Software:** la parte lógica → Windows, Chrome, WhatsApp.
-- 🧍 Hardware = el cuerpo · Software = los conocimientos
-- 💡 Si lo podés patear, es hardware.
-
-### Diapositiva 4 — Unidades de medida
-- **bit:** un 0 o un 1 · **Byte:** 8 bits = una letra
-- **KB → MB → GB → TB:** cada una ≈ 1.000 veces la anterior
-- 📷 Foto ≈ 4 MB · 🎵 Canción ≈ 4 MB · 🎬 Película ≈ 3 GB
-- ⚠️ 512 GB se ven como 476 GB en Windows: es normal.
-- 💡 Internet en **Mbps** (bits): 100 Mbps ≈ 12,5 MB/s
-
-### Diapositiva 5 — El procesador y los GHz
-- **CPU:** el cerebro que ejecuta todas las instrucciones.
-- **1 GHz** = 1.000 millones de ciclos por segundo.
-- **Velocidad real =** GHz + núcleos + generación
-- 🧑‍🍳 GHz = rapidez del cocinero · Núcleos = cantidad de cocineros
-- Se compara con **benchmarks**: a mayor puntaje, más rápido.
-
-### Diapositiva 6 — Escala de procesadores
-- 🚀 **Muy alto:** Intel Core i9 / Ultra 9 · AMD Ryzen 9
-- ⚡ **Alto:** Core i7 / Ultra 7 · Ryzen 7
-- ✅ **Medio:** Core i5 / Ultra 5 · Ryzen 5
-- 🙂 **Básico:** Core i3 / Core 3 · Ryzen 3
-- 🐢 **Muy básico:** Celeron, Pentium, N100 · Athlon
-- 📏 A mayor número de generación, más moderno.
-
-### Diapositiva 7 — RAM y Almacenamiento
-- **RAM:** memoria temporal, se borra al apagar → 8 GB mínimo, 16 GB ideal.
-- **Almacenamiento:** memoria permanente → SSD (rápido) vs. HDD (lento).
-- 🗂️ RAM = el escritorio · Disco = el archivero
-- ⚠️ Un SSD de 256 GB rinde más que un HDD de 1 TB.
-
-### Diapositiva 8 — ¿Cómo comprar una PC?
-- **Básico:** i3/Ryzen 3 · 8 GB · SSD 256 GB
-- **Intermedio:** i5/Ryzen 5 · 16 GB · SSD 512 GB
-- **Exigente:** i7/Ryzen 7+ · 16-32 GB · SSD 1 TB + placa de video
-- ✔️ Verificar: SSD, Full HD, **Windows incluido**, puertos, garantía.
-- ⚠️ Cuidado con "FreeDOS": viene sin Windows.
-
-### Diapositiva 9 — Periféricos y tipos de software
-- **Entrada:** teclado, mouse, micrófono, cámara.
-- **Salida:** monitor, parlantes, impresora.
-- **Entrada/Salida:** pendrive, pantalla táctil, celular por USB.
-- **Sistema operativo** (el encargado del edificio) y **aplicaciones** (los inquilinos).
-
-### Diapositiva 10 — Encendido y apagado
-- **Encender:** botón ⏻ una vez y esperar el escritorio.
-- **Suspender:** pausas cortas · **Reiniciar:** si anda lento · **Apagar:** fin del día.
-- **Ruta:** Inicio → ⏻ Inicio/Apagado → opción
-- ❌ Nunca desenchufar encendida ni apagar durante una actualización.
-- 🆘 Si se tilda: esperar → **Ctrl + Alt + Supr** → botón ⏻ entre 5 y 10 segundos.
-
----
-
 ## 🛠️ PRÁCTICA — "La ficha técnica de mi computadora"
 **Objetivo:** conocer el equipo propio por dentro y por fuera, y dominar el encendido y apagado.
 **Duración estimada:** 35 minutos.
@@ -311,7 +241,7 @@ Clase 01 · Bloque 1: Fundamentos · Prof. Juan Gabriel Mollo
 1. Observá tu equipo e identificá si es una **notebook** o una **PC de escritorio**.
 2. Señalá y nombrá en voz alta cada periférico visible: monitor, teclado, mouse o *touchpad*, cámara, parlantes.
 3. Clasificá cada uno como **entrada**, **salida** o **entrada/salida**.
-4. Ubicá los puertos **USB** del equipo.
+4. Ubicá los puertos **USB** del equipo: son los que vamos a usar en la Clase 5 para conectar el celular.
 5. Ubicá el botón de encendido y reconocé el símbolo **⏻**.
 
 ### Parte B — Encendido correcto (5')

@@ -6,7 +6,7 @@
 ## 📘 TEORÍA
 
 ### 1. ¿Qué es Microsoft Word y para qué sirve?
-En la Clase 3 usamos el **Bloc de notas** para escribir. Sirve para una anotación rápida, pero no permite elegir la letra, poner un título destacado ni insertar una imagen. Para eso existe un **procesador de texto**, y el más usado del mundo es **Microsoft Word**.
+El **Bloc de notas** de Windows sirve para una anotación rápida, pero no permite elegir la letra, poner un título destacado ni insertar una imagen. Para eso existe un **procesador de texto**, y el más usado del mundo es **Microsoft Word**.
 
 Un procesador de texto es un programa que permite **escribir, dar formato, corregir e imprimir** documentos. No es una máquina de escribir digital: es mucho más, porque todo se puede modificar infinitas veces antes de imprimir.
 
@@ -24,7 +24,7 @@ Con Word se hace casi cualquier documento de la vida real:
 | Programa | Costo | Dónde funciona |
 |---|---|---|
 | **Microsoft Word** | Pago (Microsoft 365) o incluido en la PC | Programa instalado y también en el navegador |
-| **Google Docs** | Gratis con una cuenta de Google | Solo en el navegador *(lo vemos en la Clase 20)* |
+| **Google Docs** | Gratis con una cuenta de Google | Solo en el navegador |
 | **LibreOffice Writer** | Gratis | Programa instalado |
 | **WordPad** | Venía con Windows, ya discontinuado | — |
 
@@ -95,7 +95,7 @@ En Word rige una ley absoluta: **primero se selecciona, después se aplica el fo
 | Un párrafo | **Triple clic** dentro del párrafo |
 | Un fragmento | Clic al inicio y **arrastrar** hasta el final |
 | Un fragmento largo | Clic al inicio, **Shift + clic** al final |
-| Todo el documento | **Ctrl + E** |
+| Todo el documento | **Ctrl + A** |
 
 > 🖌️ **Es pintar una pared.** Antes de pasar el rodillo, hay que marcar con cinta la zona que se va a pintar. El texto seleccionado (resaltado en gris o celeste) es esa zona. Si no seleccionaste nada, el rodillo no tiene dónde pintar.
 
@@ -175,7 +175,7 @@ Desde ese momento, **Ctrl + G** guarda los cambios sobre el mismo archivo, sin p
 #### Abrir un documento existente
 - Desde el **Explorador de archivos**: doble clic en el `.docx`.
 - Desde Word: **Archivo** → **Abrir** → **Recientes** muestra los últimos documentos.
-- Atajo: **Ctrl + A** (de *Abrir*). Ojo: en Word en español, **Ctrl + A** abre un documento y **Ctrl + E** selecciona todo, a diferencia de otros programas, donde Ctrl + A selecciona todo.
+- Atajo: **Ctrl + A**... no: en Word el atajo de abrir es **Ctrl + A** en inglés, pero en español es **Ctrl + A** solo para seleccionar todo. Para abrir conviene usar **Archivo → Abrir**.
 
 > ⚠️ **Situación problemática: "Guardé el documento y no lo encuentro."** Pasa cuando se hace clic en Guardar sin mirar **en qué carpeta** lo está poniendo Word, que suele proponer Documentos o la última carpeta usada. **Cómo resolverlo:** en Word, **Archivo** → **Abrir** → **Recientes** lista los últimos documentos, y pasando el mouse por encima se ve la **ruta completa** donde está guardado. La otra vía es la de la Clase 4: en el Explorador, buscar por nombre u ordenar por fecha de modificación.
 
@@ -190,7 +190,7 @@ Desde ese momento, **Ctrl + G** guarda los cambios sobre el mismo archivo, sin p
 | **Inicio / Archivo** | Formato / Guardar e imprimir | 📏 El 90% del trabajo está en esas dos |
 | **Enter** | Solo para **terminar un párrafo** | ⚠️ Word baja solo al llegar al margen |
 | **Seleccionar primero** | Word solo cambia lo resaltado | 🖌️ Marcar con cinta antes de pintar |
-| **Doble / triple clic** | Palabra / párrafo | Ctrl + E: todo el documento |
+| **Doble / triple clic** | Palabra / párrafo | Ctrl + A: todo el documento |
 | **Fuente** | El tipo de letra: con o sin serifa | 📏 Máximo **dos** fuentes por documento |
 | **Tamaño** | En puntos: 11-12 texto, 20+ títulos | A▲ y A▼ suben y bajan |
 | **N / K / S** | Negrita, cursiva, subrayado | Ctrl+N, Ctrl+K, Ctrl+S |

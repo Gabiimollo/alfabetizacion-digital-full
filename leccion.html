@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Lección · Campus de Cursos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Modo lección: una pantalla por vez, como en una app de idiomas.
+     Arriba: salir y barra de avance. En el medio: el contenido. Abajo: los botones. */
+  :root {
+    color-scheme: light;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --ink: #1f1a33;
+    --ink-soft: #4b5468;
+    --line: #e4e2ef;
+    --violeta: #9333ea;
+    --violeta-hondo: #7e22ce;
+    --violeta-borde: #6b21a8;
+    --violeta-suave: #f3e8ff;
+    --celeste: #0891b2;
+    --celeste-vivo: #06b6d4;
+    --celeste-suave: #cffafe;
+    --celeste-claro: #ecfeff;
+    --ambar: #b45309;
+    --ambar-borde: #f59e0b;
+    --ambar-suave: #fffbeb;
+    --ok: #15803d;
+    --ok-borde: #166534;
+    --ok-boton: #22c55e;
+    --ok-suave: #dcfce7;
+    --mal: #b91c1c;
+    --mal-borde: #991b1b;
+    --mal-boton: #ef4444;
+    --mal-suave: #fee2e2;
+    --acento: var(--violeta);
+    --acento-suave: var(--violeta-suave);
+    --font-display: "Poppins", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--surface); color: var(--ink);
+    font-family: var(--font-body); font-size: 18px; line-height: 1.65;
+    display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden;
+  }
+  h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.25; margin: 0; text-wrap: balance; }
+  p { margin: 0 0 12px; }
+  p:last-child { margin-bottom: 0; }
+  a { color: var(--violeta-hondo); }
+  :focus-visible { outline: 3px solid var(--celeste-vivo); outline-offset: 3px; border-radius: 8px; }
+  code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 0.88em; background: var(--violeta-suave); color: #581c87; padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+  hr { display: none; }
+  pre { margin: 12px 0; padding: 14px 16px; background: var(--celeste-claro); border: 1px solid var(--line); border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre code { background: none; padding: 0; color: var(--ink); font-size: 15px; }
+  ul, ol { padding-left: 24px; margin: 0 0 12px; }
+  li { margin: 6px 0; }
+
+  /* ---------- Barra superior ---------- */
+  .m-top { flex-shrink: 0; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; }
+  .m-top-in { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+  .cerrar { width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; border-radius: 12px; color: #94a3b8; text-decoration: none; }
+  .cerrar:hover { background: var(--bg); color: var(--ink-soft); }
+  .m-barra { flex: 1; height: 16px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+  .m-barra span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--acento), var(--celeste-vivo)); transition: width .35s ease; }
+  .vidas { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; font: 700 18px var(--font-display); color: var(--mal); }
+  .vidas[hidden] { display: none; }
+  .sacudir { animation: sacudir .4s; }
+  @keyframes sacudir { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+  /* ---------- Contenido ---------- */
+  .m-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .m-cuerpo { max-width: 760px; margin: 0 auto; padding: 12px 18px 32px; }
+  .entrar { animation: entrar .3s ease-out; }
+  @keyframes entrar { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .entrar, .sacudir { animation: none; } .m-barra span { transition: none; } }
+
+  .eyebrow { font: 700 14px var(--font-display); letter-spacing: .06em; text-transform: uppercase; color: var(--acento); margin: 0; }
+  .eyebrow span { color: #94a3b8; }
+  .m-titulo { font-size: clamp(22px, 5vw, 28px); font-weight: 700; margin: 4px 0 20px; color: var(--ink); }
+  .m-sub { font: 600 18px var(--font-display); color: var(--celeste); margin: 0 0 12px; }
+  .m-etiqueta { font: 600 15px var(--font-display); color: var(--celeste); margin: 0 0 10px; }
+
+  /* Cuadros destacados (los mismos de la clase completa) */
+  .cuadro { display: flex; gap: 12px; margin: 16px 0; padding: 16px; border-radius: 16px; border-left: 5px solid; }
+  .cuadro .emoji { font-size: 26px; line-height: 1.3; flex-shrink: 0; }
+  .cuadro .txt { min-width: 0; }
+  .cuadro.consejo { background: var(--celeste-claro); border-color: var(--celeste-vivo); }
+  .cuadro.regla { background: var(--violeta-suave); border-color: var(--violeta); }
+  .cuadro.ejemplo { background: var(--surface); border: 2px dashed var(--celeste-vivo); }
+  .cuadro.situacion { background: var(--ambar-suave); border-color: var(--ambar-borde); }
+  .cuadro.cotidiana { background: linear-gradient(135deg, var(--violeta-suave), var(--celeste-claro)); border-color: transparent; }
+  .cuadro.cotidiana .emoji { font-size: 38px; }
+
+  /* Tablas: iguales a la versión web; si no entran, se deslizan */
+  .tabla { margin: 16px 0; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  .tabla.ancha table { min-width: 560px; }
+  th { background: var(--acento); color: #fff; text-align: left; font-weight: 600; padding: 10px 12px; }
+  td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+  tbody tr:nth-child(even) td { background: var(--celeste-claro); }
+  @media (max-width: 640px) { table { font-size: 15px; } th, td { padding: 8px 9px; } }
+
+  /* Pasos de práctica y tarea */
+  .pasos { list-style: none; padding: 16px; margin: 0 0 12px; border: 2px solid var(--celeste-suave); border-bottom-width: 4px; border-radius: 18px; }
+  .pasos > li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; margin: 0; border-top: 1px solid var(--line); }
+  .pasos > li:first-child { border-top: 0; padding-top: 0; }
+  .pasos .n { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: var(--celeste-suave); color: var(--celeste); font: 700 14px var(--font-display); margin-top: 2px; }
+  .pasos .paso-txt { flex: 1; min-width: 0; }
+  .tarea .pasos { border-color: #fde68a; }
+  .tarea .pasos .n { background: #fef3c7; color: var(--ambar); }
+  .campo { display: block; width: 100%; max-width: 380px; margin: 6px 0; font: 16px var(--font-body); padding: 10px 12px; border: 2px solid var(--celeste-vivo); border-radius: 12px; background: var(--celeste-claro); color: var(--ink); }
+  .pill { display: inline-block; font: 600 14px var(--font-body); background: var(--acento-suave); color: var(--violeta-hondo); padding: 3px 12px; border-radius: 999px; margin: -8px 0 16px; }
+  .tarea .pill { background: #fef3c7; color: var(--ambar); }
+  .hecha { display: inline-block; margin-left: 8px; font: 600 13px var(--font-body); background: var(--ok-suave); color: var(--ok); padding: 2px 10px; border-radius: 999px; vertical-align: middle; }
+  .casa { display: inline-block; font: 600 14px var(--font-body); background: #fef3c7; color: var(--ambar); padding: 3px 12px; border-radius: 999px; margin-bottom: 12px; }
+  .meta p strong:first-child { color: var(--violeta-hondo); }
+  .resultado { display: flex; gap: 12px; text-align: left; background: linear-gradient(135deg, var(--acento), var(--celeste-vivo)); color: #fff; border-radius: 18px; padding: 18px; margin-top: 24px; }
+  .resultado code { background: rgba(255,255,255,0.2); color: #fff; }
+  .tarea .resultado { background: linear-gradient(135deg, var(--ambar-borde), var(--ambar)); }
+
+  /* Cofre del resumen: tarjetas que se dan vuelta */
+  .cofre { display: grid; gap: 12px; margin-top: 20px; }
+  @media (min-width: 640px) { .cofre { grid-template-columns: 1fr 1fr; } }
+  .carta { min-height: 120px; width: 100%; text-align: left; border-radius: 18px; border: 2px solid var(--line); border-bottom-width: 4px; background: var(--surface); padding: 16px; font: inherit; color: var(--ink); cursor: pointer; transition: transform .15s ease; }
+  .carta:hover { transform: translateY(-2px); }
+  .carta .c-tit { display: block; font: 700 18px var(--font-display); color: var(--violeta-hondo); }
+  .carta .c-ayuda { display: block; margin-top: 8px; font-size: 14px; color: #94a3b8; }
+  .carta .c-txt { display: block; margin-top: 6px; font-size: 16px; line-height: 1.5; }
+  .carta .c-rec { display: block; margin-top: 6px; font-size: 15px; color: var(--ink-soft); }
+  .carta[aria-pressed="true"] { background: var(--violeta-suave); border-color: #d8b4fe; }
+  .girar { animation: girar .3s ease; }
+  @keyframes girar { 50% { transform: scaleX(0.05); } }
+
+  /* Quiz */
+  .tag-sit { display: inline-block; font-size: 13px; font-weight: 700; color: var(--ambar); background: var(--ambar-suave); border: 1px solid var(--ambar-borde); border-radius: 999px; padding: 2px 12px; margin-bottom: 12px; }
+  .pregunta { font: 600 20px/1.45 var(--font-display); margin: 0 0 20px; }
+  .opciones { display: grid; gap: 10px; }
+  .opcion { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; min-height: 56px; padding: 14px 16px; border-radius: 18px; border: 2px solid var(--line); border-bottom-width: 4px; background: var(--surface); font: 17px/1.5 var(--font-body); color: var(--ink); cursor: pointer; }
+  .opcion .letra { width: 30px; height: 30px; flex-shrink: 0; border-radius: 10px; border: 2px solid var(--line); display: grid; place-items: center; font: 700 14px var(--font-display); color: var(--ink-soft); }
+  .opcion:hover:not(:disabled) { background: var(--bg); }
+  .opcion.elegida { border-color: #c084fc; background: var(--violeta-suave); color: #581c87; font-weight: 600; }
+  .opcion.elegida .letra { border-color: #c084fc; color: var(--violeta-hondo); }
+  .opcion.bien { border-color: #86efac; background: var(--ok-suave); color: var(--ok-borde); font-weight: 600; }
+  .opcion.bien .letra { border-color: #86efac; color: var(--ok); }
+  .opcion.mal { border-color: #fca5a5; background: var(--mal-suave); color: var(--mal-borde); }
+  .opcion.mal .letra { border-color: #fca5a5; color: var(--mal); }
+  .opcion.apagada { opacity: .55; }
+  .opcion:disabled { cursor: default; }
+
+  /* Pantalla de logro */
+  .logro { text-align: center; padding: 20px 0; }
+  .logro .grande { font-size: 84px; line-height: 1; }
+  .logro h2 { font-size: clamp(28px, 6vw, 36px); font-weight: 800; color: var(--violeta-hondo); margin-top: 16px; }
+  .logro .bajada { font-size: 19px; color: var(--ink-soft); margin: 10px auto 0; max-width: 34ch; }
+  .xp { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; background: #fef3c7; color: var(--ambar); font: 700 22px var(--font-display); border-radius: 999px; padding: 8px 24px; }
+  .repaso { margin-top: 22px; color: var(--ink-soft); font-weight: 600; }
+  .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 380px; margin: 28px auto 0; }
+  .dato { border: 2px solid var(--line); border-radius: 18px; padding: 14px; }
+  .dato b { display: block; font: 800 24px var(--font-display); color: var(--ink); }
+  .dato small { color: var(--ink-soft); font-size: 14px; }
+  .confeti { position: fixed; top: -40px; font-size: 26px; pointer-events: none; z-index: 50; animation: caer 2.8s ease-in forwards; }
+  @keyframes caer { to { transform: translateY(110vh) rotate(540deg); opacity: .8; } }
+
+  /* ---------- Pie con los botones ---------- */
+  .m-pie { flex-shrink: 0; border-top: 2px solid #f1f5f9; background: var(--surface); padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); transition: background-color .2s ease; }
+  .m-pie.bien { background: var(--ok-suave); border-color: #bbf7d0; }
+  .m-pie.mal { background: var(--mal-suave); border-color: #fecaca; }
+  .m-pie-in { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .msg { flex: 1 1 100%; display: flex; align-items: flex-start; gap: 12px; }
+  .msg[hidden] { display: none; }
+  .msg .ico { width: 46px; height: 46px; flex-shrink: 0; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 24px; }
+  .msg b { display: block; font: 700 22px var(--font-display); }
+  .m-pie.bien .msg { color: var(--ok); }
+  .m-pie.mal .msg { color: var(--mal); }
+  .btn { font: 700 16px var(--font-display); letter-spacing: .04em; text-transform: uppercase; min-height: 52px; padding: 0 26px; border-radius: 16px; border: 2px solid; border-bottom-width: 5px; cursor: pointer; transition: transform .1s ease; }
+  .btn:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 3px; }
+  .btn-pri { margin-left: auto; background: var(--violeta); border-color: var(--violeta-borde); color: #fff; min-width: 46%; }
+  .btn-pri.verde { background: var(--ok-boton); border-color: var(--ok-borde); }
+  .btn-pri.rojo { background: var(--mal-boton); border-color: var(--mal-borde); }
+  .btn-pri:disabled { background: #e2e8f0; border-color: #cbd5e1; color: #94a3b8; cursor: not-allowed; }
+  .btn-sec { background: var(--surface); border-color: #cbd5e1; color: var(--ink-soft); }
+  .btn-sec[hidden] { display: none; }
+  .btn-sec.invisible { visibility: hidden; }
+  @media (max-width: 420px) { .btn { padding: 0 16px; font-size: 15px; } }
+
+
+  /* ---------- Examen ---------- */
+  .reloj { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; font: 700 16px var(--font-display); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .reloj[hidden] { display: none; }
+  .reloj.tarde { color: var(--mal); }
+  .form-nombre { display: grid; gap: 14px; margin: 18px 0; }
+  .form-nombre label { display: grid; gap: 6px; font-weight: 600; }
+  .form-nombre input, .control input { font: 18px var(--font-body); padding: 12px 14px; border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 14px; width: 100%; max-width: 420px; color: var(--ink); background: #fff; }
+  .form-nombre input:focus, .control input:focus { border-color: #c084fc; outline: none; }
+  .reglas { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 10px; }
+  .reglas li { display: flex; gap: 12px; align-items: flex-start; margin: 0; padding: 12px 14px; border: 2px solid var(--line); border-radius: 16px; }
+  .reglas li span:first-child { font-size: 24px; line-height: 1.2; }
+  .controles { margin-top: 22px; padding: 18px; border-radius: 18px; background: var(--violeta-suave); border: 2px solid #e9d5ff; border-bottom-width: 4px; }
+  .controles h3 { font-size: 18px; color: var(--violeta-hondo); margin-bottom: 4px; }
+  .controles > p { font-size: 15px; color: var(--ink-soft); }
+  .control { margin-top: 16px; display: grid; gap: 8px; }
+  .control > span { font-weight: 600; }
+  .control small { color: var(--ink-soft); }
+  .control .opciones { gap: 8px; }
+  .control .opcion { min-height: 48px; padding: 10px 14px; }
+  .chequeo { display: flex; gap: 12px; align-items: flex-start; margin-top: 12px; font-weight: 500; cursor: pointer; }
+  .chequeo input { width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--violeta); flex-shrink: 0; }
+  details.datos-ex { margin-top: 22px; border: 2px solid var(--line); border-radius: 16px; padding: 12px 16px; }
+  details.datos-ex summary { cursor: pointer; font: 600 16px var(--font-display); color: var(--celeste); }
+  .comprobante { text-align: left; margin-top: 26px; border: 3px solid var(--acento); border-radius: 20px; padding: 18px; }
+  .comprobante h3 { font-size: 20px; color: var(--violeta-hondo); }
+  .comprobante .fila { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 16px; }
+  .comprobante .fila:first-of-type { border-top: 0; }
+  .comprobante .fila b { font-variant-numeric: tabular-nums; text-align: right; }
+  .nota { display: inline-block; margin-top: 18px; font: 800 52px var(--font-display); color: var(--violeta-hondo); line-height: 1; }
+  .condicion { display: inline-block; margin-top: 10px; font: 700 18px var(--font-display); padding: 6px 18px; border-radius: 999px; }
+  .condicion.ok { background: var(--ok-suave); color: var(--ok); }
+  .condicion.no { background: var(--mal-suave); color: var(--mal); }
+  .acciones-ex { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+  .btn-chico { font: 700 15px var(--font-display); min-height: 46px; padding: 0 18px; border-radius: 14px; border: 2px solid #cbd5e1; border-bottom-width: 4px; background: #fff; color: var(--ink); cursor: pointer; }
+  .link-suave { display: block; margin: 26px auto 0; background: none; border: 0; color: #94a3b8; text-decoration: underline; font: 15px var(--font-body); cursor: pointer; }
+
+  .aviso { margin: 40px 0; display: grid; gap: 12px; }
+</style>
+</head>
+<body>
+
+<header class="m-top">
+  <div class="m-top-in">
+    <a class="cerrar" id="cerrar" href="index.html" aria-label="Salir y volver al camino del curso">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </a>
+    <div class="m-barra" role="progressbar" aria-label="Avance de la lección" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="prog"></span></div>
+    <span class="reloj" id="reloj" hidden title="Tiempo del examen"><span aria-hidden="true">⏱️</span><span id="reloj-t">2:00</span></span>
+    <span class="vidas" id="vidas" hidden title="Corazones"><span aria-hidden="true">❤️</span><span id="vidas-n">5</span></span>
+  </div>
+</header>
+
+<main class="m-scroll" id="scroll">
+  <div class="m-cuerpo" id="cuerpo"><div class="aviso"><strong>Cargando la lección…</strong></div></div>
+</main>
+
+<footer class="m-pie" id="pie">
+  <div class="m-pie-in">
+    <div class="msg" id="msg" hidden aria-live="polite"></div>
+    <button type="button" class="btn btn-sec" id="btn-sec"></button>
+    <button type="button" class="btn btn-pri" id="btn-pri">Continuar</button>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+<script src="cursos/cursos.js"></script>
+<script src="cursos/examenes.js"></script>
+<script>
+const CURSOS = window.CURSOS || [];
+const COLORES = {
+  violeta: { acento: "#9333ea", suave: "#f3e8ff" },
+  verde:   { acento: "#047857", suave: "#d1fae5" },
+  naranja: { acento: "#c2410c", suave: "#ffedd5" }
+};
+const XP = { tema: 10, resumen: 20, practica: 30, quiz: 40, tarea: 30 };
+const VIDAS = 5;
+const ELOGIOS = ["¡Excelente!", "¡Muy bien!", "¡Correcto!", "¡Genial!"];
+const CLAVE_PROGRESO = "campus:progreso";
+const EMOJI_INICIAL = /^\s*((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍(?:\p{Extended_Pictographic}))*️?)\s*/u;
+
+const $ = id => document.getElementById(id);
+const cuerpo = $("cuerpo"), scroll = $("scroll"), pie = $("pie"), msg = $("msg");
+const btnPri = $("btn-pri"), btnSec = $("btn-sec");
+const dos = n => String(n).padStart(2, "0");
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ---------- Guardado local ---------- */
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const leer = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+function leerProgreso() { try { return JSON.parse(leer(CLAVE_PROGRESO)) || {}; } catch (e) { return {}; } }
+/* Marca un nodo como hecho. Devuelve la XP ganada (0 si ya estaba completo). */
+function completar(nodo, xp, extra) {
+  const todo = leerProgreso();
+  const c = todo[ctx.claseId] = todo[ctx.claseId] || { hechas: {}, xp: 0 };
+  c.hechas = c.hechas || {};
+  let ganada = 0;
+  if (!c.hechas[nodo]) { c.hechas[nodo] = true; c.xp = (c.xp || 0) + xp; ganada = xp; }
+  if (extra) extra(c);
+  guardar(CLAVE_PROGRESO, JSON.stringify(todo));
+  return ganada;
+}
+
+/* ---------- Markdown ---------- */
+function md(texto) {
+  const t = document.createElement("template");
+  t.innerHTML = marked.parse(texto, { mangle: false, headerIds: false });
+  decorar(t.content);
+  return t.content;
+}
+const mdInline = texto => marked.parseInline(texto, { mangle: false });
+function decorar(raiz) {
+  raiz.querySelectorAll("blockquote").forEach(bq => {
+    const plano = bq.textContent.trim();
+    let tipo = "cotidiana";
+    if (plano.startsWith("💡")) tipo = "consejo";
+    else if (plano.startsWith("📏")) tipo = "regla";
+    else if (plano.startsWith("🧩")) tipo = "ejemplo";
+    else if (plano.startsWith("⚠")) tipo = "situacion";
+    let emoji = "";
+    const walker = document.createTreeWalker(bq, NodeFilter.SHOW_TEXT);
+    let nodo;
+    while ((nodo = walker.nextNode())) {
+      if (!nodo.textContent.trim()) continue;
+      const m = nodo.textContent.match(EMOJI_INICIAL);
+      if (m) { emoji = m[1]; nodo.textContent = nodo.textContent.slice(m[0].length); }
+      break;
+    }
+    const caja = document.createElement("div");
+    caja.className = "cuadro " + tipo;
+    caja.innerHTML = `<span class="emoji" aria-hidden="true">${emoji}</span><div class="txt"></div>`;
+    caja.querySelector(".txt").append(...bq.childNodes);
+    bq.replaceWith(caja);
+  });
+  raiz.querySelectorAll("table").forEach(tabla => {
+    const columnas = tabla.querySelectorAll("thead th").length;
+    const caja = document.createElement("div");
+    caja.className = "tabla" + (columnas > 3 ? " ancha" : "");
+    tabla.replaceWith(caja);
+    caja.append(tabla);
+  });
+}
+
+/* ---------- Partir el .md ---------- */
+function partir(texto) {
+  const secs = [];
+  let actual = null;
+  for (const l of texto.replace(/\r/g, "").split("\n")) {
+    if (l.startsWith("## ")) { actual = { titulo: l.slice(3).trim(), lineas: [] }; secs.push(actual); }
+    else if (actual) actual.lineas.push(l);
+  }
+  return secs;
+}
+function subsecciones(lineas) {
+  const intro = [], subs = [];
+  let actual = null;
+  for (const l of lineas) {
+    if (l.startsWith("### ")) { actual = { titulo: l.slice(4).trim(), lineas: [] }; subs.push(actual); }
+    else (actual ? actual.lineas : intro).push(l);
+  }
+  return { intro, subs };
+}
+function tipoSeccion(t) {
+  const u = t.toUpperCase();
+  if (u.includes("TEOR")) return "teoria";
+  if (u.includes("PRÁCTICA") || u.includes("PRACTICA")) return "practica";
+  if (u.includes("QUIZ")) return "quiz";
+  if (u.includes("TAREA")) return "tarea";
+  return "otra";
+}
+const tituloDe = t => (t.split("—")[1] || "").trim().replace(/^"|"$/g, "");
+
+/* ---------- Pie y pantallas ---------- */
+let acciones = { pri: null, sec: null };
+function configurarPie({ principal = "Continuar", color = "", deshabilitado = false, secundario = null, secundarioApagado = false, fondo = "", mensaje = null, pri, sec }) {
+  pie.className = "m-pie" + (fondo ? " " + fondo : "");
+  btnPri.textContent = principal;
+  btnPri.disabled = deshabilitado;
+  btnPri.className = "btn btn-pri" + (color ? " " + color : "");
+  btnSec.textContent = secundario || "";
+  btnSec.disabled = !secundario || secundarioApagado;
+  btnSec.className = "btn btn-sec" + (!secundario || secundarioApagado ? " invisible" : "");
+  btnSec.hidden = false;
+  if (mensaje) { msg.innerHTML = mensaje; msg.hidden = false; btnSec.hidden = true; }
+  else { msg.hidden = true; msg.innerHTML = ""; }
+  acciones = { pri, sec };
+}
+btnPri.addEventListener("click", () => acciones.pri && acciones.pri());
+btnSec.addEventListener("click", () => acciones.sec && acciones.sec());
+
+function progreso(f) {
+  const p = Math.round(Math.max(0, Math.min(1, f)) * 100);
+  $("prog").style.width = p + "%";
+  $("prog").parentElement.setAttribute("aria-valuenow", p);
+}
+function pantalla(clase = "") {
+  cuerpo.innerHTML = "";
+  scroll.scrollTop = 0;
+  const d = document.createElement("div");
+  d.className = "entrar " + clase;
+  cuerpo.append(d);
+  return d;
+}
+function confeti() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const piezas = ["🎉", "⭐", "✨", "💜", "💙", "🎊"];
+  for (let k = 0; k < 24; k++) {
+    const s = document.createElement("span");
+    s.className = "confeti"; s.setAttribute("aria-hidden", "true");
+    s.textContent = piezas[k % piezas.length];
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.animationDelay = Math.random() * 0.6 + "s";
+    document.body.append(s);
+    setTimeout(() => s.remove(), 3400);
+  }
+}
+function htmlLogro({ emoji, titulo, bajada = "", ganada, extra = "" }) {
+  const xp = ganada ? `<p class="xp">⚡ +${ganada} XP</p>` : `<p class="repaso">Ya lo tenías completado: ¡buen repaso! 💪</p>`;
+  return `<div class="logro"><p class="grande" aria-hidden="true">${emoji}</p><h2>${titulo}</h2>${bajada ? `<p class="bajada">${bajada}</p>` : ""}${xp}${extra}</div>`;
+}
+const htmlDato = (emoji, valor, texto) => `<div class="dato"><b><span aria-hidden="true">${emoji}</span> ${valor}</b><small>${texto}</small></div>`;
+
+/* ---------- Contexto de la lección ---------- */
+let ctx = null;
+
+function irA(nodo) {
+  if (nodo) location.hash = `${ctx.claseId}/${nodo}`;
+  else location.href = `index.html#${ctx.curso.id}`;
+}
+function siguiente(nodo) {
+  const i = ctx.nodos.indexOf(nodo);
+  return ctx.nodos[i + 1] || null;
+}
+
+/* ---------- 📘 Tema: un bloque por pantalla ---------- */
+/* Cada pantalla junta varios elementos seguidos hasta llenar una pantalla razonable.
+   Un subtítulo (####) siempre empieza pantalla nueva. */
+const LIMITE_PANTALLA = 620;
+function peso(el) {
+  const t = el.textContent.trim().length;
+  if (el.classList && el.classList.contains("tabla")) return t + 180 + el.querySelectorAll("tr").length * 40;
+  if (el.classList && el.classList.contains("cuadro")) return t + 80;
+  if (el.tagName === "UL" || el.tagName === "OL") return t + el.children.length * 30;
+  return t;
+}
+function bloquesDe(lineas) {
+  const hijos = [...md(lineas.join("\n")).children].filter(el => el.tagName !== "HR" && (el.textContent.trim() || el.querySelector("img, table")));
+  /* 1) Unidades: un párrafo que termina en ":" va con lo que sigue; una fórmula suelta, con lo anterior */
+  const unidades = [];
+  let seccion = null, pendiente = null, tituloSeccion = null;
+  hijos.forEach(el => {
+    if (el.tagName === "H4") { seccion = el.textContent.trim(); pendiente = null; tituloSeccion = el; return; }
+    const soloFormula = el.tagName === "P" && el.children.length === 1 && el.firstElementChild.tagName === "CODE" && el.textContent.trim() === el.firstElementChild.textContent.trim();
+    const ultima = unidades[unidades.length - 1];
+    if (pendiente) { pendiente.nodos.push(el); pendiente = null; return; }
+    if (soloFormula && ultima && ultima.seccion === seccion) { ultima.nodos.push(el); return; }
+    const u = { seccion, nodos: [el], titulo: tituloSeccion };
+    tituloSeccion = null;
+    unidades.push(u);
+    if (el.tagName === "P" && el.textContent.trim().endsWith(":")) pendiente = u;
+  });
+  /* 2) Pantallas: se suman unidades mientras entren */
+  const bloques = [];
+  let actual = null, usado = 0, ultimaSeccion;
+  unidades.forEach(u => {
+    const p = u.nodos.reduce((acc, n) => acc + peso(n), 0);
+    const cambia = u.seccion !== ultimaSeccion;
+    /* Si la pantalla quedó casi vacía, el subtítulo nuevo sigue en la misma pantalla */
+    if (actual && cambia && u.titulo && usado < 260 && usado + p <= LIMITE_PANTALLA + 200) {
+      const h = document.createElement("h3"); h.className = "m-sub"; h.style.marginTop = "22px"; h.textContent = u.seccion;
+      actual.nodos.push(h, ...u.nodos);
+      usado += p + 40;
+      ultimaSeccion = u.seccion;
+      return;
+    }
+    if (!actual || cambia || usado + p > LIMITE_PANTALLA) {
+      actual = { seccion: u.seccion, nueva: cambia && !!u.seccion, nodos: [] };
+      bloques.push(actual);
+      usado = 0;
+    }
+    actual.nodos.push(...u.nodos);
+    usado += p;
+    ultimaSeccion = u.seccion;
+  });
+  return bloques.length ? bloques : [{ seccion: null, nueva: false, nodos: [] }];
+}
+
+function abrirTema(n) {
+  const sub = ctx.temas[n - 1];
+  const est = { n, titulo: sub.titulo.replace(/^\d+\.\s+/, ""), bloques: bloquesDe(sub.lineas), i: 0 };
+  $("vidas").hidden = true;
+  const dibujar = () => {
+    const b = est.bloques[est.i];
+    const p = pantalla();
+    p.innerHTML = `<p class="eyebrow">📘 Tema ${n} <span>· ${est.i + 1} de ${est.bloques.length}</span></p><h2 class="m-titulo">${mdInline(est.titulo)}</h2>`;
+    if (b.seccion) {
+      const s = document.createElement(b.nueva ? "h3" : "p");
+      s.className = b.nueva ? "m-sub" : "m-etiqueta";
+      s.textContent = b.seccion;
+      p.append(s);
+    }
+    b.nodos.forEach(nodo => p.append(nodo.cloneNode(true)));
+    progreso((est.i + 1) / (est.bloques.length + 1));
+    configurarPie({
+      principal: "Continuar", secundario: "Atrás", secundarioApagado: est.i === 0,
+      pri: () => { if (est.i < est.bloques.length - 1) { est.i++; dibujar(); } else terminar(); },
+      sec: () => { if (est.i > 0) { est.i--; dibujar(); } }
+    });
+  };
+  const terminar = () => {
+    const ganada = completar("tema-" + n, XP.tema);
+    progreso(1);
+    pantalla().innerHTML = htmlLogro({
+      emoji: "🎉", titulo: "¡Tema completado!", bajada: `Tema ${n}: ${mdInline(est.titulo)}`, ganada,
+      extra: `<div class="datos">${htmlDato("📚", est.bloques.length, "pantallas leídas")}${htmlDato("✅", n + " / " + ctx.temas.length, "temas de la clase")}</div>`
+    });
+    confeti();
+    configurarPie({ principal: "Continuar", secundario: "Repasar", pri: () => irA(siguiente("tema-" + n)), sec: () => { est.i = 0; dibujar(); } });
+  };
+  dibujar();
+}
+
+/* ---------- 🎁 Cofre del resumen ---------- */
+function abrirResumen() {
+  $("vidas").hidden = true;
+  const filas = [...md(ctx.resumen.lineas.join("\n")).querySelectorAll("tbody tr")].map(tr => [...tr.children].map(td => td.innerHTML));
+  const vistas = new Set();
+  const p = pantalla();
+  p.innerHTML = `<p class="eyebrow" style="color:var(--ambar)">🎁 Cofre del resumen</p><h2 class="m-titulo">🧠 En resumen</h2>
+    <p>Tocá cada tarjeta para darla vuelta. <strong id="cont" style="color:var(--violeta-hondo)">0 de ${filas.length}</strong></p><div class="cofre" id="cofre"></div>`;
+  const grilla = p.querySelector("#cofre");
+  filas.forEach(([concepto, queEs, recordar], k) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "carta"; b.setAttribute("aria-pressed", "false");
+    const frente = `<span class="c-tit">${concepto}</span><span class="c-ayuda">👆 Tocá para dar vuelta</span>`;
+    const dorso = `<span class="c-tit">${concepto}</span><span class="c-txt">${queEs || ""}</span>${recordar ? `<span class="c-rec">${recordar}</span>` : ""}`;
+    b.innerHTML = frente;
+    b.addEventListener("click", () => {
+      const volteada = b.getAttribute("aria-pressed") === "true";
+      b.classList.remove("girar"); void b.offsetWidth; b.classList.add("girar");
+      setTimeout(() => { b.innerHTML = volteada ? frente : dorso; b.setAttribute("aria-pressed", String(!volteada)); }, 150);
+      vistas.add(k);
+      p.querySelector("#cont").textContent = vistas.size + " de " + filas.length;
+      progreso(vistas.size / (filas.length + 1));
+    });
+    grilla.append(b);
+  });
+  progreso(0);
+  configurarPie({
+    principal: "Abrir el cofre",
+    pri: () => {
+      const ganada = completar("resumen", XP.resumen);
+      progreso(1);
+      pantalla().innerHTML = htmlLogro({ emoji: "🎁", titulo: "¡Cofre abierto!", bajada: `Repasaste ${vistas.size} de ${filas.length} conceptos de la clase.`, ganada });
+      confeti();
+      configurarPie({ principal: "Continuar", secundario: "Repasar", pri: () => irA(siguiente("resumen")), sec: abrirResumen });
+    }
+  });
+}
+
+/* ---------- 🛠️ Práctica y 🏠 tarea: una parte por pantalla ---------- */
+function abrirPasos(tipo) {
+  $("vidas").hidden = true;
+  const sec = tipo === "tarea" ? ctx.tarea : ctx.practica;
+  const lineas = [...sec.lineas];
+  let resultado = "";
+  const iRes = lineas.findIndex(l => l.trim().startsWith("✅"));
+  if (iRes >= 0) { resultado = lineas[iRes].trim().replace(/^✅\s*/, ""); lineas.splice(iRes, 1); }
+  const { intro, subs } = subsecciones(lineas);
+  const lineasIntro = intro.filter(l => !/^\*\*Para hacer en casa/.test(l.trim()));
+  const iPasos = lineasIntro.findIndex(l => /^\d+\.\s/.test(l));
+  let introMeta = lineasIntro;
+  const partes = [...subs];
+  if (iPasos >= 0) { introMeta = lineasIntro.slice(0, iPasos); partes.unshift({ titulo: "Paso a paso", lineas: lineasIntro.slice(iPasos) }); }
+  const textoIntro = introMeta.map(l => l.startsWith("**") ? "\n" + l : l).join("\n");
+  const prefijo = `campus:${ctx.claseId}:${tipo}:L:`;
+  const icono = tipo === "tarea" ? "🏠" : "🛠️";
+  const nombre = tipo === "tarea" ? "Tarea" : "Práctica";
+  const titulo = tituloDe(sec.titulo) || nombre;
+  const hecha = k => leer(prefijo + "parte:" + k) === "1";
+  let i = 0;
+
+  const dibujarIntro = () => {
+    const p = pantalla(tipo);
+    const hechas = partes.filter((_, k) => hecha(k)).length;
+    p.innerHTML = `<p class="eyebrow">${icono} ${nombre}</p><h2 class="m-titulo">${esc(titulo)}</h2>` +
+      (tipo === "tarea" ? '<span class="casa">🏠 Para hacer en casa</span>' : "");
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.append(md(textoIntro));
+    p.append(meta);
+    if (hechas) p.insertAdjacentHTML("beforeend", `<p class="hecha" style="margin:18px 0 0;font-size:15px;padding:6px 14px">✅ Llevás ${hechas} de ${partes.length} ${partes.length === 1 ? "parte hecha" : "partes hechas"}</p>`);
+    progreso(0);
+    configurarPie({
+      principal: hechas === 0 ? "Empezar" : hechas === partes.length ? "Ver el resultado" : "Seguir",
+      pri: () => { const pend = partes.findIndex((_, k) => !hecha(k)); if (pend === -1) terminar(); else { i = pend + 1; dibujar(); } }
+    });
+  };
+
+  const dibujarParte = k => {
+    const s = partes[k];
+    const p = pantalla(tipo);
+    const mMin = s.titulo.match(/\((\d+)'\)\s*$/);
+    const mPts = s.titulo.match(/\((\d+ puntos)\)\s*$/);
+    const limpio = s.titulo.replace(/\s*\((\d+'|\d+ puntos)\)\s*$/, "");
+    p.innerHTML = `<p class="eyebrow">${icono} ${nombre} <span>· ${k + 1} de ${partes.length}</span>${hecha(k) ? '<span class="hecha">✓ Hecha</span>' : ""}</p><h2 class="m-titulo">${mdInline(limpio)}</h2>` +
+      (mMin ? `<span class="pill">⏱️ ${mMin[1]} minutos</span>` : mPts ? `<span class="pill">${mPts[1]}</span>` : "");
+    const cont = document.createElement("div");
+    cont.append(md(s.lineas.join("\n")));
+    cont.querySelectorAll("ol").forEach(ol => {
+      if (ol.closest("li") || ol.closest(".cuadro")) return;
+      ol.classList.add("pasos");
+      const inicio = parseInt(ol.getAttribute("start") || "1", 10);
+      [...ol.children].forEach((li, j) => {
+        const txt = document.createElement("div");
+        txt.className = "paso-txt";
+        txt.append(...li.childNodes);
+        li.innerHTML = `<span class="n" aria-hidden="true">${inicio + j}</span>`;
+        li.append(txt);
+      });
+    });
+    /* Espacios para completar (líneas de guiones bajos) */
+    let nCampo = 0;
+    const walker = document.createTreeWalker(cont, NodeFilter.SHOW_TEXT);
+    const nodos = [];
+    let t;
+    while ((t = walker.nextNode())) if (/_{4,}/.test(t.textContent) && !t.parentElement.closest("code")) nodos.push(t);
+    nodos.forEach(nodo => {
+      const trozos = nodo.textContent.split(/_{4,}/);
+      const frag = document.createDocumentFragment();
+      trozos.forEach((tr, x) => {
+        if (tr) frag.append(document.createTextNode(tr));
+        if (x < trozos.length - 1) {
+          const inp = document.createElement("input");
+          inp.type = "text"; inp.className = "campo"; inp.placeholder = "Escribí acá"; inp.setAttribute("aria-label", "Respuesta");
+          const clave = prefijo + "campo:" + k + ":" + (nCampo++);
+          inp.value = leer(clave) || "";
+          inp.addEventListener("input", () => guardar(clave, inp.value));
+          frag.append(inp);
+        }
+      });
+      nodo.replaceWith(frag);
+    });
+    p.append(cont);
+    progreso((k + 1) / (partes.length + 1));
+    configurarPie({
+      principal: "Continuar", secundario: "Atrás",
+      pri: () => { guardar(prefijo + "parte:" + k, "1"); if (i < partes.length) { i++; dibujar(); } else terminar(); },
+      sec: () => { i--; dibujar(); }
+    });
+  };
+
+  const dibujar = () => (i === 0 ? dibujarIntro() : dibujarParte(i - 1));
+
+  const terminar = () => {
+    const completa = partes.every((_, k) => hecha(k));
+    const ganada = completa ? completar(tipo, XP[tipo]) : 0;
+    progreso(1);
+    const p = pantalla("logro-cont " + tipo);
+    p.innerHTML = htmlLogro({ emoji: tipo === "tarea" ? "🏠" : "🎉", titulo: tipo === "tarea" ? "¡Tarea completada!" : "¡Práctica completada!", ganada }) +
+      (resultado ? `<div class="resultado"><span aria-hidden="true" style="font-size:26px">✅</span><div>${mdInline(resultado)}</div></div>` : "");
+    confeti();
+    configurarPie({ principal: "Continuar", secundario: "Repasar", pri: () => irA(siguiente(tipo)), sec: () => { i = 0; dibujar(); } });
+  };
+
+  if (!partes.length) partes.push({ titulo: titulo, lineas: [] });
+  dibujar();
+}
+
+/* ---------- ❓ Quiz: una pregunta por pantalla, con corazones ---------- */
+function preguntasDe(sec) {
+  const lista = [];
+  let p = null;
+  for (const l of sec.lineas) {
+    let m = l.match(/^\*\*(\d+)\.\s+(.*)\*\*\s*$/);
+    if (m) { p = { n: m[1], texto: m[2], opciones: [], correcta: -1 }; lista.push(p); continue; }
+    m = l.match(/^([a-e])\)\s+(.*)$/);
+    if (m && p) {
+      let t = m[2].trim();
+      if (/✅\s*$/.test(t)) p.correcta = p.opciones.length;
+      p.opciones.push({ letra: m[1], texto: t.replace(/\s*✅\s*$/, "") });
+    }
+  }
+  return lista;
+}
+
+
+/* Mezcla las opciones de una pregunta. Con semilla, siempre da el mismo orden. */
+function mezclar(q, semilla) {
+  let x = semilla >>> 0 || 1;
+  const azar = semilla == null ? Math.random : () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+  const idx = q.opciones.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return { ...q, opciones: idx.map((i, k) => ({ letra: "abcde"[k], texto: q.opciones[i].texto })), correcta: idx.indexOf(q.correcta) };
+}
+
+function abrirQuiz() {
+  const preguntas = preguntasDe(ctx.quiz).map(q => mezclar(q));
+  const est = { i: 0, vidas: VIDAS, aciertos: 0, eleccion: -1, comprobada: false };
+  const vidas = $("vidas");
+  vidas.hidden = false;
+  $("vidas-n").textContent = est.vidas;
+  progreso(0);
+
+  const dibujar = () => {
+    const q = preguntas[est.i];
+    est.eleccion = -1; est.comprobada = false;
+    const p = pantalla();
+    const situacion = q.texto.length > 95;
+    p.innerHTML = `<p class="eyebrow">❓ Pregunta ${est.i + 1} <span>de ${preguntas.length}</span></p>` +
+      (situacion ? '<span class="tag-sit">⚠️ Situación problemática</span>' : "") +
+      `<p class="pregunta">${mdInline(q.texto)}</p><div class="opciones" role="radiogroup" aria-label="Opciones"></div>`;
+    const ops = p.querySelector(".opciones");
+    q.opciones.forEach((o, k) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "opcion"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false");
+      b.innerHTML = `<span class="letra">${o.letra.toUpperCase()}</span><span>${mdInline(o.texto)}</span>`;
+      b.addEventListener("click", () => {
+        if (est.comprobada) return;
+        est.eleccion = k;
+        ops.querySelectorAll(".opcion").forEach((x, j) => { x.classList.toggle("elegida", j === k); x.setAttribute("aria-checked", String(j === k)); });
+        configurarPie({ principal: "Comprobar", secundario: "Saltar", pri: () => comprobar(false), sec: () => comprobar(true) });
+      });
+      ops.append(b);
+    });
+    configurarPie({ principal: "Comprobar", deshabilitado: true, secundario: "Saltar", sec: () => comprobar(true) });
+  };
+
+  const comprobar = saltada => {
+    const q = preguntas[est.i];
+    est.comprobada = true;
+    const acierto = !saltada && est.eleccion === q.correcta;
+    if (acierto) est.aciertos++;
+    else if (!saltada) {
+      est.vidas--;
+      $("vidas-n").textContent = est.vidas;
+      vidas.classList.remove("sacudir"); void vidas.offsetWidth; vidas.classList.add("sacudir");
+    }
+    cuerpo.querySelectorAll(".opcion").forEach((b, k) => {
+      b.disabled = true;
+      b.classList.remove("elegida");
+      if (k === q.correcta) b.classList.add("bien");
+      else if (k === est.eleccion && !saltada) b.classList.add("mal");
+      else b.classList.add("apagada");
+    });
+    progreso((est.i + 1) / preguntas.length);
+    const correcta = q.opciones[q.correcta] ? mdInline(q.opciones[q.correcta].texto) : "";
+    configurarPie(acierto
+      ? { principal: "Continuar", color: "verde", fondo: "bien", pri: avanzar,
+          mensaje: `<span class="ico" aria-hidden="true">✅</span><div><b>${ELOGIOS[Math.floor(Math.random() * ELOGIOS.length)]}</b></div>` }
+      : { principal: "Continuar", color: "rojo", fondo: "mal", pri: avanzar,
+          mensaje: `<span class="ico" aria-hidden="true">${saltada ? "⏭️" : "❌"}</span><div><b>${saltada ? "Pregunta salteada" : "Respuesta incorrecta"}</b><span><strong>Respuesta correcta:</strong> ${correcta}</span></div>` });
+  };
+
+  const avanzar = () => {
+    if (est.vidas <= 0) return sinVidas();
+    if (est.i < preguntas.length - 1) { est.i++; dibujar(); } else terminar();
+  };
+
+  const sinVidas = () => {
+    vidas.hidden = true;
+    pantalla().innerHTML = `<div class="logro"><p class="grande" aria-hidden="true">💔</p><h2>Te quedaste sin corazones</h2><p class="bajada">Llegaste a la pregunta ${est.i + 1} de ${preguntas.length}. Repasá la teoría y volvé a intentarlo: cada intento suma.</p></div>`;
+    configurarPie({ principal: "Reintentar", secundario: "Salir", pri: abrirQuiz, sec: () => irA(null) });
+  };
+
+  const terminar = () => {
+    vidas.hidden = true;
+    let mejor = est.aciertos;
+    const ganada = completar("quiz", XP.quiz, c => { c.mejorQuiz = Math.max(c.mejorQuiz || 0, est.aciertos); mejor = c.mejorQuiz; });
+    const pct = est.aciertos / preguntas.length;
+    const frase = pct === 1 ? "¡Perfecto! Dominás todos los temas de la clase." : pct >= 0.7 ? "¡Muy bien! Repasá las preguntas que fallaste." : "Vas bien. Conviene releer la teoría y volver a intentarlo.";
+    progreso(1);
+    pantalla().innerHTML = htmlLogro({
+      emoji: "🏆", titulo: "¡Quiz terminado!", bajada: frase, ganada,
+      extra: `<div class="datos">${htmlDato("🎯", est.aciertos + " / " + preguntas.length, "respuestas correctas")}${htmlDato("❤️", est.vidas, "corazones")}</div>` +
+        `<p class="repaso">🏅 Tu mejor puntaje: ${mejor} / ${preguntas.length}</p>`
+    });
+    confeti();
+    configurarPie({ principal: "Continuar", secundario: "Reintentar", pri: () => irA(siguiente("quiz")), sec: abrirQuiz });
+  };
+
+  dibujar();
+}
+
+
+/* ---------- 🎓 Examen con autocorrección ---------- */
+function fnv(t) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, "0");
+}
+const SAL = "JGM-2026";
+const normTexto = v => String(v).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+function claveRespuesta(tipo, v) {
+  v = String(v || "").trim();
+  if (!v) return null;
+  if (tipo === "numero") {
+    let t = v.replace(/[^\d,.\-]/g, "");
+    if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+    else if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+    const n = parseFloat(t);
+    return isNaN(n) ? null : "n:" + n.toFixed(2);
+  }
+  if (tipo === "fecha") {
+    const m = v.match(/(\d{1,2})\s*[\/\-]\s*(\d{1,2})\s*[\/\-]\s*(\d{2,4})/);
+    if (!m) return null;
+    const a = m[3].length === 2 ? 2000 + +m[3] : +m[3];
+    return `f:${+m[1]}/${+m[2]}/${a}`;
+  }
+  return "o:" + normTexto(v);
+}
+const esCorrecta = (c, v) => { const k = claveRespuesta(c.tipo, v); return !!k && fnv(SAL + "|" + ctx.claseId + "|" + k) === c.h; };
+const fmtNum = n => (Math.round(n * 10) / 10).toLocaleString("es-AR", { maximumFractionDigits: 1 });
+function fmtDuracion(ms) {
+  const min = Math.round(ms / 60000);
+  return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} min`;
+}
+let relojId = null;
+
+function abrirExamen() {
+  const ex = ctx.examen;
+  const clave = `campus:examen:${ctx.claseId}`;
+  let est;
+  try { est = JSON.parse(leer(clave)) || null; } catch (e) { est = null; }
+  if (!est) est = { fase: "registro" };
+  const guardarEst = () => guardar(clave, JSON.stringify(est));
+  const base0 = preguntasDe(ctx.quiz);
+  let preguntas = base0;
+  const ordenar = () => { preguntas = base0.map((q, i) => mezclar(q, (est.inicio || 1) + i * 7919)); };
+  ordenar();
+  const total = ex.minutos.quiz + ex.minutos.practica + ex.minutos.entrega;
+
+  /* La práctica: consigna, datos y partes */
+  const lineas = ctx.practica.lineas.filter(l => !l.trim().startsWith("✅"));
+  const { intro, subs } = subsecciones(lineas);
+  const partes = subs.filter(x => /^Parte\s+\d/i.test(x.titulo));
+  const extras = subs.filter(x => !/^Parte\s+\d/i.test(x.titulo));
+  const textoIntro = intro.map(l => l.startsWith("**") ? "\n" + l : l).join("\n");
+  const datosHTML = () => { const d = document.createElement("div"); d.append(md(textoIntro)); return d; };
+
+  $("vidas").hidden = true;
+  const reloj = $("reloj");
+  const pararReloj = () => { clearInterval(relojId); relojId = null; reloj.hidden = true; };
+  const arrancarReloj = () => {
+    reloj.hidden = false;
+    const tic = () => {
+      const pasados = (Date.now() - est.inicio) / 60000;
+      const quedan = Math.ceil(total - pasados);
+      reloj.classList.toggle("tarde", quedan <= 0);
+      $("reloj-t").textContent = quedan > 0 ? `${Math.floor(quedan / 60)}:${String(quedan % 60).padStart(2, "0")}` : "Tiempo cumplido";
+    };
+    tic();
+    clearInterval(relojId);
+    relojId = setInterval(tic, 15000);
+  };
+
+  /* 1) Registro */
+  const registro = () => {
+    pararReloj();
+    progreso(0);
+    const p = pantalla();
+    p.innerHTML = `<p class="eyebrow">🎓 ${esc(ex.titulo)}</p><h2 class="m-titulo">Antes de empezar</h2>
+      <ul class="reglas">
+        <li><span aria-hidden="true">⏱️</span><span><strong>Tenés ${total / 60 === Math.round(total / 60) ? total / 60 + " horas" : total + " minutos"}:</strong> ${ex.minutos.quiz} minutos de quiz, ${ex.minutos.practica} de práctica y ${ex.minutos.entrega} para entregar.</span></li>
+        <li><span aria-hidden="true">❓</span><span><strong>Quiz de ${preguntas.length} preguntas</strong> (${Math.round(ex.pesos.quiz * 100)}% de la nota). El resultado se ve al final.</span></li>
+        <li><span aria-hidden="true">🛠️</span><span><strong>Práctica en tu planilla</strong> (${Math.round(ex.pesos.practica * 100)}% de la nota). Al terminar cada parte, respondés los controles con lo que muestra tu planilla.</span></li>
+        <li><span aria-hidden="true">🧾</span><span><strong>Nota de 1 a 10.</strong> Se aprueba con ${ex.aprueba}. Al entregar, recibís el comprobante con tu nombre.</span></li>
+      </ul>
+      <div class="form-nombre">
+        <label>Nombre<input id="ex-nombre" autocomplete="given-name" value="${esc(est.nombre || "")}"></label>
+        <label>Apellido<input id="ex-apellido" autocomplete="family-name" value="${esc(est.apellido || "")}"></label>
+      </div>`;
+    const n = p.querySelector("#ex-nombre"), a = p.querySelector("#ex-apellido");
+    const listo = () => n.value.trim().length >= 2 && a.value.trim().length >= 2;
+    const pieReg = () => configurarPie({
+      principal: "Comenzar el examen", deshabilitado: !listo(),
+      pri: () => {
+        if (!listo()) return;
+        est = { fase: "quiz", nombre: n.value.trim(), apellido: a.value.trim(), inicio: Date.now(), qi: 0, resp: [], pi: 0, ctrl: {}, lista: {} };
+        guardarEst();
+        ordenar();
+        arrancarReloj();
+        quiz();
+      }
+    });
+    [n, a].forEach(x => x.addEventListener("input", pieReg));
+    pieReg();
+  };
+
+  /* 2) Quiz sin devolución inmediata */
+  const quiz = () => {
+    const q = preguntas[est.qi];
+    const p = pantalla();
+    const situacion = q.texto.length > 95;
+    p.innerHTML = `<p class="eyebrow">❓ Quiz <span>· ${est.qi + 1} de ${preguntas.length}</span></p>` +
+      (situacion ? '<span class="tag-sit">⚠️ Situación problemática</span>' : "") +
+      `<p class="pregunta">${mdInline(q.texto)}</p><div class="opciones" role="radiogroup" aria-label="Opciones"></div>`;
+    const ops = p.querySelector(".opciones");
+    const pie = () => configurarPie({
+      principal: est.qi === preguntas.length - 1 ? "Terminar el quiz" : "Siguiente",
+      deshabilitado: est.resp[est.qi] == null,
+      secundario: "Atrás", secundarioApagado: est.qi === 0,
+      pri: () => {
+        if (est.qi < preguntas.length - 1) { est.qi++; guardarEst(); quiz(); return; }
+        if (!confirm("¿Terminás el quiz? Después no vas a poder cambiar las respuestas.")) return;
+        est.fase = "practica"; est.pi = 0; guardarEst(); practica();
+      },
+      sec: () => { if (est.qi > 0) { est.qi--; guardarEst(); quiz(); } }
+    });
+    q.opciones.forEach((o, k) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "opcion" + (est.resp[est.qi] === k ? " elegida" : "");
+      b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(est.resp[est.qi] === k));
+      b.innerHTML = `<span class="letra">${o.letra.toUpperCase()}</span><span>${mdInline(o.texto)}</span>`;
+      b.addEventListener("click", () => {
+        est.resp[est.qi] = k; guardarEst();
+        ops.querySelectorAll(".opcion").forEach((x, j) => { x.classList.toggle("elegida", j === k); x.setAttribute("aria-checked", String(j === k)); });
+        pie();
+      });
+      ops.append(b);
+    });
+    progreso(est.qi / (preguntas.length + partes.length + 1));
+    pie();
+  };
+
+  /* 3) Práctica con controles */
+  const practica = () => {
+    const base = preguntas.length;
+    progreso((base + est.pi) / (preguntas.length + partes.length + 1));
+    if (est.pi === 0) {
+      const p = pantalla();
+      p.innerHTML = `<p class="eyebrow">🛠️ Práctica</p><h2 class="m-titulo">${esc(tituloDe(ctx.practica.titulo) || "Práctica")}</h2>`;
+      p.append(datosHTML());
+      configurarPie({ principal: "Empezar la práctica", pri: () => { est.pi = 1; guardarEst(); practica(); } });
+      return;
+    }
+    const k = est.pi - 1;
+    const s = partes[k];
+    const conf = ex.partes[k] || { controles: [], lista: [] };
+    const mPts = s.titulo.match(/\((\d+ puntos)\)\s*$/);
+    const p = pantalla();
+    p.innerHTML = `<p class="eyebrow">🛠️ Práctica <span>· parte ${k + 1} de ${partes.length}</span></p><h2 class="m-titulo">${mdInline(s.titulo.replace(/\s*\(\d+ puntos\)\s*$/, ""))}</h2>` +
+      (mPts ? `<span class="pill">${mPts[1]}</span>` : "");
+    const cont = document.createElement("div");
+    cont.append(md(s.lineas.join("\n")));
+    cont.querySelectorAll("ol").forEach(ol => {
+      if (ol.closest("li")) return;
+      ol.classList.add("pasos");
+      const inicio = parseInt(ol.getAttribute("start") || "1", 10);
+      [...ol.children].forEach((li, j) => {
+        const txt = document.createElement("div"); txt.className = "paso-txt"; txt.append(...li.childNodes);
+        li.innerHTML = `<span class="n" aria-hidden="true">${inicio + j}</span>`; li.append(txt);
+      });
+    });
+    p.append(cont);
+
+    /* Controles */
+    est.ctrl[k] = est.ctrl[k] || [];
+    est.lista[k] = est.lista[k] || [];
+    if (conf.controles.length || conf.lista.length) {
+      const box = document.createElement("div");
+      box.className = "controles";
+      box.innerHTML = `<h3>🔎 Control de la parte ${k + 1}</h3><p>Respondé mirando tu planilla. Podés volver a cambiarlo hasta entregar.</p>`;
+      conf.controles.forEach((c, j) => {
+        const d = document.createElement("div");
+        d.className = "control";
+        if (c.tipo === "opcion") {
+          d.innerHTML = `<span>${esc(c.pregunta)}</span><div class="opciones"></div>`;
+          const ops = d.querySelector(".opciones");
+          c.opciones.forEach(o => {
+            const b = document.createElement("button");
+            b.type = "button"; b.className = "opcion" + (est.ctrl[k][j] === o ? " elegida" : "");
+            b.innerHTML = `<span>${esc(o)}</span>`;
+            b.addEventListener("click", () => {
+              est.ctrl[k][j] = o; guardarEst();
+              ops.querySelectorAll(".opcion").forEach(x => x.classList.toggle("elegida", x === b));
+            });
+            ops.append(b);
+          });
+        } else {
+          d.innerHTML = `<label><span>${esc(c.pregunta)}</span></label>`;
+          const inp = document.createElement("input");
+          inp.inputMode = c.tipo === "numero" ? "decimal" : "text";
+          inp.placeholder = c.tipo === "numero" ? "Escribí el número que ves" : "Escribí lo que ves";
+          inp.value = est.ctrl[k][j] || "";
+          inp.addEventListener("input", () => { est.ctrl[k][j] = inp.value; guardarEst(); });
+          d.querySelector("label").append(inp);
+          if (c.ayuda) d.insertAdjacentHTML("beforeend", `<small>${esc(c.ayuda)}</small>`);
+        }
+        box.append(d);
+      });
+      if (conf.lista.length) {
+        box.insertAdjacentHTML("beforeend", `<p style="margin-top:18px"><strong>Marcá lo que hiciste</strong> (lo verifica el profesor en tu archivo):</p>`);
+        conf.lista.forEach((l, j) => {
+          const lab = document.createElement("label");
+          lab.className = "chequeo";
+          lab.innerHTML = `<input type="checkbox" ${est.lista[k][j] ? "checked" : ""}><span>${esc(l.texto)}</span>`;
+          lab.querySelector("input").addEventListener("change", e => { est.lista[k][j] = e.target.checked; guardarEst(); });
+          box.append(lab);
+        });
+      }
+      p.append(box);
+    }
+    const det = document.createElement("details");
+    det.className = "datos-ex";
+    det.innerHTML = "<summary>📋 Ver la consigna y los datos</summary>";
+    det.append(datosHTML());
+    p.append(det);
+
+    const ultima = est.pi === partes.length;
+    configurarPie({
+      principal: ultima ? "Entregar el examen" : "Siguiente parte", secundario: "Atrás",
+      pri: () => {
+        if (!ultima) { est.pi++; guardarEst(); practica(); return; }
+        const vacios = ex.partes.reduce((acc, pp, x) => acc + pp.controles.filter((_, j) => !String((est.ctrl[x] || [])[j] || "").trim()).length, 0);
+        if (!confirm(vacios ? `Te quedan ${vacios} controles sin responder. ¿Entregás igual? Después no se puede modificar.` : "¿Entregás el examen? Después no se puede modificar.")) return;
+        corregir();
+      },
+      sec: () => { est.pi--; guardarEst(); practica(); }
+    });
+  };
+
+  /* 4) Corrección y comprobante */
+  const corregir = () => {
+    const quizOk = preguntas.filter((q, i) => est.resp[i] === q.correcta).length;
+    const fallas = preguntas.map((q, i) => est.resp[i] === q.correcta ? null : i + 1).filter(Boolean);
+    let auto = 0, declarado = 0;
+    const detalle = partes.map((s, k) => {
+      const conf = ex.partes[k] || { controles: [], lista: [] };
+      const max = conf.controles.reduce((a, c) => a + c.puntos, 0) + conf.lista.reduce((a, l) => a + l.puntos, 0);
+      const okC = conf.controles.map((c, j) => esCorrecta(c, (est.ctrl[k] || [])[j]));
+      const ptsA = conf.controles.reduce((a, c, j) => a + (okC[j] ? c.puntos : 0), 0);
+      const ptsD = conf.lista.reduce((a, l, j) => a + ((est.lista[k] || [])[j] ? l.puntos : 0), 0);
+      auto += ptsA; declarado += ptsD;
+      return { titulo: s.titulo.replace(/\s*\(\d+ puntos\)\s*$/, ""), max, pts: ptsA + ptsD, okC: okC.filter(Boolean).length, nC: okC.length, ptsD };
+    });
+    const practicaPts = auto + declarado;
+    const nota = Math.max(1, Math.round((practicaPts / 100 * ex.pesos.practica + quizOk / preguntas.length * ex.pesos.quiz) * 100) / 10);
+    est.fase = "resultado";
+    est.resultado = { fin: Date.now(), quizOk, quizTotal: preguntas.length, fallas, detalle, auto, declarado, practicaPts, nota, aprueba: nota >= ex.aprueba };
+    est.resultado.codigo = fnv(SAL + JSON.stringify([est.nombre, est.apellido, est.inicio, est.resultado.fin, quizOk, practicaPts, nota])).toUpperCase();
+    guardarEst();
+    completar("examen", 100);
+    confeti();
+    resultado();
+  };
+
+  const textoComprobante = () => {
+    const r = est.resultado;
+    const f = new Date(est.inicio);
+    return [
+      `${ex.titulo} · ${ctx.curso.titulo}`,
+      `Alumno/a: ${est.nombre} ${est.apellido}`,
+      `Fecha: ${f.toLocaleDateString("es-AR")} ${f.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}`,
+      `Duración: ${fmtDuracion(r.fin - est.inicio)}`,
+      `Quiz: ${r.quizOk} / ${r.quizTotal}`,
+      `Práctica: ${r.practicaPts} / 100 (controles ${r.auto} · declarados ${r.declarado})`,
+      ...r.detalle.map(d => `  ${d.titulo}: ${d.pts} / ${d.max}`),
+      `Nota final: ${fmtNum(r.nota)} · ${r.aprueba ? "APROBADO" : "NO APROBADO"}`,
+      `Código de verificación: ${r.codigo}`
+    ].join("\n");
+  };
+
+  const resultado = () => {
+    pararReloj();
+    progreso(1);
+    const r = est.resultado;
+    const p = pantalla();
+    p.innerHTML = `<div class="logro"><p class="grande" aria-hidden="true">${r.aprueba ? "🎓" : "📚"}</p>
+      <h2>${r.aprueba ? "¡Examen aprobado!" : "Examen entregado"}</h2>
+      <p class="bajada">${esc(est.nombre)} ${esc(est.apellido)}</p>
+      <span class="nota">${fmtNum(r.nota)}</span><br>
+      <span class="condicion ${r.aprueba ? "ok" : "no"}">${r.aprueba ? "Aprobado" : "No aprobado"}</span>
+      <div class="comprobante"><h3>🧾 Comprobante</h3>
+        <div class="fila"><span>Fecha</span><b>${new Date(est.inicio).toLocaleDateString("es-AR")}</b></div>
+        <div class="fila"><span>Duración</span><b>${fmtDuracion(r.fin - est.inicio)}</b></div>
+        <div class="fila"><span>Quiz (${Math.round(ex.pesos.quiz * 100)}%)</span><b>${r.quizOk} / ${r.quizTotal}</b></div>
+        <div class="fila"><span>Práctica (${Math.round(ex.pesos.practica * 100)}%)</span><b>${r.practicaPts} / 100</b></div>
+        ${r.detalle.map(d => `<div class="fila"><span>${esc(d.titulo)}${d.nC ? ` <small>· ${d.okC} de ${d.nC} controles</small>` : ""}${d.ptsD ? ` <small>· ${d.ptsD} declarados</small>` : ""}</span><b>${d.pts} / ${d.max}</b></div>`).join("")}
+        ${r.fallas.length ? `<div class="fila"><span>Preguntas del quiz a repasar</span><b>${r.fallas.join(", ")}</b></div>` : ""}
+        <div class="fila"><span>Código de verificación</span><b>${r.codigo}</b></div>
+      </div>
+      <p class="repaso">Enviale este resultado al profesor: copialo o descargá el comprobante.</p>
+      <div class="acciones-ex"><button type="button" class="btn-chico" id="copiar">📋 Copiar resultado</button><button type="button" class="btn-chico" id="bajar">⬇️ Descargar comprobante</button></div>
+      <button type="button" class="link-suave" id="otra-vez">Rendir de nuevo (borra este resultado)</button></div>`;
+    p.querySelector("#copiar").addEventListener("click", async e => {
+      const t = textoComprobante();
+      try { await navigator.clipboard.writeText(t); e.target.textContent = "✅ Copiado"; }
+      catch (err) {
+        const ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "width:100%;min-height:200px;margin-top:12px;font:14px monospace";
+        p.querySelector(".acciones-ex").after(ta); ta.select();
+        e.target.textContent = "Seleccioná el texto y copialo";
+      }
+    });
+    p.querySelector("#bajar").addEventListener("click", () => {
+      try {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([textoComprobante()], { type: "text/plain;charset=utf-8" }));
+        a.download = `Examen - ${est.apellido} ${est.nombre}.txt`;
+        document.body.append(a); a.click(); a.remove();
+      } catch (err) { alert("No se pudo descargar. Usá el botón Copiar resultado."); }
+    });
+    p.querySelector("#otra-vez").addEventListener("click", () => {
+      if (!confirm("¿Querés rendir de nuevo? Se borra el resultado actual.")) return;
+      est = { fase: "registro", nombre: est.nombre, apellido: est.apellido }; guardarEst(); registro();
+    });
+    configurarPie({ principal: "Volver al curso", pri: () => irA(null) });
+  };
+
+  if (est.fase === "resultado" && est.resultado) resultado();
+  else if (est.fase === "quiz") { arrancarReloj(); quiz(); }
+  else if (est.fase === "practica") { arrancarReloj(); practica(); }
+  else registro();
+}
+
+/* ---------- Carga ---------- */
+function contenidoEmpaquetado(id) {
+  return new Promise(resolve => {
+    if (window.CONTENIDO) return resolve(window.CONTENIDO[id] || "");
+    const sc = document.createElement("script");
+    sc.src = "cursos/contenido.js";
+    sc.onload = () => resolve((window.CONTENIDO || {})[id] || "");
+    sc.onerror = () => resolve("");
+    document.head.append(sc);
+  });
+}
+function error(texto, href) {
+  $("vidas").hidden = true;
+  pantalla().innerHTML = `<div class="aviso"><strong>${esc(texto)}</strong></div>`;
+  configurarPie({ principal: "Volver", pri: () => { location.href = href || "index.html"; } });
+}
+
+const cache = {};
+async function cargar() {
+  document.querySelectorAll(".confeti").forEach(c => c.remove());
+  const h = decodeURIComponent(location.hash.replace("#", ""));
+  const m = h.match(/^(.+)-(\d{2})\/([a-z0-9-]+)$/);
+  const curso = m && CURSOS.find(c => c.id === m[1]);
+  if (!curso) return error("No encontramos esa lección.");
+  const claseId = `${curso.id}-${m[2]}`;
+  const col = COLORES[curso.color] || COLORES.violeta;
+  document.documentElement.style.setProperty("--acento", col.acento);
+  document.documentElement.style.setProperty("--acento-suave", col.suave);
+  $("cerrar").href = `index.html#${curso.id}`;
+  if (!window.marked) return error("No se pudo cargar el lector de clases. Revisá tu conexión y volvé a intentar.", `index.html#${curso.id}`);
+
+  let texto = cache[claseId];
+  if (!texto) {
+    try {
+      const r = await fetch(`cursos/${curso.id}/clase_${m[2]}.md`, { cache: "no-store" });
+      if (!r.ok) throw new Error(r.status);
+      texto = await r.text();
+    } catch (e) {
+      texto = await contenidoEmpaquetado(claseId);
+    }
+    if (!texto) return error("No pudimos abrir esta clase.", `index.html#${curso.id}`);
+    cache[claseId] = texto;
+  }
+
+  const secs = partir(texto).map(s => ({ ...s, tipo: tipoSeccion(s.titulo) }));
+  const teoria = secs.find(s => s.tipo === "teoria");
+  const subs = teoria ? subsecciones(teoria.lineas).subs : [];
+  ctx = {
+    curso, claseId,
+    temas: subs.filter(s => !s.titulo.includes("EN RESUMEN")),
+    resumen: subs.find(s => s.titulo.includes("EN RESUMEN")),
+    practica: secs.find(s => s.tipo === "practica"),
+    quiz: secs.find(s => s.tipo === "quiz"),
+    tarea: secs.find(s => s.tipo === "tarea")
+  };
+  ctx.examen = (window.EXAMENES || {})[claseId] || null;
+  ctx.nodos = [
+    ...ctx.temas.map((_, k) => "tema-" + (k + 1)),
+    ...(ctx.resumen ? ["resumen"] : []),
+    ...(ctx.examen ? ["examen"] : [
+      ...(ctx.practica ? ["practica"] : []),
+      ...(ctx.quiz ? ["quiz"] : []),
+      ...(ctx.tarea ? ["tarea"] : [])
+    ])
+  ];
+  if (relojId) { clearInterval(relojId); relojId = null; $("reloj").hidden = true; }
+  document.title = `${curso.titulo} · Clase ${m[2]}`;
+
+  const nodo = m[3];
+  const mt = nodo.match(/^tema-(\d+)$/);
+  if (mt && ctx.temas[mt[1] - 1]) abrirTema(parseInt(mt[1], 10));
+  else if (nodo === "resumen" && ctx.resumen) abrirResumen();
+  else if (nodo === "examen" && ctx.examen && ctx.practica && ctx.quiz) abrirExamen();
+  else if (ctx.examen && (nodo === "practica" || nodo === "quiz")) irA("examen");
+  else if (nodo === "practica" && ctx.practica) abrirPasos("practica");
+  else if (nodo === "tarea" && ctx.tarea) abrirPasos("tarea");
+  else if (nodo === "quiz" && ctx.quiz) abrirQuiz();
+  else error("No encontramos esa lección.", `index.html#${curso.id}`);
+}
+
+/* Teclado: Enter avanza */
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !btnPri.disabled && !e.target.matches("input, textarea, button, a")) btnPri.click();
+});
+window.addEventListener("hashchange", cargar);
+cargar();
+</script>
+</body>
+</html>

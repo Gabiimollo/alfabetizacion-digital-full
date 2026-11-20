@@ -2,506 +2,526 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Autonomía Digital Personal — Camino</title>
-<meta name="description" content="Camino de aprendizaje del curso Autonomía Digital Personal, Prof. Juan Gabriel Mollo.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus de Cursos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  // Configuración de Tailwind: tipografías Poppins (títulos) e Inter (texto)
-  tailwind.config = {
-    theme: {
-      extend: {
-        fontFamily: {
-          display: ['Poppins', 'sans-serif'],
-          sans: ['Inter', 'sans-serif']
-        }
-      }
-    }
-  };
-</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  body { font-family: 'Inter', sans-serif; }
-  .font-display { font-family: 'Poppins', sans-serif; }
-
-  /* Foco visible para navegación con teclado */
-  a:focus-visible, button:focus-visible {
-    outline: 3px solid #7e22ce;
-    outline-offset: 4px;
-    border-radius: 9999px;
+  /* Identidad del portafolio: fondo claro, violeta para títulos y acciones, celeste para fondos suaves.
+     Cada curso suma su propio acento (violeta, verde, naranja). Diseño de una sola columna en celular,
+     grilla de tarjetas en pantallas grandes. */
+  :root {
+    color-scheme: light;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --ink: #1f1a33;
+    --ink-soft: #4b5468;
+    --line: #e4e2ef;
+    --violeta: #9333ea;
+    --violeta-hondo: #7e22ce;
+    --violeta-suave: #f3e8ff;
+    --celeste: #0891b2;
+    --celeste-vivo: #06b6d4;
+    --celeste-suave: #cffafe;
+    --verde: #047857;
+    --verde-suave: #d1fae5;
+    --naranja: #c2410c;
+    --naranja-suave: #ffedd5;
+    --font-display: "Poppins", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+    --radius: 18px;
   }
 
-  /* --- Nodos del camino: botones redondos "3D" que se hunden al tocarlos --- */
-  .nodo { box-shadow: 0 7px 0 var(--sombra); transition: transform .12s ease, box-shadow .12s ease; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; margin: 0; text-wrap: balance; }
+  p { margin: 0; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--celeste-vivo); outline-offset: 3px; border-radius: 8px; }
+
+  .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  @media (min-width: 640px) { .wrap { padding: 0 24px; } }
+
+  /* ---------- Barra superior ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(248, 250, 252, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; }
+  .marca { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .monograma {
+    width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+    display: grid; place-items: center;
+    background: var(--violeta); color: #fff;
+    font-family: var(--font-display); font-weight: 700; font-size: 14px; letter-spacing: 0.02em;
+  }
+  .marca-texto { display: flex; flex-direction: column; line-height: 1.15; }
+  .marca-texto strong { font-family: var(--font-display); font-size: 15px; font-weight: 600; }
+  .marca-texto span { font-size: 13px; color: var(--ink-soft); }
+  .volver {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 44px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface);
+    font-weight: 600; font-size: 15px; color: var(--violeta-hondo); text-decoration: none;
+  }
+  .volver:hover, .volver:active { border-color: var(--violeta); }
+  .volver[hidden] { display: none; }
+  .volver, .marca-texto strong, .marca-texto span { white-space: nowrap; }
+  .volver .corto { display: none; }
+  @media (max-width: 480px) {
+    .marca-texto span { display: none; }
+    .volver .largo { display: none; }
+    .volver .corto { display: inline; }
+  }
+
+  /* ---------- Portada ---------- */
+  .portada { padding: 40px 0 28px; }
+  .eyebrow {
+    display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--celeste); margin-bottom: 10px;
+  }
+  .portada h1 { font-size: clamp(30px, 6vw, 46px); font-weight: 700; color: var(--violeta-hondo); max-width: 18ch; }
+  .portada .bajada { margin-top: 14px; max-width: 62ch; color: var(--ink-soft); font-size: 18px; }
+  .metodo { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .metodo-item {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border-radius: 999px;
+    background: var(--celeste-suave); color: #0e4f5c; font-size: 15px; font-weight: 500;
+  }
+  .metodo-item svg { flex-shrink: 0; }
+
+  /* ---------- Tarjetas de cursos ---------- */
+  .seccion-titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 8px 0 16px; }
+  .seccion-titulo h2 { font-size: 22px; font-weight: 600; }
+  .seccion-titulo span { color: var(--ink-soft); font-size: 15px; }
+
+  .grilla { display: grid; grid-template-columns: 1fr; gap: 18px; padding-bottom: 48px; }
+  @media (min-width: 760px) { .grilla { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1060px) { .grilla { grid-template-columns: repeat(3, 1fr); } }
+
+  .curso {
+    display: flex; flex-direction: column;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .curso.activo { border-color: color-mix(in srgb, var(--acento) 35%, var(--line)); box-shadow: 0 10px 30px -18px color-mix(in srgb, var(--acento) 60%, transparent); }
+  .curso-cabecera {
+    position: relative; padding: 20px 20px 18px;
+    background: var(--acento-suave);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  }
+  .curso.activo .curso-cabecera { background: linear-gradient(135deg, var(--acento) 0%, var(--celeste-vivo) 100%); color: #fff; }
+  .curso-icono {
+    width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0;
+    display: grid; place-items: center;
+    background: var(--surface); color: var(--acento);
+  }
+  .curso.activo .curso-icono { background: rgba(255,255,255,0.18); color: #fff; }
+  .estado {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap;
+    background: var(--surface); color: var(--acento);
+  }
+  .estado::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .curso.activo .estado { background: rgba(255,255,255,0.95); color: var(--acento); }
+
+  .curso-cuerpo { padding: 20px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+  .curso-cuerpo h3 { font-size: 22px; font-weight: 600; color: var(--ink); }
+  .curso-cuerpo .desc { color: var(--ink-soft); }
+  .datos { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 15px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .datos strong { color: var(--ink); font-weight: 600; }
+
+  .progreso { display: flex; flex-direction: column; gap: 6px; }
+  .progreso-barra { height: 8px; border-radius: 999px; background: var(--violeta-suave); overflow: hidden; }
+  .progreso-barra span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--violeta), var(--celeste-vivo)); }
+  .progreso small { font-size: 14px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+  .temas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .temas li {
+    font-size: 14px; padding: 4px 10px; border-radius: 8px;
+    background: var(--bg); border: 1px solid var(--line); color: var(--ink-soft);
+  }
+
+  .curso-pie { margin-top: auto; padding-top: 4px; }
+  .boton {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; min-height: 50px; padding: 0 18px; border-radius: 14px; border: 0;
+    font-family: var(--font-display); font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer;
+    transition: background-color .15s ease, transform .15s ease;
+  }
+  .boton-principal { background: var(--violeta); color: #fff; }
+  .boton-principal:hover { background: var(--violeta-hondo); }
+  .boton-principal:active { transform: translateY(1px); }
+  .boton-espera { background: var(--bg); color: var(--ink-soft); border: 1px dashed var(--line); cursor: default; }
+
+  /* ---------- Vista de un curso ---------- */
+  .vista[hidden] { display: none; }
+  .curso-hero {
+    margin: 24px 0 8px; padding: 26px 22px; border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--acento, var(--violeta)) 0%, var(--celeste-vivo) 100%); color: #fff;
+    display: grid; gap: 14px;
+  }
+  @media (min-width: 640px) { .curso-hero { padding: 34px 32px; } }
+  .curso-hero .eyebrow { color: rgba(255,255,255,0.85); margin: 0; }
+  .curso-hero h1 { font-size: clamp(28px, 5.5vw, 40px); font-weight: 700; }
+  .curso-hero p { max-width: 60ch; color: rgba(255,255,255,0.92); }
+  .curso-hero .datos { color: rgba(255,255,255,0.9); }
+  .curso-hero .datos strong { color: #fff; }
+  .curso-hero .progreso-barra { background: rgba(255,255,255,0.28); }
+  .curso-hero .progreso-barra span { background: #fff; }
+  .curso-hero .progreso small { color: rgba(255,255,255,0.9); }
+
+  .bloques { display: grid; gap: 16px; padding: 20px 0 48px; }
+  .bloque { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .bloque-cabecera {
+    display: flex; align-items: center; gap: 14px; padding: 16px 18px;
+    border-bottom: 1px solid var(--line); background: linear-gradient(90deg, var(--acento-suave, var(--violeta-suave)), var(--surface));
+  }
+  .bloque-numero {
+    width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+    display: grid; place-items: center;
+    background: var(--acento, var(--violeta)); color: #fff; font-family: var(--font-display); font-weight: 600; font-size: 16px;
+  }
+  .bloque-cabecera h2 { font-size: 18px; font-weight: 600; }
+  .bloque-cabecera small { display: block; font-size: 14px; color: var(--ink-soft); font-family: var(--font-body); font-weight: 400; margin-top: 2px; }
+
+  .clases { list-style: none; margin: 0; padding: 0; }
+  .clases li + li { border-top: 1px solid var(--line); }
+  .clase {
+    display: flex; align-items: center; gap: 14px;
+    min-height: 64px; padding: 12px 18px; text-decoration: none;
+  }
+  a.clase:hover, a.clase:active { background: var(--celeste-suave); }
+  .clase-num {
+    width: 44px; flex-shrink: 0; text-align: center;
+    font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--celeste);
+    font-variant-numeric: tabular-nums;
+  }
+  .clase-titulo { flex: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+  .clase-estado { flex-shrink: 0; font-size: 14px; font-weight: 600; }
+  a.clase .clase-estado { color: var(--violeta-hondo); display: inline-flex; align-items: center; gap: 4px; }
+  .clase.pendiente { color: var(--ink-soft); }
+  .clase.pendiente .clase-num { color: #9aa3b5; }
+  .clase.pendiente .clase-estado { color: #8a93a6; font-weight: 500; }
+  @media (max-width: 420px) {
+    .clase { gap: 10px; padding: 12px 14px; }
+    .clase-num { width: 30px; }
+    .clase.pendiente .clase-estado { display: none; }
+  }
+
+
+  /* ---------- Camino de aprendizaje (estilo app de idiomas) ---------- */
+  .marcador { display: flex; flex-wrap: wrap; gap: 8px; }
+  .marcador span { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 6px 14px; font: 700 15px var(--font-display); background: rgba(255,255,255,0.95); color: var(--ink); }
+  .camino-curso { max-width: 640px; margin: 0 auto; padding: 8px 0 56px; }
+  .sep-bloque { display: flex; align-items: center; gap: 12px; margin: 48px 0 8px; }
+  .sep-bloque::before, .sep-bloque::after { content: ""; flex: 1; height: 2px; background: var(--line); }
+  .sep-bloque div { text-align: center; }
+  .sep-bloque small { display: block; font: 700 12px var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: var(--celeste); }
+  .sep-bloque strong { display: block; font: 800 18px var(--font-display); color: var(--violeta-hondo); line-height: 1.25; max-width: 30ch; }
+  .clase-cam { margin-top: 28px; }
+  .clase-cab {
+    position: sticky; top: 72px; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 16px; border-radius: 18px; color: #fff;
+    background: linear-gradient(90deg, var(--acento, var(--violeta)), var(--celeste-vivo));
+    border-bottom: 4px solid rgba(0,0,0,0.18); box-shadow: 0 6px 16px -10px rgba(31,26,51,0.5);
+  }
+  .clase-cab small { display: block; font: 700 12px var(--font-display); letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,0.85); }
+  .clase-cab h2 { font-size: 18px; font-weight: 700; line-height: 1.25; }
+  @media (min-width: 640px) { .clase-cab h2 { font-size: 21px; } }
+  .clase-cab a { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.45); border-bottom-width: 4px; background: rgba(255,255,255,0.12); color: #fff; font: 700 13px var(--font-display); text-transform: uppercase; letter-spacing: .04em; text-decoration: none; }
+  .clase-cab a:hover { background: rgba(255,255,255,0.22); }
+  .nodos { list-style: none; margin: 40px 0 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 40px; }
+  .nodos li { display: flex; flex-direction: column; align-items: center; position: relative; }
+  .nodo {
+    width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; text-decoration: none;
+    --sombra: #6b21a8; background: var(--violeta); color: #fff;
+    box-shadow: 0 7px 0 var(--sombra); transition: transform .12s ease, box-shadow .12s ease;
+  }
   .nodo:hover { transform: translateY(2px); box-shadow: 0 5px 0 var(--sombra); }
   .nodo:active { transform: translateY(7px); box-shadow: 0 0 0 var(--sombra); }
-  .nodo-violeta { --sombra: #6b21a8; }
-  .nodo-dorado { --sombra: #b45309; }
-  .nodo-gris { --sombra: #cbd5e1; }
-  .nodo-gris .icono-emoji { filter: grayscale(1); opacity: .6; }
-
-  /* Globo "EMPEZAR" que flota sobre el nodo siguiente */
-  @keyframes flotar { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -6px); } }
-  .globo { left: 50%; transform: translateX(-50%); animation: flotar 1.6s ease-in-out infinite; }
-  @media (prefers-reduced-motion: reduce) {
-    .globo { animation: none; }
-    .globo { transform: translateX(-50%); }
+  .nodo.gris { --sombra: #cbd5e1; background: #e2e8f0; color: #94a3b8; }
+  .nodo.gris .emo { filter: grayscale(1); opacity: .6; }
+  .nodo.oro { --sombra: #b45309; background: #fbbf24; }
+  .nodo .emo { font-size: 34px; line-height: 1; }
+  .anillo { border-radius: 50%; padding: 6px 8px 13px; box-shadow: 0 0 0 6px #e9d5ff; }
+  .nodo-et { margin-top: 14px; font: 700 11px var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--violeta); }
+  .nodo-tit { max-width: 13rem; text-align: center; font-size: 15px; line-height: 1.35; color: var(--ink); }
+  .nodos li.pend .nodo-et, .nodos li.pend .nodo-tit { color: #94a3b8; }
+  .globo {
+    position: absolute; top: -54px; left: 50%; white-space: nowrap;
+    background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 6px 14px;
+    font: 700 14px var(--font-display); text-transform: uppercase; letter-spacing: .04em; color: var(--violeta-hondo);
+    animation: flotar 1.6s ease-in-out infinite; transform: translateX(-50%);
   }
+  .globo::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 12px; height: 12px; background: #fff; border-right: 2px solid var(--line); border-bottom: 2px solid var(--line); transform: translateX(-50%) rotate(45deg); }
+  @keyframes flotar { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -6px); } }
+  @media (prefers-reduced-motion: reduce) { .globo { animation: none; } }
+  .clase-ok { margin-top: 36px; text-align: center; border-radius: 18px; padding: 20px; color: #fff; background: linear-gradient(90deg, var(--acento, var(--violeta)), var(--celeste-vivo)); }
+  .clase-ok b { display: block; font: 800 20px var(--font-display); }
+  .clase-bloq { margin-top: 28px; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; background: #e2e8f0; color: #64748b; border-bottom: 4px solid #cbd5e1; }
+  .clase-bloq small { display: block; font: 700 12px var(--font-display); letter-spacing: .06em; text-transform: uppercase; }
+  .clase-bloq strong { font: 700 16px var(--font-display); }
+  .reiniciar { display: block; margin: 40px auto 0; background: none; border: 0; color: #94a3b8; text-decoration: underline; text-underline-offset: 4px; font: 15px var(--font-body); cursor: pointer; }
 
-  @media print { .no-print { display: none !important; } }
+  footer { border-top: 1px solid var(--line); padding: 22px 0 calc(22px + env(safe-area-inset-bottom)); color: var(--ink-soft); font-size: 15px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 </style>
 </head>
-<body class="bg-slate-50 text-slate-700 min-h-screen">
+<body>
 
-<!-- ============================ BARRA SUPERIOR ============================ -->
-<header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-  <div class="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-    <a href="index.html" class="font-display font-bold text-purple-700 text-base sm:text-lg">🎓 Autonomía Digital</a>
-    <div class="flex items-center gap-2">
-      <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-700 font-display font-bold text-sm sm:text-base px-3 py-1.5" title="Experiencia acumulada">
-        <span aria-hidden="true">⚡</span><span id="total-xp">0</span> XP
+<header class="topbar">
+  <div class="wrap">
+    <a class="marca" href="#" aria-label="Ir al inicio del campus">
+      <span class="monograma" aria-hidden="true">JGM</span>
+      <span class="marca-texto">
+        <strong>Campus de Cursos</strong>
+        <span>Prof. Juan Gabriel Mollo</span>
       </span>
-      <span class="inline-flex items-center gap-1 rounded-full bg-purple-100 text-purple-700 font-display font-bold text-sm sm:text-base px-3 py-1.5" title="Lecciones completadas">
-        <span aria-hidden="true">✅</span><span id="total-hechas">0</span>/<span id="total-lecciones">12</span>
-      </span>
-    </div>
+    </a>
+    <a class="volver" id="btn-volver" href="#" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      <span class="largo">Todos los cursos</span><span class="corto">Cursos</span>
+    </a>
   </div>
 </header>
 
-<main class="max-w-2xl mx-auto px-4 pb-16">
-  <h1 class="sr-only">Autonomía Digital Personal — Camino de aprendizaje</h1>
-
-  <div class="pt-8 text-center">
-    <p class="font-display font-semibold tracking-widest uppercase text-slate-400 text-xs sm:text-sm">Curso · Prof. Juan Gabriel Mollo</p>
-    <p class="font-display font-extrabold text-2xl sm:text-3xl text-purple-700 mt-1">Autonomía Digital Personal</p>
-  </div>
-
-  <!-- ============================ CLASES ============================
-       Cada clase se dibuja desde la lista CLASES del script, que arma
-       herramientas/generar_clases.py a partir de los .md. -->
-  <div id="clases"></div>
-
-  <!-- ============================ PRÓXIMAS CLASES ============================
-       Para sumar una clase: agregá su clase_NN_*.md y corré
-       python3 herramientas/generar_clases.py -->
-  <section class="mt-16">
-    <div class="rounded-2xl bg-slate-200 text-slate-500 px-5 py-4 flex items-center gap-3 border-b-4 border-slate-300">
-      <span class="text-2xl" aria-hidden="true">🔒</span>
-      <div>
-        <p class="font-display font-bold uppercase tracking-wider text-xs">Próximamente</p>
-        <p class="font-display font-bold text-base sm:text-lg">Las próximas clases se van a ir sumando acá.</p>
+<main>
+  <!-- ===== Vista: portada con todos los cursos ===== -->
+  <section class="vista" id="vista-portada" aria-labelledby="titulo-portada">
+    <div class="wrap">
+      <div class="portada">
+        <span class="eyebrow">Cursos de tecnología para adultos</span>
+        <h1 id="titulo-portada">Elegí un curso para empezar</h1>
+        <p class="bajada">Cada clase explica los conceptos con ejemplos de la vida cotidiana, te guía en una práctica paso a paso sobre tu propio equipo y cierra con un quiz para repasar lo aprendido.</p>
+        <div class="metodo" aria-label="Cómo es cada clase">
+          <span class="metodo-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+            Teoría con ejemplos
+          </span>
+          <span class="metodo-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Práctica paso a paso
+          </span>
+          <span class="metodo-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            Quiz de repaso
+          </span>
+        </div>
       </div>
+
+      <div class="seccion-titulo">
+        <h2>Cursos</h2>
+        <span id="resumen-cursos"></span>
+      </div>
+      <div class="grilla" id="grilla-cursos"></div>
     </div>
   </section>
 
-  <div class="mt-12 text-center no-print">
-    <button id="btn-reiniciar-camino" type="button" class="text-sm text-slate-400 hover:text-slate-600 underline underline-offset-4">Reiniciar mi progreso</button>
-  </div>
+  <!-- ===== Vista: temario de un curso ===== -->
+  <section class="vista" id="vista-curso" hidden aria-live="polite">
+    <div class="wrap" id="contenido-curso"></div>
+  </section>
 </main>
 
-<footer class="bg-slate-800 text-slate-300 py-10">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center">
-    <p class="font-display font-bold text-white text-lg">Autonomía Digital Personal</p>
-    <p class="mt-3 text-slate-400">Prof. Juan Gabriel Mollo</p>
+<footer>
+  <div class="wrap">
+    <span>Prof. Juan Gabriel Mollo · Desarrollador y docente</span>
+    <span id="pie-cursos"></span>
   </div>
 </footer>
 
+<script src="cursos/cursos.js"></script>
+<script src="cursos/indice.js"></script>
+<script src="cursos/examenes.js"></script>
 <script>
-/* =====================================================================
-   CAMINO DE APRENDIZAJE
-   Cada nodo abre una lección de la clase. El avance lo guarda la propia
-   clase (clase-01.html) en el navegador, con la misma clave.
-   ===================================================================== */
-const CLAVE_PROGRESO = 'adp-progreso';
+const CURSOS = window.CURSOS;
 
-/* CLASES:INICIO */
-const CLASES = [
-  {
-    "id": "clase01",
-    "archivo": "clase-01.html",
-    "numero": "Clase 01",
-    "bloque": "Bloque 1",
-    "bloque_nombre": "Bloque 1: Fundamentos de Informática y Windows",
-    "titulo": "¿Qué es la Informática?",
-    "subtitulo": "Hardware, Software y Encendido Correcto",
-    "temas": [
-      "¿Qué es la informática?",
-      "Hardware y Software: el cuerpo y la mente",
-      "Unidades de medida: ¿cuánto \"pesa\" la información?",
-      "Las partes internas: dónde \"piensa\" y dónde \"guarda\" la computadora",
-      "¿Cómo decidir la compra de una computadora?",
-      "Periféricos: cómo nos comunicamos con la computadora",
-      "Tipos de software",
-      "Encendido y apagado correcto"
-    ],
-    "practica": "\"La ficha técnica de mi computadora\"",
-    "pasos": 24
-  },
-  {
-    "id": "clase02",
-    "archivo": "clase-02.html",
-    "numero": "Clase 02",
-    "bloque": "Bloque 1",
-    "bloque_nombre": "Bloque 1: Fundamentos de Informática y Windows",
-    "titulo": "El Teclado y el Mouse",
-    "subtitulo": "",
-    "temas": [
-      "Las dos manos con las que le hablamos a la computadora",
-      "El mouse: cada botón tiene su significado",
-      "El teclado: mucho más que letras",
-      "Los atajos de teclado: la diferencia entre lento y rápido",
-      "Postura y salud: trabajar sin dolor"
-    ],
-    "practica": "\"El gimnasio del mouse y el teclado\"",
-    "pasos": 39
-  },
-  {
-    "id": "clase03",
-    "archivo": "clase-03.html",
-    "numero": "Clase 03",
-    "bloque": "Bloque 1",
-    "bloque_nombre": "Bloque 1: Fundamentos de Informática y Windows",
-    "titulo": "El Sistema Operativo y Windows",
-    "subtitulo": "",
-    "temas": [
-      "¿Qué es un sistema operativo?",
-      "El escritorio: tu mesa de trabajo",
-      "El menú Inicio: la puerta a todo",
-      "Las ventanas: cada programa en su marco",
-      "Los menús: dónde están las órdenes",
-      "Configuración básica y personalización"
-    ],
-    "practica": "\"Tomando el control de Windows\"",
-    "pasos": 39
-  },
-  {
-    "id": "clase04",
-    "archivo": "clase-04.html",
-    "numero": "Clase 04",
-    "bloque": "Bloque 1",
-    "bloque_nombre": "Bloque 1: Fundamentos de Informática y Windows",
-    "titulo": "El Explorador de Archivos",
-    "subtitulo": "",
-    "temas": [
-      "El problema que resuelve el Explorador",
-      "Archivos, carpetas y el árbol de Windows",
-      "Recorriendo el Explorador",
-      "Las operaciones básicas",
-      "Buscar: cuando no sabés dónde quedó"
-    ],
-    "practica": "\"Armando mi archivero personal\"",
-    "pasos": 40
-  },
-  {
-    "id": "clase05",
-    "archivo": "clase-05.html",
-    "numero": "Clase 05",
-    "bloque": "Bloque 1",
-    "bloque_nombre": "Bloque 1: Fundamentos de Informática y Windows",
-    "titulo": "Del Celular a la PC: Repaso del Explorador",
-    "subtitulo": "",
-    "temas": [
-      "Por qué esta clase es un repaso",
-      "Las tres formas de pasar archivos del celular a la PC",
-      "Conectar el celular por cable: paso a paso conceptual",
-      "Repaso: las operaciones que vamos a usar",
-      "Cerrar bien: expulsar el dispositivo"
-    ],
-    "practica": "\"Rescatando y ordenando mis fotos\"",
-    "pasos": 38
-  },
-  {
-    "id": "clase06",
-    "archivo": "clase-06.html",
-    "numero": "Clase 06",
-    "bloque": "Bloque 1",
-    "bloque_nombre": "Bloque 1: Fundamentos de Informática y Windows",
-    "titulo": "Introducción a Microsoft Word",
-    "subtitulo": "",
-    "temas": [
-      "¿Qué es Microsoft Word y para qué sirve?",
-      "La pantalla de Word: reconocer el territorio",
-      "Escribir en Word: tres reglas que evitan problemas",
-      "Formato de texto: hacer que el documento se entienda",
-      "Guardar, abrir y los formatos de archivo"
-    ],
-    "practica": "\"Mi primera nota en Word\"",
-    "pasos": 43
-  },
-  {
-    "id": "clase07",
-    "archivo": "clase-07.html",
-    "numero": "Clase 07",
-    "bloque": "Bloque 1",
-    "bloque_nombre": "Bloque 1: Fundamentos de Informática y Windows",
-    "titulo": "Word: Párrafos, Imágenes, Impresión y PDF",
-    "subtitulo": "",
-    "temas": [
-      "De las palabras a la página",
-      "Formato de párrafo",
-      "Insertar imágenes",
-      "La página: márgenes y orientación",
-      "Revisión ortográfica",
-      "Imprimir y exportar a PDF"
-    ],
-    "practica": "\"Una carta formal completa\"",
-    "pasos": 44
-  },
-  {
-    "id": "clase08",
-    "archivo": "clase-08.html",
-    "numero": "Clase 08",
-    "bloque": "Bloque 2",
-    "bloque_nombre": "Bloque 2: Inteligencia Artificial y Generación de Textos",
-    "titulo": "¿Qué es la Inteligencia Artificial?",
-    "subtitulo": "",
-    "temas": [
-      "¿Qué es la inteligencia artificial?",
-      "Qué puede hacer bien y qué no",
-      "Los asistentes disponibles",
-      "La pantalla de chat: cómo se usa",
-      "Privacidad: lo que no se le cuenta",
-      "Crear la cuenta: lo que hay que saber"
-    ],
-    "practica": "\"Mi primera conversación con la IA\"",
-    "pasos": 37
-  },
-  {
-    "id": "clase09",
-    "archivo": "clase-09.html",
-    "numero": "Clase 09",
-    "bloque": "Bloque 2",
-    "bloque_nombre": "Bloque 2: Inteligencia Artificial y Generación de Textos",
-    "titulo": "Cómo Pedirle a la IA: La Consigna",
-    "subtitulo": "",
-    "temas": [
-      "El problema de esta clase",
-      "Las cinco partes de una buena consigna",
-      "Las ocho instrucciones que más sirven",
-      "Iterar: el verdadero método de trabajo",
-      "Generar textos desde cero: los casos reales",
-      "Los tres errores más comunes al empezar"
-    ],
-    "practica": "\"El taller de consignas\"",
-    "pasos": 38
-  },
-  {
-    "id": "clase10",
-    "archivo": "clase-10.html",
-    "numero": "Clase 10",
-    "bloque": "Bloque 2",
-    "bloque_nombre": "Bloque 2: Inteligencia Artificial y Generación de Textos",
-    "titulo": "Mejorar, Resumir y Llevar el Texto a Word",
-    "subtitulo": "",
-    "temas": [
-      "Del texto nuevo al texto que ya existe",
-      "Mejorar un texto propio",
-      "Resumir: entender rápido lo que es largo",
-      "Del chat a Word: el paso que casi nadie hace bien",
-      "Verificar: el paso que no se puede saltear"
-    ],
-    "practica": "\"El circuito completo: de la idea al PDF\"",
-    "pasos": 43
-  }
-];
-/* CLASES:FIN */
+/* ===================== A partir de acá no hace falta tocar nada ===================== */
 
-// Los nodos de cada clase: sus temas, el cofre del resumen, la práctica y el quiz
-function nodosDe(clase) {
-  const archivo = clase.archivo;
-  return [
-    ...clase.temas.map((titulo, k) => ({
-      id: 'tema-' + (k + 1), tipo: 'tema', etiqueta: 'Tema ' + (k + 1), titulo, href: archivo + '#leccion-tema-' + (k + 1)
-    })),
-    { id: 'resumen', tipo: 'cofre', etiqueta: 'Cofre', titulo: 'En resumen', href: archivo + '#leccion-resumen' },
-    { id: 'practica', tipo: 'practica', etiqueta: 'Práctica', titulo: clase.practica, href: archivo + '#practica' },
-    { id: 'quiz', tipo: 'trofeo', etiqueta: 'Quiz', titulo: 'Quiz', href: archivo + '#jugar-quiz' }
-  ];
-}
+const COLORES = {
+  violeta: { acento: "var(--violeta)", suave: "var(--violeta-suave)" },
+  verde:   { acento: "var(--verde)",   suave: "var(--verde-suave)" },
+  naranja: { acento: "var(--naranja)", suave: "var(--naranja-suave)" }
+};
 
-// Zigzag del camino: cuánto se corre cada nodo hacia los costados (en px)
-const ZIGZAG = [0, -55, -85, -55, 0, 55, 85, 55];
+const ICONOS = {
+  computadora: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+  planilla: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>',
+  cursor: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l7.07 17 2.51-7.39L21 11.07z"/></svg>'
+};
 
-const ICONO_ESTRELLA = '<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
-const ICONO_TILDE = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const EMOJI = { cofre: '🎁', practica: '🛠️', trofeo: '🏆' };
-
-function leerProgreso() {
-  try {
-    return JSON.parse(localStorage.getItem(CLAVE_PROGRESO)) || {};
-  } catch (e) {
-    return {};
-  }
-}
-
-// La práctica también cuenta como hecha si todos sus pasos están marcados
-function practicaCompleta(clase) {
-  try {
-    const practica = JSON.parse(localStorage.getItem(clase.id + '-practica')) || {};
-    const pasos = Object.values(practica.pasos || {});
-    return pasos.length === clase.pasos && pasos.every(Boolean);
-  } catch (e) {
-    return false;
-  }
-}
-
-function icono(nodo, hecho) {
-  if (hecho && nodo.tipo !== 'trofeo') return ICONO_TILDE;
-  if (nodo.tipo === 'tema') return ICONO_ESTRELLA;
-  return '<span class="icono-emoji text-4xl leading-none" aria-hidden="true">' + EMOJI[nodo.tipo] + '</span>';
-}
+const FLECHA = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
 
 function escapar(texto) {
-  const div = document.createElement('div');
-  div.textContent = texto;
-  return div.innerHTML;
+  return String(texto).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-function dibujarCamino() {
+function contar(curso) {
+  const clases = curso.bloques.flatMap(b => b.clases);
+  return { bloques: curso.bloques.length, total: clases.length, listas: clases.filter(c => c.lista).length };
+}
+
+function dos(n) { return String(n).padStart(2, "0"); }
+
+function htmlDatos(curso, c) {
+  if (!c.total) return "";
+  return `<div class="datos"><span><strong>${c.bloques}</strong> bloques</span><span><strong>${c.total}</strong> clases</span></div>`;
+}
+
+function tarjeta(curso) {
+  const col = COLORES[curso.color] || COLORES.violeta;
+  const c = contar(curso);
+  const boton = curso.disponible
+    ? `<a class="boton boton-principal" href="#${curso.id}">Ingresar al curso ${FLECHA}</a>`
+    : `<span class="boton boton-espera" aria-disabled="true">Próximamente</span>`;
+  return `<article class="curso ${curso.disponible ? "activo" : ""}" style="--acento:${col.acento};--acento-suave:${col.suave}">
+      <div class="curso-cabecera">
+        <span class="curso-icono">${ICONOS[curso.icono] || ICONOS.computadora}</span>
+        <span class="estado">${curso.disponible ? "Disponible" : "En preparación"}</span>
+      </div>
+      <div class="curso-cuerpo">
+        <h3>${escapar(curso.titulo)}</h3>
+        <p class="desc">${escapar(curso.descripcion)}</p>
+        ${htmlDatos(curso, c)}
+        <div class="curso-pie">${boton}</div>
+      </div>
+    </article>`;
+}
+
+const CLAVE_PROGRESO = "campus:progreso";
+const ZIGZAG = [0, -55, -85, -55, 0, 55, 85, 55];
+function leerProgreso() { try { return JSON.parse(localStorage.getItem(CLAVE_PROGRESO)) || {}; } catch (e) { return {}; } }
+
+function nodosDe(id) {
+  const d = (window.INDICE || {})[id];
+  if (!d) return [];
+  return [
+    ...d.temas.map((t, k) => ({ id: "tema-" + (k + 1), tipo: "tema", et: "Tema " + (k + 1), tit: t })),
+    ...(d.resumen ? [{ id: "resumen", tipo: "cofre", et: "Cofre", tit: "En resumen" }] : []),
+    ...((window.EXAMENES || {})[id] ? [{ id: "examen", tipo: "examen", et: "Examen", tit: "Quiz y práctica · 2 horas" }] : [
+      ...(d.practica ? [{ id: "practica", tipo: "practica", et: "Práctica", tit: d.practica }] : []),
+      ...(d.quiz ? [{ id: "quiz", tipo: "trofeo", et: "Quiz", tit: d.quiz + " preguntas" }] : []),
+      ...(d.tarea ? [{ id: "tarea", tipo: "tarea", et: "Tarea", tit: d.tarea }] : [])
+    ])
+  ];
+}
+const EMO = { cofre: "🎁", practica: "🛠️", trofeo: "🏆", tarea: "🏠", examen: "🎓" };
+const ESTRELLA = '<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+const TILDE = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+function vistaCurso(curso) {
   const progreso = leerProgreso();
-  const contenedor = document.getElementById('clases');
-  contenedor.innerHTML = '';
-  let xpTotal = 0, hechasTotal = 0, nodosTotal = 0;
-  let hayGlobo = false; // un solo "Seguir acá" en todo el camino: la primera lección pendiente
-  let esElPrimero = true;
-  let bloqueAnterior = null;
-
-  CLASES.forEach(clase => {
-    // Al empezar un bloque nuevo, un separador con su nombre
-    if (clase.bloque_nombre && clase.bloque_nombre !== bloqueAnterior) {
-      const [numeroBloque, nombreBloque] = clase.bloque_nombre.split(':');
-      const separador = document.createElement('div');
-      separador.className = 'mt-16 first:mt-6 flex items-center gap-3';
-      separador.innerHTML =
-        '<span class="h-0.5 flex-1 bg-slate-200"></span>' +
-        '<div class="text-center">' +
-          '<p class="font-display font-bold uppercase tracking-widest text-xs text-cyan-600">' + escapar(numeroBloque.trim()) + '</p>' +
-          '<p class="font-display font-extrabold text-lg sm:text-xl text-purple-700 leading-tight">' + escapar((nombreBloque || '').trim()) + '</p>' +
-        '</div>' +
-        '<span class="h-0.5 flex-1 bg-slate-200"></span>';
-      contenedor.appendChild(separador);
-      bloqueAnterior = clase.bloque_nombre;
-    }
-    const datos = progreso[clase.id] || {};
-    const hechas = Object.assign({}, datos.hechas || {});
-    if (practicaCompleta(clase)) hechas.practica = true;
-    const nodos = nodosDe(clase);
-    xpTotal += datos.xp || 0;
-    nodosTotal += nodos.length;
-
-    const seccion = document.createElement('section');
-    seccion.className = 'mt-10';
-    seccion.setAttribute('aria-labelledby', 'titulo-' + clase.id);
-    seccion.innerHTML =
-      // Encabezado de la clase: queda fijo mientras se recorre su camino
-      '<div class="sticky top-[4.5rem] z-30 bg-gradient-to-r from-purple-600 to-cyan-500 text-white rounded-2xl shadow-md border-b-4 border-purple-800/40 px-4 sm:px-5 py-4 flex items-center justify-between gap-3">' +
-        '<div class="min-w-0">' +
-          '<p class="font-display font-bold uppercase tracking-wider text-xs sm:text-sm text-white/80">' + escapar(clase.bloque + ' · ' + clase.numero) + '</p>' +
-          '<h2 id="titulo-' + clase.id + '" class="font-display font-bold text-lg sm:text-2xl leading-tight">' + escapar(clase.titulo) + '</h2>' +
-        '</div>' +
-        '<button type="button" data-imprimir="' + clase.archivo + '" class="shrink-0 inline-flex items-center gap-2 rounded-xl border-2 border-b-4 border-white/40 bg-white/10 hover:bg-white/20 px-3 sm:px-4 py-2 font-display font-bold uppercase tracking-wide text-sm transition active:border-b-2" title="Imprimir o guardar la clase en PDF" aria-label="Imprimir o guardar la ' + escapar(clase.numero) + ' en PDF">' +
-          '<span aria-hidden="true">🖨️</span> PDF' +
-        '</button>' +
-      '</div>' +
-      (clase.subtitulo ? '<p class="text-center text-slate-500 mt-4">' + escapar(clase.subtitulo) + '</p>' : '') +
-      '<ol class="camino mt-12 flex flex-col items-center gap-12" aria-label="Lecciones de la ' + escapar(clase.numero) + '"></ol>' +
-      '<div class="clase-completa hidden mt-12 rounded-2xl bg-gradient-to-r from-purple-600 to-cyan-500 text-white text-center p-6 sm:p-8 shadow-md"></div>';
-    const camino = seccion.querySelector('.camino');
-
-    nodos.forEach((nodo, i) => {
-      const hecho = !!hechas[nodo.id];
-      if (hecho) hechasTotal++;
-      const esSiguiente = !hecho && !hayGlobo;
-      if (esSiguiente) hayGlobo = true;
-
-      // Color: violeta si está hecho o es el siguiente; dorado el trofeo ganado; gris lo pendiente
-      let estilo;
-      if (hecho && nodo.tipo === 'trofeo') estilo = 'nodo-dorado bg-amber-400 text-white';
-      else if (hecho || esSiguiente) estilo = 'nodo-violeta bg-purple-600 text-white';
-      else estilo = 'nodo-gris bg-slate-200 text-slate-400';
-
-      const estadoTexto = hecho ? 'completada' : (esSiguiente ? 'siguiente lección' : 'pendiente');
-      const item = document.createElement('li');
-      item.className = 'relative flex flex-col items-center' + (esSiguiente ? ' mt-8' : '');
-      item.style.transform = 'translateX(' + ZIGZAG[i % ZIGZAG.length] + 'px)';
-
-      // El anillo del nodo siguiente se centra sobre el botón completo (cara + sombra 3D),
-      // por eso tiene menos relleno arriba que abajo.
-      item.innerHTML =
-        (esSiguiente
-          ? '<span class="globo absolute -top-14 whitespace-nowrap bg-white border-2 border-slate-200 text-purple-700 font-display font-bold uppercase tracking-wide text-sm rounded-xl px-4 py-2 shadow-sm">' +
-              (esElPrimero ? 'Empezar' : 'Seguir acá') +
-              '<span class="absolute left-1/2 -bottom-[7px] -translate-x-1/2 w-3 h-3 bg-white border-b-2 border-r-2 border-slate-200 rotate-45"></span>' +
-            '</span>'
-          : '') +
-        '<span class="flex rounded-full ' + (esSiguiente ? 'px-[10px] pt-[6.5px] pb-[13.5px] ring-[6px] ring-purple-200' : '') + '">' +
-          '<a href="' + nodo.href + '" class="nodo ' + estilo + ' w-[4.5rem] h-[4.5rem] rounded-full flex items-center justify-center" ' +
-            'aria-label="' + escapar(clase.numero + ' · ' + nodo.etiqueta + ': ' + nodo.titulo).replace(/"/g, '&quot;') + ' (' + estadoTexto + ')">' + icono(nodo, hecho) + '</a>' +
-        '</span>' +
-        '<p class="mt-4 font-display font-bold uppercase tracking-wider text-[11px] ' + (hecho || esSiguiente ? 'text-purple-600' : 'text-slate-400') + '">' + escapar(nodo.etiqueta) + '</p>' +
-        '<p class="max-w-[11rem] text-center text-sm leading-snug ' + (hecho || esSiguiente ? 'text-slate-700' : 'text-slate-400') + '">' + escapar(nodo.titulo) + '</p>';
-      camino.appendChild(item);
-      esElPrimero = false;
+  let xp = 0, hechas = 0, total = 0, globo = false, primero = true;
+  let html = "";
+  curso.bloques.forEach((b, bi) => {
+    html += `<div class="sep-bloque"><div><small>Bloque ${bi + 1}</small><strong>${escapar(b.nombre)}</strong></div></div>`;
+    b.clases.forEach(cl => {
+      const id = `${curso.id}-${dos(cl.n)}`;
+      if (!cl.lista) {
+        html += `<div class="clase-bloq"><span aria-hidden="true" style="font-size:22px">🔒</span><div><small>Clase ${dos(cl.n)} · Próximamente</small><strong>${escapar(cl.titulo)}</strong></div></div>`;
+        return;
+      }
+      const datos = progreso[id] || {};
+      const h = datos.hechas || {};
+      xp += datos.xp || 0;
+      const nodos = nodosDe(id);
+      total += nodos.length;
+      const items = nodos.map((nd, i) => {
+        const hecho = !!h[nd.id];
+        if (hecho) hechas++;
+        const sig = !hecho && !globo;
+        if (sig) globo = true;
+        const clase = hecho && (nd.tipo === "trofeo" || nd.tipo === "examen") ? "oro" : (hecho || sig) ? "" : "gris";
+        const ico = hecho && nd.tipo !== "trofeo" && nd.tipo !== "examen" ? TILDE : nd.tipo === "tema" ? ESTRELLA : `<span class="emo" aria-hidden="true">${EMO[nd.tipo]}</span>`;
+        const estado = hecho ? "completada" : sig ? "siguiente lección" : "pendiente";
+        const enlace = `<a class="nodo ${clase}" href="leccion.html?v=5#${id}/${nd.id}" aria-label="${escapar(`Clase ${dos(cl.n)} · ${nd.et}: ${nd.tit} (${estado})`)}">${ico}</a>`;
+        const r = `<li class="${hecho || sig ? "" : "pend"}" style="transform:translateX(${ZIGZAG[i % ZIGZAG.length]}px)${sig ? ";margin-top:30px" : ""}">` +
+          (sig ? `<span class="globo">${primero ? "Empezar" : "Seguir acá"}</span><span class="anillo">${enlace}</span>` : enlace) +
+          `<span class="nodo-et">${escapar(nd.et)}</span><span class="nodo-tit">${escapar(nd.tit)}</span></li>`;
+        primero = false;
+        return r;
+      }).join("");
+      const completa = nodos.length && nodos.every(nd => h[nd.id]);
+      html += `<section class="clase-cam" aria-labelledby="t-${id}">
+        <div class="clase-cab"><div><small>Bloque ${bi + 1} · Clase ${dos(cl.n)}</small><h2 id="t-${id}">${escapar(cl.titulo)}</h2></div>
+          <a href="clase.html?v=5&amp;imprimir=1#${id}" title="Imprimir o guardar la clase completa en PDF" aria-label="Imprimir o guardar en PDF la clase ${dos(cl.n)}"><span aria-hidden="true">🖨️</span> PDF</a></div>
+        <ol class="nodos" aria-label="Lecciones de la clase ${dos(cl.n)}">${items}</ol>
+        ${completa ? `<div class="clase-ok"><span aria-hidden="true" style="font-size:40px">🎉</span><b>¡Completaste la clase ${dos(cl.n)}!</b>${datos.mejorQuiz != null ? `<span>🏅 Mejor puntaje del quiz: ${datos.mejorQuiz}</span>` : ""}</div>` : ""}
+      </section>`;
     });
-
-    // Clase completa
-    if (nodos.every(nodo => hechas[nodo.id])) {
-      const completa = seccion.querySelector('.clase-completa');
-      completa.classList.remove('hidden');
-      completa.innerHTML =
-        '<p class="text-5xl" aria-hidden="true">🎉</p>' +
-        '<p class="font-display font-extrabold text-2xl mt-2">¡Completaste la ' + escapar(clase.numero) + '!</p>' +
-        (datos.mejorQuiz != null ? '<p class="text-white/90 mt-2 text-lg">🏅 Tu mejor puntaje en el quiz: ' + datos.mejorQuiz + ' / 15</p>' : '');
-    }
-    contenedor.appendChild(seccion);
   });
 
-  // Totales de la barra superior
-  document.getElementById('total-xp').textContent = xpTotal;
-  document.getElementById('total-hechas').textContent = hechasTotal;
-  document.getElementById('total-lecciones').textContent = nodosTotal;
-
-  document.querySelectorAll('[data-imprimir]').forEach(boton => {
-    boton.addEventListener('click', () => imprimirClase(boton.dataset.imprimir));
-  });
-
-  // Si ya hay avance, el camino se abre donde quedó el alumno
-  const globo = document.querySelector('.globo');
-  if (globo && hechasTotal > 0) globo.closest('li').scrollIntoView({ block: 'center' });
+  return `<div class="curso-hero">
+      <span class="eyebrow">Curso</span>
+      <h1>${escapar(curso.titulo)}</h1>
+      <p>${escapar(curso.descripcion)}</p>
+      <div class="marcador"><span>⚡ ${xp} XP</span><span>✅ ${hechas} / ${total} lecciones</span></div>
+    </div>
+    <div class="camino-curso">${html}
+      <button type="button" class="reiniciar" id="reiniciar">Reiniciar mi progreso en este curso</button>
+    </div>`;
 }
 
-document.getElementById('btn-reiniciar-camino').addEventListener('click', () => {
-  if (!confirm('¿Querés reiniciar tu progreso? Se borran las lecciones completadas, la XP y el mejor puntaje del quiz. Lo que escribiste en las prácticas se mantiene.')) return;
-  try { localStorage.removeItem(CLAVE_PROGRESO); } catch (e) {}
-  dibujarCamino();
-});
+function render() {
+  const disponibles = CURSOS.filter(c => c.disponible).length;
+  document.getElementById("grilla-cursos").innerHTML = CURSOS.map(tarjeta).join("");
+  document.getElementById("resumen-cursos").textContent =
+    `${CURSOS.length} cursos · ${disponibles} ${disponibles === 1 ? "disponible" : "disponibles"}`;
+  document.getElementById("pie-cursos").textContent = CURSOS.map(c => c.titulo).join(" · ");
+}
 
-// 🖨️ PDF: imprime la clase completa sin salir del camino.
-// La clase se carga en un marco invisible con "#imprimir": arma su versión para
-// papel (con la estética de la guía) y abre el diálogo para imprimir o guardar en PDF.
-function imprimirClase(archivo) {
-  // En iPhone y iPad no se puede imprimir un marco invisible: se abre en otra pestaña
-  const esIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (esIOS) {
-    window.open(archivo + '#imprimir', '_blank');
-    return;
+function rutear() {
+  const id = location.hash.replace("#", "");
+  const curso = CURSOS.find(c => c.id === id && c.disponible);
+  const portada = document.getElementById("vista-portada");
+  const vista = document.getElementById("vista-curso");
+  const volver = document.getElementById("btn-volver");
+  if (curso) {
+    const col = COLORES[curso.color] || COLORES.violeta;
+    const contenido = document.getElementById("contenido-curso");
+    contenido.style.setProperty("--acento", col.acento);
+    contenido.style.setProperty("--acento-suave", col.suave);
+    contenido.innerHTML = vistaCurso(curso);
+    portada.hidden = true; vista.hidden = false; volver.hidden = false;
+    document.title = `${curso.titulo} · Campus de Cursos`;
+    document.getElementById("reiniciar").addEventListener("click", () => {
+      if (!confirm("¿Querés reiniciar tu progreso en este curso? Se borran las lecciones completadas y la XP.")) return;
+      const p = leerProgreso();
+      Object.keys(p).filter(k => k.startsWith(curso.id + "-")).forEach(k => delete p[k]);
+      try { localStorage.setItem(CLAVE_PROGRESO, JSON.stringify(p)); } catch (e) {}
+      rutear();
+    });
+    const g = contenido.querySelector(".globo");
+    if (g && contenido.querySelector(".nodo:not(.gris) svg path[d^='M5']")) { setTimeout(() => g.closest("li").scrollIntoView({ block: "center" }), 50); return; }
+  } else {
+    portada.hidden = false; vista.hidden = true; volver.hidden = true;
+    document.title = "Campus de Cursos";
   }
-  const anterior = document.getElementById('marco-impresion');
-  if (anterior) anterior.remove();
-  const marco = document.createElement('iframe');
-  marco.id = 'marco-impresion';
-  marco.title = 'Versión para imprimir';
-  marco.setAttribute('aria-hidden', 'true');
-  marco.setAttribute('tabindex', '-1');
-  marco.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
-  marco.src = archivo + '#imprimir';
-  document.body.appendChild(marco);
+  window.scrollTo(0, 0);
 }
-// Al volver con el botón "atrás" del navegador, se redibuja con el avance nuevo
-window.addEventListener('pageshow', dibujarCamino);
-dibujarCamino();
+
+render();
+rutear();
+window.addEventListener("hashchange", rutear);
+window.addEventListener("pageshow", e => { if (e.persisted) rutear(); });
 </script>
 </body>
 </html>
