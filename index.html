@@ -28,6 +28,7 @@
     --verde-suave: #d1fae5;
     --naranja: #c2410c;
     --naranja-suave: #ffedd5;
+    --celeste-curso: #0e7490;
     --font-display: "Poppins", "Segoe UI", system-ui, sans-serif;
     --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
     --radius: 18px;
@@ -264,7 +265,9 @@
   .anillo { border-radius: 50%; padding: 6px 8px 13px; box-shadow: 0 0 0 6px #e9d5ff; }
   .nodo-et { margin-top: 14px; font: 700 11px var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--violeta); }
   .nodo-tit { max-width: 13rem; text-align: center; font-size: 15px; line-height: 1.35; color: var(--ink); }
+  .nodo-prac { margin-top: 6px; display: inline-block; font: 600 13px var(--font-body); background: var(--celeste-suave); color: var(--celeste-curso, #0e7490); padding: 2px 10px; border-radius: 999px; }
   .nodos li.pend .nodo-et, .nodos li.pend .nodo-tit { color: #94a3b8; }
+  .nodos li.pend .nodo-prac { background: #f1f5f9; color: #94a3b8; }
   .globo {
     position: absolute; top: -54px; left: 50%; white-space: nowrap;
     background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 6px 14px;
@@ -359,12 +362,14 @@ const CURSOS = window.CURSOS;
 const COLORES = {
   violeta: { acento: "var(--violeta)", suave: "var(--violeta-suave)" },
   verde:   { acento: "var(--verde)",   suave: "var(--verde-suave)" },
-  naranja: { acento: "var(--naranja)", suave: "var(--naranja-suave)" }
+  naranja: { acento: "var(--naranja)", suave: "var(--naranja-suave)" },
+  celeste: { acento: "var(--celeste-curso)", suave: "var(--celeste-suave)" }
 };
 
 const ICONOS = {
   computadora: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
   planilla: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>',
+  chispa: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5c.6 4.4 2.6 6.4 7 7-4.4.6-6.4 2.6-7 7-.6-4.4-2.6-6.4-7-7 4.4-.6 6.4-2.6 7-7z"/><path d="M19 15.5c.25 1.6.9 2.25 2.5 2.5-1.6.25-2.25.9-2.5 2.5-.25-1.6-.9-2.25-2.5-2.5 1.6-.25 2.25-.9 2.5-2.5z"/></svg>',
   cursor: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l7.07 17 2.51-7.39L21 11.07z"/></svg>'
 };
 
@@ -414,7 +419,7 @@ function nodosDe(id) {
   const d = (window.INDICE || {})[id];
   if (!d) return [];
   return [
-    ...d.temas.map((t, k) => ({ id: "tema-" + (k + 1), tipo: "tema", et: "Tema " + (k + 1), tit: t })),
+    ...d.temas.map((t, k) => ({ id: "tema-" + (k + 1), tipo: "tema", et: "Tema " + (k + 1), tit: t, prac: (d.practicas || [])[k] || 0 })),
     ...(d.resumen ? [{ id: "resumen", tipo: "cofre", et: "Cofre", tit: "En resumen" }] : []),
     ...((window.EXAMENES || {})[id] ? [{ id: "examen", tipo: "examen", et: "Examen", tit: "Quiz y práctica · 2 horas" }] : [
       ...(d.practica ? [{ id: "practica", tipo: "practica", et: "Práctica", tit: d.practica }] : []),
@@ -455,7 +460,8 @@ function vistaCurso(curso) {
         const enlace = `<a class="nodo ${clase}" href="leccion.html?v=5#${id}/${nd.id}" aria-label="${escapar(`Clase ${dos(cl.n)} · ${nd.et}: ${nd.tit} (${estado})`)}">${ico}</a>`;
         const r = `<li class="${hecho || sig ? "" : "pend"}" style="transform:translateX(${ZIGZAG[i % ZIGZAG.length]}px)${sig ? ";margin-top:30px" : ""}">` +
           (sig ? `<span class="globo">${primero ? "Empezar" : "Seguir acá"}</span><span class="anillo">${enlace}</span>` : enlace) +
-          `<span class="nodo-et">${escapar(nd.et)}</span><span class="nodo-tit">${escapar(nd.tit)}</span></li>`;
+          `<span class="nodo-et">${escapar(nd.et)}</span><span class="nodo-tit">${escapar(nd.tit)}</span>` +
+          (nd.prac ? `<span class="nodo-prac">🛠️ ${nd.prac} ${nd.prac === 1 ? "práctica" : "prácticas"}</span>` : "") + `</li>`;
         primero = false;
         return r;
       }).join("");

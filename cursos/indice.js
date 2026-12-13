@@ -11,6 +11,16 @@ window.INDICE = {
    "Tipos de software",
    "Encendido y apagado correcto"
   ],
+  "practicas": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
   "resumen": true,
   "practica": "La ficha técnica de mi computadora",
   "quiz": 15,
@@ -23,6 +33,13 @@ window.INDICE = {
    "El teclado: mucho más que letras",
    "Los atajos de teclado: la diferencia entre lento y rápido",
    "Postura y salud: trabajar sin dolor"
+  ],
+  "practicas": [
+   0,
+   0,
+   0,
+   0,
+   0
   ],
   "resumen": true,
   "practica": "El gimnasio del mouse y el teclado",
@@ -38,6 +55,14 @@ window.INDICE = {
    "Los menús: dónde están las órdenes",
    "Configuración básica y personalización"
   ],
+  "practicas": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
   "resumen": true,
   "practica": "Tomando el control de Windows",
   "quiz": 15,
@@ -50,6 +75,13 @@ window.INDICE = {
    "Recorriendo el Explorador",
    "Las operaciones básicas",
    "Buscar: cuando no sabés dónde quedó"
+  ],
+  "practicas": [
+   0,
+   0,
+   0,
+   0,
+   0
   ],
   "resumen": true,
   "practica": "Armando mi archivero personal",
@@ -64,6 +96,13 @@ window.INDICE = {
    "Repaso: las operaciones que vamos a usar",
    "Cerrar bien: expulsar el dispositivo"
   ],
+  "practicas": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
   "resumen": true,
   "practica": "Rescatando y ordenando mis fotos",
   "quiz": 15,
@@ -76,6 +115,13 @@ window.INDICE = {
    "Escribir en Word: tres reglas que evitan problemas",
    "Formato de texto: hacer que el documento se entienda",
    "Guardar, abrir y los formatos de archivo"
+  ],
+  "practicas": [
+   0,
+   0,
+   0,
+   0,
+   0
   ],
   "resumen": true,
   "practica": "Mi primera nota en Word",
@@ -91,6 +137,14 @@ window.INDICE = {
    "Revisión ortográfica",
    "Imprimir y exportar a PDF"
   ],
+  "practicas": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
   "resumen": true,
   "practica": "Una carta formal completa",
   "quiz": 15,
@@ -104,6 +158,14 @@ window.INDICE = {
    "La pantalla de chat: cómo se usa",
    "Privacidad: lo que no se le cuenta",
    "Crear la cuenta: lo que hay que saber"
+  ],
+  "practicas": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
   ],
   "resumen": true,
   "practica": "Mi primera conversación con la IA",
@@ -119,6 +181,14 @@ window.INDICE = {
    "Generar textos desde cero: los casos reales",
    "Los tres errores más comunes al empezar"
   ],
+  "practicas": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
   "resumen": true,
   "practica": "El taller de consignas",
   "quiz": 15,
@@ -132,10 +202,41 @@ window.INDICE = {
    "Del chat a Word: el paso que casi nadie hace bien",
    "Verificar: el paso que no se puede saltear"
   ],
+  "practicas": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
   "resumen": true,
   "practica": "El circuito completo: de la idea al PDF",
   "quiz": 15,
   "tarea": null
+ },
+ "ia-aplicada-al-trabajo-01": {
+  "temas": [
+   "¿Cómo arma sus respuestas la IA?",
+   "Lo que la IA tiene a la vista: el contexto",
+   "Cuando la IA inventa: alucinación y sesgo",
+   "¿Qué tareas le delego a la IA?",
+   "¿Qué guardan las cuentas gratuitas?",
+   "Datos personales y datos sensibles",
+   "Anonimizar: mucho más que borrar el nombre"
+  ],
+  "practicas": [
+   1,
+   1,
+   1,
+   2,
+   1,
+   1,
+   2
+  ],
+  "resumen": true,
+  "practica": null,
+  "quiz": 10,
+  "tarea": "Mi ecosistema de IA, primera parte"
  },
  "planillas-de-calculo-01": {
   "temas": [
@@ -147,6 +248,16 @@ window.INDICE = {
    "La configuración regional",
    "Guardar, descargar y compartir",
    "La planilla como base de datos"
+  ],
+  "practicas": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
   ],
   "resumen": true,
   "practica": "Abrimos el negocio",
@@ -163,6 +274,15 @@ window.INDICE = {
    "Tablas largas: colores alternos e inmovilizar",
    "Imprimir y exportar a PDF"
   ],
+  "practicas": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
   "resumen": true,
   "practica": "La vidriera del negocio",
   "quiz": 15,
@@ -175,6 +295,13 @@ window.INDICE = {
    "Filtrar: ver solo lo que importa",
    "Validación de datos: que el error no entre",
    "Normalización: la limpieza de los datos"
+  ],
+  "practicas": [
+   0,
+   0,
+   0,
+   0,
+   0
   ],
   "resumen": true,
   "practica": "Guardianes de los datos",
@@ -189,6 +316,14 @@ window.INDICE = {
    "Copiar fórmulas y referencias relativas",
    "Referencias absolutas: el ancla",
    "Fórmulas entre hojas"
+  ],
+  "practicas": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
   ],
   "resumen": true,
   "practica": "La planilla hace las cuentas",
@@ -206,6 +341,16 @@ window.INDICE = {
    "El precio que cambia en el pasado",
    "Buscar en otra tabla: la comisión del medio de pago"
   ],
+  "practicas": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
   "resumen": true,
   "practica": "La caja registradora",
   "quiz": 15,
@@ -219,6 +364,14 @@ window.INDICE = {
    "Criterios con operadores y con fechas",
    "Las tablas resumen y el cuadre",
    "Traer datos de afuera"
+  ],
+  "practicas": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
   ],
   "resumen": true,
   "practica": "El cierre de abril",
@@ -234,6 +387,14 @@ window.INDICE = {
    "El tablero de control",
    "Proteger el sistema"
   ],
+  "practicas": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
   "resumen": true,
   "practica": "El tablero del almacén",
   "quiz": 15,
@@ -245,6 +406,12 @@ window.INDICE = {
    "Cómo se rinde en el Campus",
    "Cómo administrar las 2 horas",
    "Qué se evalúa"
+  ],
+  "practicas": [
+   0,
+   0,
+   0,
+   0
   ],
   "resumen": true,
   "practica": "EXAMEN FINAL: Librería El Cuaderno",

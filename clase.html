@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="actividades.css">
 <style>
   /* Misma identidad que la portada del Campus. Cada curso aporta su acento (--acento).
      Una columna de lectura de ~760px; en celular, todo apilado con márgenes de 16px. */
@@ -257,6 +258,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
 <script src="cursos/cursos.js"></script>
 <script src="cursos/examenes.js"></script>
+<script src="actividades.js"></script>
 <script>
 /* ======================================================================
    Enlace del formulario de asistencia. Pegá el link entre las comillas
@@ -268,7 +270,8 @@ const CURSOS = window.CURSOS || [];
 const COLORES = {
   violeta: { acento: "#9333ea", suave: "#f3e8ff" },
   verde:   { acento: "#047857", suave: "#d1fae5" },
-  naranja: { acento: "#c2410c", suave: "#ffedd5" }
+  naranja: { acento: "#c2410c", suave: "#ffedd5" },
+  celeste: { acento: "#0e7490", suave: "#cffafe" }
 };
 const app = document.getElementById("app");
 const dos = n => String(n).padStart(2, "0");
@@ -298,6 +301,7 @@ function decorar(raiz) {
     else if (plano.startsWith("📏")) tipo = "regla";
     else if (plano.startsWith("🧩")) tipo = "ejemplo";
     else if (plano.startsWith("⚠")) tipo = "situacion";
+    else if (plano.startsWith("📄")) tipo = "texto";
     let emoji = "";
     const walker = document.createTreeWalker(bq, NodeFilter.SHOW_TEXT);
     let nodo;
@@ -322,6 +326,8 @@ function decorar(raiz) {
     tabla.replaceWith(caja);
     caja.querySelector(".scroll").append(tabla);
   });
+  /* Actividades de práctica: en esta página se dibujan en papel, sin respuestas */
+  if (window.ACTIVIDADES) { ACTIVIDADES.decorar(raiz); raiz.querySelectorAll(".actividad").forEach(ACTIVIDADES.papel); }
 }
 
 /* ---------- Partir el .md en encabezado y secciones ---------- */
