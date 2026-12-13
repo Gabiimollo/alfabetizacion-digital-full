@@ -28,6 +28,7 @@
     --verde-suave: #d1fae5;
     --naranja: #c2410c;
     --naranja-suave: #ffedd5;
+    --celeste-curso: #0e7490;
     --font-display: "Poppins", "Segoe UI", system-ui, sans-serif;
     --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
     --radius: 18px;
@@ -264,7 +265,9 @@
   .anillo { border-radius: 50%; padding: 6px 8px 13px; box-shadow: 0 0 0 6px #e9d5ff; }
   .nodo-et { margin-top: 14px; font: 700 11px var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--violeta); }
   .nodo-tit { max-width: 13rem; text-align: center; font-size: 15px; line-height: 1.35; color: var(--ink); }
+  .nodo-prac { margin-top: 6px; display: inline-block; font: 600 13px var(--font-body); background: var(--celeste-suave); color: var(--celeste-curso, #0e7490); padding: 2px 10px; border-radius: 999px; }
   .nodos li.pend .nodo-et, .nodos li.pend .nodo-tit { color: #94a3b8; }
+  .nodos li.pend .nodo-prac { background: #f1f5f9; color: #94a3b8; }
   .globo {
     position: absolute; top: -54px; left: 50%; white-space: nowrap;
     background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 6px 14px;
@@ -281,6 +284,88 @@
   .clase-bloq strong { font: 700 16px var(--font-display); }
   .reiniciar { display: block; margin: 40px auto 0; background: none; border: 0; color: #94a3b8; text-decoration: underline; text-underline-offset: 4px; font: 15px var(--font-body); cursor: pointer; }
 
+
+  /* ---------- Mi progreso ---------- */
+  .acciones-top { display: flex; align-items: center; gap: 8px; }
+  .btn-progreso {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 44px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface); cursor: pointer;
+    font: 600 15px var(--font-body); color: var(--violeta-hondo); white-space: nowrap;
+  }
+  .btn-progreso:hover, .btn-progreso:active { border-color: var(--violeta); }
+  .btn-progreso[hidden] { display: none; }
+  .btn-progreso.ok { color: var(--verde); }
+  .btn-progreso.off { color: var(--naranja); }
+  .btn-progreso .corto { display: none; }
+  @media (max-width: 480px) {
+    .btn-progreso .largo { display: none; }
+    .btn-progreso .corto { display: inline; }
+    body.en-curso .btn-progreso { display: none; }
+  }
+  dialog.panel {
+    width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px);
+    border: none; border-radius: var(--radius); padding: 0;
+    background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgba(31, 26, 51, 0.25);
+  }
+  dialog.panel::backdrop { background: rgba(31, 26, 51, 0.45); }
+  .panel-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 0; }
+  .panel-cab h2 { font-size: 22px; color: var(--violeta-hondo); }
+  .panel-cerrar { width: 44px; height: 44px; border: none; background: none; border-radius: 12px; cursor: pointer; color: var(--ink-soft); font-size: 26px; line-height: 1; }
+  .panel-cuerpo { padding: 12px 20px 20px; display: grid; gap: 14px; font-size: 16px; }
+  .panel-cuerpo p { color: var(--ink-soft); }
+  .panel label { font-weight: 600; color: var(--ink); }
+  .fila-clave { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fila-clave input {
+    flex: 1 1 200px; min-height: 48px; padding: 0 14px; border-radius: 12px;
+    border: 2px solid var(--line); font: 600 18px ui-monospace, "SFMono-Regular", Menlo, monospace;
+    letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); background: #fff;
+  }
+  .fila-clave input:focus { border-color: var(--violeta); outline: none; }
+  .bp {
+    min-height: 48px; padding: 0 18px; border-radius: 12px; cursor: pointer;
+    font: 600 16px var(--font-body); border: 2px solid transparent;
+  }
+  .bp.pri { background: var(--violeta); color: #fff; }
+  .bp.pri:hover { background: var(--violeta-hondo); }
+  .bp.sec { background: var(--surface); color: var(--violeta-hondo); border-color: var(--line); }
+  .bp.peligro { background: var(--surface); color: #b91c1c; border-color: #fecaca; }
+  .bp[disabled] { opacity: 0.6; cursor: wait; }
+  .panel-error { color: #b91c1c !important; font-weight: 600; }
+  .panel-error:empty { display: none; }
+  .clave-grande {
+    padding: 16px; border-radius: 14px; background: var(--violeta-suave); text-align: center;
+    font: 700 clamp(17px, 5vw, 26px) ui-monospace, "SFMono-Regular", Menlo, monospace; letter-spacing: 0.04em; color: var(--violeta-hondo);
+    white-space: nowrap;
+  }
+  .aviso-clave { padding: 12px 14px; border-radius: 12px; background: var(--naranja-suave); color: #7c2d12 !important; font-weight: 500; }
+  .estado-sync {
+    display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 14px;
+    background: var(--bg, #f8fafc); border: 1px solid var(--line);
+  }
+  .estado-sync .icono {
+    flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+    font-weight: 700; background: var(--violeta-suave); color: var(--violeta-hondo);
+  }
+  .estado-sync div { display: grid; gap: 4px; min-width: 0; }
+  .estado-sync strong { color: var(--ink); }
+  .estado-sync span:not(.icono) { color: var(--ink-soft); font-size: 15px; }
+  .estado-sync .ultima { font-size: 14px !important; }
+  .estado-sync.ok { border-color: color-mix(in srgb, var(--verde) 35%, transparent); }
+  .estado-sync.ok .icono { background: color-mix(in srgb, var(--verde) 16%, #fff); color: var(--verde); }
+  .estado-sync.off { border-color: color-mix(in srgb, var(--naranja) 40%, transparent); background: var(--naranja-suave); }
+  .estado-sync.off .icono { background: #fff; color: var(--naranja); }
+  .estado-sync .bp { justify-self: start; margin-top: 4px; }
+  .bp.chico { min-height: 40px; padding: 0 14px; font-size: 15px; }
+  .panel-info { color: var(--violeta-hondo) !important; font-weight: 600; }
+  .panel-info:empty { display: none; }
+  .fila-clave input[aria-invalid="true"] { border-color: #b91c1c; }
+  .botones { display: flex; flex-wrap: wrap; gap: 8px; }
+  .privacidad { font-size: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .docente { padding: 14px; border-radius: 14px; background: var(--celeste-suave); display: grid; gap: 10px; }
+  .docente strong { color: #0e4f5c; }
+  .enlace-pedir { color: var(--violeta-hondo); font-weight: 600; }
+
   footer { border-top: 1px solid var(--line); padding: 22px 0 calc(22px + env(safe-area-inset-bottom)); color: var(--ink-soft); font-size: 15px; }
   footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 </style>
@@ -296,12 +381,26 @@
         <span>Prof. Juan Gabriel Mollo</span>
       </span>
     </a>
+    <div class="acciones-top">
     <a class="volver" id="btn-volver" href="#" hidden>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
       <span class="largo">Todos los cursos</span><span class="corto">Cursos</span>
     </a>
+    <button type="button" class="btn-progreso" id="btn-progreso" hidden aria-haspopup="dialog">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+      <span id="btn-progreso-texto"><span class="largo">Mi progreso</span><span class="corto">Progreso</span></span>
+    </button>
+    </div>
   </div>
 </header>
+
+<dialog class="panel" id="panel-progreso" aria-labelledby="panel-titulo">
+  <div class="panel-cab">
+    <h2 id="panel-titulo">Mi progreso</h2>
+    <button type="button" class="panel-cerrar" id="panel-cerrar" aria-label="Cerrar">×</button>
+  </div>
+  <div class="panel-cuerpo" id="panel-cuerpo"></div>
+</dialog>
 
 <main>
   <!-- ===== Vista: portada con todos los cursos ===== -->
@@ -348,6 +447,9 @@
   </div>
 </footer>
 
+<script src="campus-config.js"></script>
+<script src="claves.js"></script>
+<script src="sync.js"></script>
 <script src="cursos/cursos.js"></script>
 <script src="cursos/indice.js"></script>
 <script src="cursos/examenes.js"></script>
@@ -359,12 +461,14 @@ const CURSOS = window.CURSOS;
 const COLORES = {
   violeta: { acento: "var(--violeta)", suave: "var(--violeta-suave)" },
   verde:   { acento: "var(--verde)",   suave: "var(--verde-suave)" },
-  naranja: { acento: "var(--naranja)", suave: "var(--naranja-suave)" }
+  naranja: { acento: "var(--naranja)", suave: "var(--naranja-suave)" },
+  celeste: { acento: "var(--celeste-curso)", suave: "var(--celeste-suave)" }
 };
 
 const ICONOS = {
   computadora: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
   planilla: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>',
+  chispa: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5c.6 4.4 2.6 6.4 7 7-4.4.6-6.4 2.6-7 7-.6-4.4-2.6-6.4-7-7 4.4-.6 6.4-2.6 7-7z"/><path d="M19 15.5c.25 1.6.9 2.25 2.5 2.5-1.6.25-2.25.9-2.5 2.5-.25-1.6-.9-2.25-2.5-2.5 1.6-.25 2.25-.9 2.5-2.5z"/></svg>',
   cursor: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l7.07 17 2.51-7.39L21 11.07z"/></svg>'
 };
 
@@ -408,13 +512,13 @@ function tarjeta(curso) {
 
 const CLAVE_PROGRESO = "campus:progreso";
 const ZIGZAG = [0, -55, -85, -55, 0, 55, 85, 55];
-function leerProgreso() { try { return JSON.parse(localStorage.getItem(CLAVE_PROGRESO)) || {}; } catch (e) { return {}; } }
+function leerProgreso() { try { return JSON.parse(CAMPUS.leer(CLAVE_PROGRESO)) || {}; } catch (e) { return {}; } }
 
 function nodosDe(id) {
   const d = (window.INDICE || {})[id];
   if (!d) return [];
   return [
-    ...d.temas.map((t, k) => ({ id: "tema-" + (k + 1), tipo: "tema", et: "Tema " + (k + 1), tit: t })),
+    ...d.temas.map((t, k) => ({ id: "tema-" + (k + 1), tipo: "tema", et: "Tema " + (k + 1), tit: t, prac: (d.practicas || [])[k] || 0 })),
     ...(d.resumen ? [{ id: "resumen", tipo: "cofre", et: "Cofre", tit: "En resumen" }] : []),
     ...((window.EXAMENES || {})[id] ? [{ id: "examen", tipo: "examen", et: "Examen", tit: "Quiz y práctica · 2 horas" }] : [
       ...(d.practica ? [{ id: "practica", tipo: "practica", et: "Práctica", tit: d.practica }] : []),
@@ -455,7 +559,8 @@ function vistaCurso(curso) {
         const enlace = `<a class="nodo ${clase}" href="leccion.html?v=5#${id}/${nd.id}" aria-label="${escapar(`Clase ${dos(cl.n)} · ${nd.et}: ${nd.tit} (${estado})`)}">${ico}</a>`;
         const r = `<li class="${hecho || sig ? "" : "pend"}" style="transform:translateX(${ZIGZAG[i % ZIGZAG.length]}px)${sig ? ";margin-top:30px" : ""}">` +
           (sig ? `<span class="globo">${primero ? "Empezar" : "Seguir acá"}</span><span class="anillo">${enlace}</span>` : enlace) +
-          `<span class="nodo-et">${escapar(nd.et)}</span><span class="nodo-tit">${escapar(nd.tit)}</span></li>`;
+          `<span class="nodo-et">${escapar(nd.et)}</span><span class="nodo-tit">${escapar(nd.tit)}</span>` +
+          (nd.prac ? `<span class="nodo-prac">🛠️ ${nd.prac} ${nd.prac === 1 ? "práctica" : "prácticas"}</span>` : "") + `</li>`;
         primero = false;
         return r;
       }).join("");
@@ -500,19 +605,19 @@ function rutear() {
     contenido.style.setProperty("--acento", col.acento);
     contenido.style.setProperty("--acento-suave", col.suave);
     contenido.innerHTML = vistaCurso(curso);
-    portada.hidden = true; vista.hidden = false; volver.hidden = false;
+    portada.hidden = true; vista.hidden = false; volver.hidden = false; document.body.classList.add("en-curso");
     document.title = `${curso.titulo} · Campus de Cursos`;
     document.getElementById("reiniciar").addEventListener("click", () => {
       if (!confirm("¿Querés reiniciar tu progreso en este curso? Se borran las lecciones completadas y la XP.")) return;
       const p = leerProgreso();
       Object.keys(p).filter(k => k.startsWith(curso.id + "-")).forEach(k => delete p[k]);
-      try { localStorage.setItem(CLAVE_PROGRESO, JSON.stringify(p)); } catch (e) {}
+      CAMPUS.guardar(CLAVE_PROGRESO, JSON.stringify(p));
       rutear();
     });
     const g = contenido.querySelector(".globo");
     if (g && contenido.querySelector(".nodo:not(.gris) svg path[d^='M5']")) { setTimeout(() => g.closest("li").scrollIntoView({ block: "center" }), 50); return; }
   } else {
-    portada.hidden = false; vista.hidden = true; volver.hidden = true;
+    portada.hidden = false; vista.hidden = true; volver.hidden = true; document.body.classList.remove("en-curso");
     document.title = "Campus de Cursos";
   }
   window.scrollTo(0, 0);
@@ -521,7 +626,9 @@ function rutear() {
 render();
 rutear();
 window.addEventListener("hashchange", rutear);
+window.addEventListener("campus:datos", () => { render(); rutear(); });
 window.addEventListener("pageshow", e => { if (e.persisted) rutear(); });
 </script>
+<script src="mi-progreso.js"></script>
 </body>
 </html>

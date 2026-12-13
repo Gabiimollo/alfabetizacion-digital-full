@@ -4,8 +4,8 @@
    cambiá sus datos. Campos:
    - id:          nombre corto, sin espacios ni tildes (se usa en la dirección, ej. #planillas-de-calculo)
    - titulo, descripcion
-   - color:       "violeta", "verde" o "naranja"
-   - icono:       "computadora", "planilla" o "cursor"
+   - color:       "violeta", "verde", "naranja" o "celeste"
+   - icono:       "computadora", "planilla", "cursor" o "chispa"
    - disponible:  true cuando el curso ya tiene clases para abrir
    - temas:       lista corta que se muestra en la tarjeta
    - bloques:     cada bloque con su nombre y sus clases.
@@ -102,6 +102,22 @@ window.CURSOS = [
       { nombre: "Visualización y Examen Final", clases: [
         { n: 7, titulo: "Gráficos y tablero de control", lista: true },
         { n: 8, titulo: "Examen final integrador", lista: true }
+      ]}
+    ]
+  },
+  {
+    id: "ia-aplicada-al-trabajo",
+    titulo: "IA aplicada al trabajo",
+    descripcion: "Taller para usar la IA en el trabajo con cuentas personales gratuitas: qué delegar y qué datos cuidar, cómo pedir y limitar la IA a tus documentos, y cómo armar skills y agentes.",
+    color: "celeste",
+    icono: "chispa",
+    disponible: true,
+    temas: ["Privacidad y datos", "Instrucciones y proyectos", "Cuadernos", "Canvas", "Skills", "Agentes y conectores"],
+    bloques: [
+      { nombre: "Taller: herramientas, criterios y seguridad", clases: [
+        { n: 1, titulo: "Qué le doy a la IA", lista: true },
+        { n: 2, titulo: "Cómo le pido y cómo lo limito a mis documentos", lista: true },
+        { n: 3, titulo: "Skills y agentes", lista: true }
       ]}
     ]
   },

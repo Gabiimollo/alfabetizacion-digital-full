@@ -1,0 +1,798 @@
+{
+  "name": "Campus: enviar claves",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "campus-enviar-claves",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://alfabetizacion-digital-steel.vercel.app"
+        }
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000033",
+      "name": "Botón Enviar claves",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5b0e2f7a-1c3d-4e5f-8a9b-0c1d2e3f4a5b"
+    },
+    {
+      "parameters": {},
+      "id": "c0a1b2c3-0000-4000-8000-000000000034",
+      "name": "Ejecutar a mano",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c0a1b2c3-0000-4000-8000-000000000035",
+              "name": "idPlanilla",
+              "value": "COMPLETAR_ID_DE_LA_PLANILLA",
+              "type": "string"
+            },
+            {
+              "id": "c0a1b2c3-0000-4000-8000-000000000036",
+              "name": "urlCampus",
+              "value": "https://alfabetizacion-digital-steel.vercel.app/index.html",
+              "type": "string"
+            },
+            {
+              "id": "c0a1b2c3-0000-4000-8000-000000000037",
+              "name": "limitePorEnvio",
+              "value": 450,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000038",
+      "name": "Configuración",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c0a1b2c3-0000-4000-8000-000000000039",
+              "leftValue": "={{ $json.headers !== undefined }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000040",
+      "name": "¿Lo pidió el Campus?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        480,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lee el pedido del Campus y valida la clave (formato y carácter de control).\n// El bloque compartido es una copia exacta del de claves.js del Campus.\n// --- inicio del bloque compartido con n8n ---\n  const ALFABETO = \"23456789ABCDEFGHJKMNPQRSTUVWXYZ\";\n  const LARGO_AZAR = 15;\n\n  function caracterControl(cuerpo) {\n    let suma = 0;\n    for (let i = 0; i < cuerpo.length; i++) suma += (i + 1) * ALFABETO.indexOf(cuerpo[i]);\n    return ALFABETO[suma % ALFABETO.length];\n  }\n\n  /* Convierte bytes al azar en una clave. Descarta los bytes de 248 en\n     adelante (248 = 31 × 8) para que todos los caracteres salgan con la\n     misma probabilidad. Devuelve null si no alcanzaron los bytes. */\n  function claveDesdeBytes(bytes) {\n    let cuerpo = \"\";\n    for (let i = 0; i < bytes.length && cuerpo.length < LARGO_AZAR; i++) {\n      if (bytes[i] < 248) cuerpo += ALFABETO[bytes[i] % ALFABETO.length];\n    }\n    if (cuerpo.length < LARGO_AZAR) return null;\n    return formatear(cuerpo + caracterControl(cuerpo));\n  }\n\n  function normalizar(texto) {\n    return String(texto || \"\").toUpperCase().replace(/[\\s-]/g, \"\");\n  }\n\n  function formatear(texto) {\n    return normalizar(texto).replace(/(.{4})(?=.)/g, \"$1-\");\n  }\n\n  function esValida(texto) {\n    const n = normalizar(texto);\n    if (n.length !== LARGO_AZAR + 1) return false;\n    for (const c of n) if (ALFABETO.indexOf(c) < 0) return false;\n    return caracterControl(n.slice(0, LARGO_AZAR)) === n[LARGO_AZAR];\n  }\n  // --- fin del bloque compartido con n8n ---\n\nlet b = $input.first().json.body;\nif (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }\nif (!b || typeof b !== 'object') b = {};\nconst clave = normalizar(b.clave);\nconst datos = (b.datos && typeof b.datos === 'object' && !Array.isArray(b.datos)) ? b.datos : {};\nreturn [{ json: { clave, valida: esValida(clave), datos, borrar: b.borrar === true } }];"
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000041",
+      "name": "Validar clave",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c0a1b2c3-0000-4000-8000-000000000042",
+              "leftValue": "={{ $json.valida }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000043",
+      "name": "¿Clave válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "action": "hash",
+        "type": "SHA256",
+        "value": "={{ $json.clave }}",
+        "dataPropertyName": "id",
+        "encoding": "hex"
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000044",
+      "name": "Hash de la clave",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "document",
+        "operation": "find",
+        "collection": "claves",
+        "query": "{ \"id\": $1, \"docente\": true }",
+        "queryParameters": "={{ [$json.id] }}",
+        "options": {
+          "limit": 1
+        }
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000045",
+      "name": "Buscar docente",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.5,
+      "position": [
+        1440,
+        -60
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c0a1b2c3-0000-4000-8000-000000000046",
+              "leftValue": "={{ !!$json.id }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000047",
+      "name": "¿Es docente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"error\": \"docente\", \"mensaje\": \"No autorizado\" }",
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000048",
+      "name": "Responder 403",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1920,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Configuración').first().json.idPlanilla }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Hoja 1",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000049",
+      "name": "Leer planilla",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1920,
+        260
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Filas en Pendiente (o con Estado vacío) y con un correo. Como máximo, el límite por envío.\n// La columna Docente marca a los docentes: Sí (o Si, X) deja la clave como de docente.\nconst cfg = $('Configuración').first().json;\nconst limite = Number(cfg.limitePorEnvio) || 450;\nconst norm = s => String(s == null ? '' : s).trim().toLowerCase();\nconst esDocente = v => ['sí', 'si', 'x', 'true', '1'].includes(norm(v));\nconst filas = $input.all().map(i => i.json).filter(f => f && f.row_number);\n// Si un correo ya tiene clave en alguna fila, se reenvía la misma.\nconst clavePorCorreo = {};\nfor (const f of filas) {\n  const c = norm(f.Correo);\n  if (c && String(f.Clave || '').trim() && !clavePorCorreo[c]) clavePorCorreo[c] = String(f.Clave).trim();\n}\nconst pendientes = filas.filter(f => ['', 'pendiente'].includes(norm(f.Estado)) && norm(f.Correo).includes('@'));\nconst tanda = pendientes.slice(0, limite);\nif (!tanda.length) return [{ json: { vacio: true } }];\nreturn tanda.map(f => ({ json: {\n  row_number: f.row_number,\n  Nombre: String(f.Nombre == null ? '' : f.Nombre).trim(),\n  Correo: String(f.Correo).trim(),\n  Clave: String(f.Clave || '').trim() || clavePorCorreo[norm(f.Correo)] || '',\n  docente: esDocente(f.Docente),\n  restantes: pendientes.length - tanda.length\n} }));"
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000050",
+      "name": "Elegir pendientes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c0a1b2c3-0000-4000-8000-000000000051",
+              "leftValue": "={{ $json.vacio !== true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000052",
+      "name": "¿Hay algo para enviar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "action": "generate",
+        "dataPropertyName": "aleatorio",
+        "encodingType": "hex",
+        "stringLength": 64
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000053",
+      "name": "Bytes al azar",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Genera las claves que faltan y arma cada correo.\n// El bloque compartido es una copia exacta del de claves.js del Campus.\n// --- inicio del bloque compartido con n8n ---\n  const ALFABETO = \"23456789ABCDEFGHJKMNPQRSTUVWXYZ\";\n  const LARGO_AZAR = 15;\n\n  function caracterControl(cuerpo) {\n    let suma = 0;\n    for (let i = 0; i < cuerpo.length; i++) suma += (i + 1) * ALFABETO.indexOf(cuerpo[i]);\n    return ALFABETO[suma % ALFABETO.length];\n  }\n\n  /* Convierte bytes al azar en una clave. Descarta los bytes de 248 en\n     adelante (248 = 31 × 8) para que todos los caracteres salgan con la\n     misma probabilidad. Devuelve null si no alcanzaron los bytes. */\n  function claveDesdeBytes(bytes) {\n    let cuerpo = \"\";\n    for (let i = 0; i < bytes.length && cuerpo.length < LARGO_AZAR; i++) {\n      if (bytes[i] < 248) cuerpo += ALFABETO[bytes[i] % ALFABETO.length];\n    }\n    if (cuerpo.length < LARGO_AZAR) return null;\n    return formatear(cuerpo + caracterControl(cuerpo));\n  }\n\n  function normalizar(texto) {\n    return String(texto || \"\").toUpperCase().replace(/[\\s-]/g, \"\");\n  }\n\n  function formatear(texto) {\n    return normalizar(texto).replace(/(.{4})(?=.)/g, \"$1-\");\n  }\n\n  function esValida(texto) {\n    const n = normalizar(texto);\n    if (n.length !== LARGO_AZAR + 1) return false;\n    for (const c of n) if (ALFABETO.indexOf(c) < 0) return false;\n    return caracterControl(n.slice(0, LARGO_AZAR)) === n[LARGO_AZAR];\n  }\n  // --- fin del bloque compartido con n8n ---\n\nconst esc = t => String(t == null ? '' : t).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nfunction correoHtml(nombre, clave, url) {\n  const saludo = nombre ? 'Hola, ' + esc(nombre) + ':' : 'Hola:';\n  return '<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Tu clave para el Campus de cursos</title></head>'\n  + '<body style=\"margin:0;padding:0;background:#f8fafc;font-family:Segoe UI,Helvetica,Arial,sans-serif;color:#1f1a33;\">'\n  + '<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f8fafc;\"><tr><td align=\"center\" style=\"padding:24px 12px;\">'\n  + '<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:520px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e4e2ef;\">'\n  + '<tr><td style=\"background:#9333ea;background-image:linear-gradient(120deg,#9333ea,#06b6d4);padding:22px 24px;color:#ffffff;\">'\n  + '<div style=\"font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.9;\">Prof. Juan Gabriel Mollo</div>'\n  + '<div style=\"font-size:24px;font-weight:700;margin-top:4px;\">Campus de Cursos</div></td></tr>'\n  + '<tr><td style=\"padding:24px;font-size:16px;line-height:1.6;\">'\n  + '<p style=\"margin:0 0 12px;\">' + saludo + '</p>'\n  + '<p style=\"margin:0 0 18px;color:#4b5468;\">Esta es tu clave para guardar tu avance en el Campus de cursos y seguirlo en cualquier dispositivo.</p>'\n  + '<div style=\"background:#f3e8ff;border-radius:14px;padding:18px 12px;text-align:center;font-family:Consolas,Menlo,monospace;font-size:24px;font-weight:700;letter-spacing:.06em;color:#7e22ce;white-space:nowrap;\">' + esc(clave) + '</div>'\n  + '<p style=\"margin:22px 0 10px;font-weight:600;\">Para entrar:</p>'\n  + '<ol style=\"margin:0 0 18px;padding-left:22px;color:#4b5468;\">'\n  + '<li style=\"margin-bottom:6px;\">Abrí el Campus y tocá <strong style=\"color:#1f1a33;\">Mi progreso</strong>.</li>'\n  + '<li style=\"margin-bottom:6px;\">Tocá <strong style=\"color:#1f1a33;\">Tengo una clave</strong>.</li>'\n  + '<li>Pegá la clave y tocá <strong style=\"color:#1f1a33;\">Entrar</strong>.</li></ol>'\n  + '<p style=\"margin:0 0 22px;text-align:center;\"><a href=\"' + esc(url) + '\" style=\"display:inline-block;background:#9333ea;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:12px;\">Ir al Campus</a></p>'\n  + '<div style=\"background:#ffedd5;border-radius:12px;padding:12px 14px;color:#7c2d12;font-size:15px;\">Guardá esta clave. No la compartas: quien la tenga ve tus respuestas.</div>'\n  + '</td></tr>'\n  + '<tr><td style=\"padding:14px 24px 20px;border-top:1px solid #e4e2ef;font-size:13px;color:#4b5468;\">Si no pediste esta clave, podés ignorar este correo.</td></tr>'\n  + '</table></td></tr></table></body></html>';\n}\nfunction correoTexto(nombre, clave, url) {\n  return (nombre ? 'Hola, ' + nombre + ':' : 'Hola:') + '\\n\\n'\n    + 'Esta es tu clave para guardar tu avance en el Campus de cursos y seguirlo en cualquier dispositivo:\\n\\n'\n    + '    ' + clave + '\\n\\n'\n    + 'Para entrar:\\n1. Abrí el Campus y tocá Mi progreso.\\n2. Tocá Tengo una clave.\\n3. Pegá la clave y tocá Entrar.\\n\\n'\n    + 'Campus: ' + url + '\\n\\n'\n    + 'Guardá esta clave. No la compartas: quien la tenga ve tus respuestas.\\n\\n'\n    + 'Si no pediste esta clave, podés ignorar este correo.\\n';\n}\n\nconst cfg = $('Configuración').first().json;\nconst usadas = new Set($('Leer planilla').all().map(i => normalizar(i.json.Clave)).filter(Boolean));\nconst generadas = {}; // correo -> clave, por si el mismo correo aparece dos veces en esta tanda\nreturn $input.all().map((item, i) => {\n  const f = item.json;\n  const correoNorm = String(f.Correo).trim().toLowerCase();\n  let clave = f.Clave ? formatear(f.Clave) : (generadas[correoNorm] || '');\n  if (clave && !esValida(clave)) {\n    throw new Error('La clave de la fila ' + f.row_number + ' no es válida. Borrala de la planilla para que se genere una nueva.');\n  }\n  if (!clave) {\n    const hex = String(f.aleatorio || '');\n    const bytes = [];\n    for (let k = 0; k + 1 < hex.length; k += 2) bytes.push(parseInt(hex.slice(k, k + 2), 16));\n    clave = claveDesdeBytes(bytes);\n    if (!clave || usadas.has(normalizar(clave))) {\n      throw new Error('No se pudo generar una clave nueva para la fila ' + f.row_number + '. Volvé a ejecutar el flujo.');\n    }\n    usadas.add(normalizar(clave));\n    generadas[correoNorm] = clave;\n  }\n  return {\n    json: {\n      row_number: f.row_number, Nombre: f.Nombre, Correo: f.Correo, Clave: clave, restantes: f.restantes, docente: f.docente === true,\n      claveNormalizada: normalizar(clave), emitida: new Date().toISOString(),\n      asunto: 'Tu clave para el Campus de cursos',\n      html: correoHtml(f.Nombre, clave, cfg.urlCampus),\n      texto: correoTexto(f.Nombre, clave, cfg.urlCampus)\n    },\n    pairedItem: { item: i }\n  };\n});"
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000054",
+      "name": "Armar claves y correos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "action": "hash",
+        "type": "SHA256",
+        "value": "={{ $json.claveNormalizada }}",
+        "dataPropertyName": "id",
+        "encoding": "hex"
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000055",
+      "name": "Hash de cada clave",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [
+        3120,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "document",
+        "operation": "findOneAndUpdate",
+        "collection": "claves",
+        "updateKey": "id",
+        "fields": "id,emitida,docente",
+        "upsert": true,
+        "options": {
+          "dateFields": "emitida"
+        }
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000056",
+      "name": "Registrar clave",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.5,
+      "position": [
+        3360,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Armar claves y correos').item.json.Correo }}",
+        "subject": "={{ $('Armar claves y correos').item.json.asunto }}",
+        "emailType": "html",
+        "message": "={{ $('Armar claves y correos').item.json.html }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Campus de Cursos"
+        }
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000057",
+      "name": "Enviar correo",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3600,
+        180
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Estado de cada fila según cómo salió el envío.\nconst armadas = $('Armar claves y correos').all();\nconst ahora = $now.setZone('America/Argentina/Buenos_Aires').toFormat('dd/MM/yyyy HH:mm');\nreturn $input.all().map((it, i) => {\n  const f = armadas[i].json;\n  const fallo = !!(it.json && it.json.error);\n  const fila = { row_number: f.row_number, Clave: f.Clave, Estado: fallo ? 'Error' : 'Enviada' };\n  if (!fallo) fila['Enviada el'] = ahora;\n  return { json: fila, pairedItem: { item: i } };\n});"
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000058",
+      "name": "Resultado de cada envío",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3840,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Configuración').first().json.idPlanilla }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Hoja 1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000059",
+      "name": "Anotar en la planilla",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4080,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $('Resultado de cada envío').all().map(i => i.json);\nconst errores = r.filter(x => x.Estado === 'Error').length;\nreturn [{ json: { enviadas: r.length - errores, pendientes: $('Elegir pendientes').first().json.restantes || 0, errores } }];"
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000060",
+      "name": "Contar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4320,
+        180
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { enviadas: 0, pendientes: 0, errores: 0 } }];"
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000061",
+      "name": "Nada para enviar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c0a1b2c3-0000-4000-8000-000000000062",
+              "leftValue": "={{ $('Configuración').first().json.headers !== undefined }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000063",
+      "name": "¿Responder al Campus?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        4560,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "id": "c0a1b2c3-0000-4000-8000-000000000064",
+      "name": "Responder al Campus",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        4800,
+        260
+      ]
+    }
+  ],
+  "connections": {
+    "Botón Enviar claves": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar a mano": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración": {
+      "main": [
+        [
+          {
+            "node": "¿Lo pidió el Campus?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Lo pidió el Campus?": {
+      "main": [
+        [
+          {
+            "node": "Validar clave",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Leer planilla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar clave": {
+      "main": [
+        [
+          {
+            "node": "¿Clave válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Clave válida?": {
+      "main": [
+        [
+          {
+            "node": "Hash de la clave",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder 403",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash de la clave": {
+      "main": [
+        [
+          {
+            "node": "Buscar docente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar docente": {
+      "main": [
+        [
+          {
+            "node": "¿Es docente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es docente?": {
+      "main": [
+        [
+          {
+            "node": "Leer planilla",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder 403",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer planilla": {
+      "main": [
+        [
+          {
+            "node": "Elegir pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir pendientes": {
+      "main": [
+        [
+          {
+            "node": "¿Hay algo para enviar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay algo para enviar?": {
+      "main": [
+        [
+          {
+            "node": "Bytes al azar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nada para enviar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bytes al azar": {
+      "main": [
+        [
+          {
+            "node": "Armar claves y correos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar claves y correos": {
+      "main": [
+        [
+          {
+            "node": "Hash de cada clave",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash de cada clave": {
+      "main": [
+        [
+          {
+            "node": "Registrar clave",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar clave": {
+      "main": [
+        [
+          {
+            "node": "Enviar correo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar correo": {
+      "main": [
+        [
+          {
+            "node": "Resultado de cada envío",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resultado de cada envío": {
+      "main": [
+        [
+          {
+            "node": "Anotar en la planilla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar en la planilla": {
+      "main": [
+        [
+          {
+            "node": "Contar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contar": {
+      "main": [
+        [
+          {
+            "node": "¿Responder al Campus?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nada para enviar": {
+      "main": [
+        [
+          {
+            "node": "¿Responder al Campus?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Responder al Campus?": {
+      "main": [
+        [
+          {
+            "node": "Responder al Campus",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "active": false
+}

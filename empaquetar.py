@@ -28,15 +28,24 @@ def titulo_de(t):
 
 
 def indice_de(texto):
-    datos = {"temas": [], "resumen": False, "practica": None, "quiz": 0, "tarea": None}
+    datos = {"temas": [], "practicas": [], "resumen": False, "practica": None, "quiz": 0, "tarea": None}
     for s in secciones(texto):
         u = s["titulo"].upper()
         if "TEOR" in u:
-            for t in subtitulos(s["lineas"]):
-                if "EN RESUMEN" in t:
-                    datos["resumen"] = True
-                else:
-                    datos["temas"].append(re.sub(r"^\d+\.\s+", "", t))
+            tema = None
+            for l in s["lineas"]:
+                if l.startswith("### "):
+                    t = l[4:].strip()
+                    if "EN RESUMEN" in t:
+                        datos["resumen"] = True
+                        tema = None
+                    else:
+                        datos["temas"].append(re.sub(r"^\d+\.\s+", "", t))
+                        datos["practicas"].append(0)
+                        tema = len(datos["temas"]) - 1
+                elif tema is not None and l.startswith("#### 🛠"):
+                    # Prácticas dentro del tema: cada "#### 🛠️ Práctica" cuenta una
+                    datos["practicas"][tema] += 1
         elif "PRÁCTICA" in u or "PRACTICA" in u:
             datos["practica"] = titulo_de(s["titulo"]) or "Práctica"
         elif "QUIZ" in u:
