@@ -1,4 +1,4 @@
-/* Prueba que las claves del flujo de n8n valen en el Campus.
+/* Prueba los nodos Code de los flujos de n8n contra claves.js del Campus.
    Uso, desde la raíz del repositorio:  node docente/pruebas/claves-n8n.test.js */
 const fs = require("fs");
 const path = require("path");
@@ -6,8 +6,9 @@ const crypto = require("crypto");
 const assert = require("assert");
 const raiz = path.join(__dirname, "..", "..");
 const C = require(path.join(raiz, "claves.js"));
-const flujo = JSON.parse(fs.readFileSync(path.join(raiz, "docente/n8n/enviar-claves.json"), "utf8"));
-const nodo = n => flujo.nodes.find(x => x.name === n);
+const cargar = f => JSON.parse(fs.readFileSync(path.join(raiz, "docente/n8n", f), "utf8"));
+const flujo = cargar("enviar-claves.json"), leerF = cargar("leer-progreso.json"), guardarF = cargar("guardar-progreso.json");
+const nodo = (n, f = flujo) => f.nodes.find(x => x.name === n);
 let pruebas = 0;
 const prueba = (nombre, fn) => { fn(); pruebas++; console.log("✔", nombre); };
 
@@ -50,15 +51,19 @@ prueba("explica el problema de una clave mal escrita", () => {
 // 2. El bloque compartido es idéntico en claves.js y en el flujo
 const marca = /\/\/ --- inicio del bloque compartido con n8n ---[\s\S]*?\/\/ --- fin del bloque compartido con n8n ---/;
 const jsArmar = nodo("Armar claves y correos").parameters.jsCode;
-prueba("el nodo Code usa el mismo algoritmo que claves.js, copiado tal cual", () => {
-  assert.strictEqual(jsArmar.match(marca)[0], fs.readFileSync(path.join(raiz, "claves.js"), "utf8").match(marca)[0]);
-  assert(!/Math\.random/.test(jsArmar));
+prueba("los nodos Code usan el mismo algoritmo que claves.js, copiado tal cual", () => {
+  const original = fs.readFileSync(path.join(raiz, "claves.js"), "utf8").match(marca)[0];
+  for (const [f, n] of [[flujo, "Armar claves y correos"], [flujo, "Validar clave"], [leerF, "Validar clave"], [guardarF, "Validar clave"]]) {
+    const js = nodo(n, f).parameters.jsCode;
+    assert.strictEqual(js.match(marca)[0], original, f.name + " / " + n);
+    assert(!/Math\.random/.test(js));
+  }
 });
 
 // 3. Los nodos Code, con datos ficticios
 function correr(js, entrada, otros) {
   const $ = n => ({ first: () => otros[n][0], all: () => otros[n] });
-  const $input = { all: () => entrada };
+  const $input = { all: () => entrada, first: () => entrada[0] };
   const $now = { setZone: () => ({ toFormat: () => "01/01/2027 10:00" }) };
   return new Function("$", "$input", "$now", js)($, $input, $now);
 }
@@ -116,6 +121,59 @@ prueba("el flujo no trae datos, credenciales ni direcciones privadas", () => {
   const txt = JSON.stringify(flujo);
   assert(!/"credentials"/.test(txt));
   assert(!/@(gmail|hotmail|yahoo)\./i.test(txt));
-  for (const campo of ["COMPLETAR_ID_DE_LA_PLANILLA", "COMPLETAR_ID_DEL_PROYECTO_DE_FIREBASE", "COMPLETAR_DIRECCION_DEL_CAMPUS"]) assert(txt.includes(campo));
+  for (const campo of ["COMPLETAR_ID_DE_LA_PLANILLA", "COMPLETAR_DIRECCION_DEL_CAMPUS"]) assert(txt.includes(campo));
+  for (const f of [leerF, guardarF]) {
+    const t = JSON.stringify(f);
+    assert(!/"credentials"/.test(t) && !/mongodb(\+srv)?:\/\//.test(t) && t.includes("COMPLETAR_DIRECCION_DEL_CAMPUS"));
+  }
+});
+
+// 4. Validar clave, leer y guardar progreso
+const validar = (f, body) => correr(nodo("Validar clave", f).parameters.jsCode, [{ json: { body } }], {})[0].json;
+prueba("Validar clave acepta el cuerpo como objeto o como texto, y normaliza", () => {
+  const k = C.generar();
+  const v1 = validar(leerF, { clave: k.toLowerCase() });
+  const v2 = validar(guardarF, JSON.stringify({ clave: k, datos: { a: 1 }, borrar: true }));
+  assert(v1.valida && v1.clave === C.normalizar(k));
+  assert(v2.valida && v2.borrar === true && v2.datos.a === 1);
+  assert(!validar(leerF, { clave: "AAAA-AAAA-AAAA-AAAA" }).valida);
+  assert(!validar(leerF, "no es json").valida);
+  assert.deepStrictEqual(validar(leerF, { clave: k, datos: [1] }).datos, {});
+});
+const hashDe = k => crypto.createHash("sha256").update(k).digest("hex");
+prueba("Armar respuesta: primer ingreso, docente y datos", () => {
+  const js = nodo("Armar respuesta", leerF).parameters.jsCode;
+  const otros = u => ({ "Buscar clave": [{ json: u }], "Hash de la clave": [{ json: { id: "x" } }] });
+  const r1 = correr(js, [{ json: {} }], otros({ id: "x" }))[0].json;
+  assert.deepStrictEqual(r1.respuesta, { datos: {}, docente: false, nueva: true });
+  assert(r1.usada);
+  const r2 = correr(js, [{ json: { datos: { "campus:p": { v: "1", t: 1 } } } }], otros({ id: "x", usada: "2027-01-01", docente: true }))[0].json;
+  assert.deepStrictEqual(r2.respuesta, { datos: { "campus:p": { v: "1", t: 1 } }, docente: true, nueva: false });
+  assert.strictEqual(r2.usada, "2027-01-01");
+});
+prueba("Mezclar: gana la fecha más nueva y descarta lo que no se sincroniza", () => {
+  const js = nodo("Mezclar", guardarF).parameters.jsCode;
+  const guardado = { "campus:a": { v: "viejo", t: 10 }, "campus:b": { v: "nuevo", t: 50 } };
+  const mandado = { "campus:a": { v: "nuevo", t: 20 }, "campus:b": { v: "viejo", t: 30 }, "campus:c": { v: null, t: 5 },
+    "campus:examen:x": { v: "Ana Pérez", t: 99 }, "campus:_clave": { v: "x", t: 99 }, "otra": { v: "x", t: 99 }, "campus:d": { v: 3, t: 99 } };
+  const r = correr(js, [{ json: { datos: guardado } }], { "Validar clave": [{ json: { datos: mandado } }], "Hash de la clave": [{ json: { id: "h" } }] })[0].json;
+  assert.deepStrictEqual(r.datos, { "campus:a": { v: "nuevo", t: 20 }, "campus:b": { v: "nuevo", t: 50 }, "campus:c": { v: null, t: 5 } });
+  assert.strictEqual(r.cambios, 2);
+  assert.strictEqual(r.id, "h");
+  assert.strictEqual(r.grande, false);
+});
+prueba("Mezclar: marca como grande un progreso enorme", () => {
+  const js = nodo("Mezclar", guardarF).parameters.jsCode;
+  const r = correr(js, [{ json: {} }], { "Validar clave": [{ json: { datos: { "campus:x": { v: "a".repeat(900000), t: 1 } } } }], "Hash de la clave": [{ json: { id: "h" } }] })[0].json;
+  assert.strictEqual(r.grande, true);
+});
+prueba("el Campus y n8n calculan el mismo identificador (SHA-256 de la clave normalizada)", () => {
+  const k = C.generar();
+  const armada = correr(jsArmar, [{ json: { row_number: 2, Nombre: "Ana", Correo: "a@ejemplo.invalid", Clave: k.toLowerCase(), restantes: 0 } }], { "Configuración": cfg, "Leer planilla": [] })[0].json;
+  assert.strictEqual(armada.claveNormalizada, C.normalizar(k));
+  assert.strictEqual(hashDe(armada.claveNormalizada), hashDe(validar(leerF, { clave: k }).clave));
+  const h = n => nodo(n, leerF);
+  assert.strictEqual(h("Hash de la clave").parameters.type, "SHA256");
+  assert.strictEqual(nodo("Hash de cada clave").parameters.value, "={{ $json.claveNormalizada }}");
 });
 console.log(`\n${pruebas} pruebas bien`);

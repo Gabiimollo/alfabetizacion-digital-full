@@ -6,7 +6,7 @@
   const btn = document.getElementById("btn-progreso");
   const panel = document.getElementById("panel-progreso");
   const cuerpo = document.getElementById("panel-cuerpo");
-  if (!C || !C.activo || !btn || !panel) return; // Firebase sin configurar: todo sigue como antes.
+  if (!C || !C.activo || !btn || !panel) return; // Sin las direcciones de n8n en campus-config.js: todo sigue como antes.
 
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const PRIVACIDAD = "Tu clave no tiene datos tuyos. Guardamos solo tu avance y tus respuestas. No escribas datos personales en las respuestas.";
@@ -19,7 +19,6 @@
   };
 
   let claveNueva = "";   // se muestra solo la primera vez que se entra con la clave
-  let esDocente = null;  // null: no se sabe todavía
 
   async function copiar(texto, boton) {
     try { await navigator.clipboard.writeText(texto); }
@@ -86,7 +85,6 @@
       try {
         const r = await C.entrar(campo.value);
         if (r.nueva) claveNueva = window.CLAVES.formatear(campo.value);
-        esDocente = null;
         dibujar();
       } catch (e) {
         err.textContent = e.message;
@@ -106,7 +104,7 @@
         <button type="button" class="bp sec" id="btn-bajar-clave">Descargar</button>
       </div>
       <p class="aviso-clave">${AVISO}</p>` : "";
-    const docente = esDocente ? `
+    const docente = C.docente() ? `
       <div class="docente">
         <strong>Docente</strong>
         <div class="botones"><button type="button" class="bp pri" id="btn-enviar">Enviar claves</button></div>
@@ -123,19 +121,19 @@
       </div>
       <p class="panel-error" id="error-panel" role="alert"></p>
       <p class="privacidad">${PRIVACIDAD}</p>
-      <div class="tecnico">Identificador técnico: <code id="uid">${esc(C.uid())}</code>
+      <div class="tecnico">Identificador técnico: <code id="uid">${esc(C.id())}</code>
         <button type="button" id="btn-copiar-uid">Copiar</button></div>`;
     const err = document.getElementById("error-panel");
     if (claveNueva) {
       document.getElementById("btn-copiar-clave").addEventListener("click", e => copiar(claveNueva, e.currentTarget));
       document.getElementById("btn-bajar-clave").addEventListener("click", () => descargar(claveNueva));
     }
-    document.getElementById("btn-copiar-uid").addEventListener("click", e => copiar(C.uid(), e.currentTarget));
+    document.getElementById("btn-copiar-uid").addEventListener("click", e => copiar(C.id(), e.currentTarget));
     document.getElementById("btn-salir").addEventListener("click", async e => {
       if (!confirm("¿Salir en este dispositivo? Se borra la copia de tu avance en este dispositivo. Tu avance sigue guardado con tu clave.")) return;
       e.currentTarget.disabled = true;
       await C.salir();
-      claveNueva = ""; esDocente = null;
+      claveNueva = "";
       dibujar();
     });
     document.getElementById("btn-borrar").addEventListener("click", async e => {
@@ -144,7 +142,7 @@
       try { await C.borrarTodo(); dibujar(); }
       catch (x) { err.textContent = "No pudimos borrar tu progreso. Revisá tu conexión y probá de nuevo."; b.disabled = false; }
     });
-    if (esDocente) {
+    if (C.docente()) {
       document.getElementById("btn-enviar").addEventListener("click", async e => {
         const b = e.currentTarget, res = document.getElementById("resultado-envio");
         b.disabled = true; b.textContent = "Enviando…"; res.textContent = "";
@@ -156,17 +154,12 @@
         b.disabled = false; b.textContent = "Enviar claves";
       });
     }
-    if (esDocente === null) {
-      esDocente = false;
-      C.docente().then(d => { esDocente = !!(d && d.webhook); if (esDocente && panel.open) dibujar(); });
-    }
   }
 
   function dibujar() {
     pintarBoton();
     if (!panel.open) return;
-    if (C.sesion() && C.uid()) vistaConClave();
-    else if (C.sesion()) cuerpo.innerHTML = `<p class="estado-sync">Cargando tu avance…</p>`;
+    if (C.sesion()) vistaConClave();
     else vistaSinClave();
   }
 
@@ -179,9 +172,10 @@
     pintarBoton();
     const el = document.getElementById("estado-sync");
     if (panel.open && C.sesion()) {
-      if (!el || (C.uid() && !document.getElementById("uid"))) dibujar();
+      if (!el) dibujar();
       else { const t = TEXTOS[C.estado()] || TEXTOS.cargando; el.className = "estado-sync " + t.clase; el.textContent = t.largo; }
     }
   });
+  window.addEventListener("campus:docente", () => { if (panel.open && C.sesion()) dibujar(); });
   pintarBoton();
 })();

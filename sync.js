@@ -1,29 +1,30 @@
-/* Guardado del Campus y sincronización con Firebase ("Mi progreso").
+/* Guardado del Campus y sincronización del progreso ("Mi progreso").
 
    localStorage sigue siendo la fuente de trabajo: el Campus funciona sin
    conexión y sin clave. Con una clave, cada cambio en una clave "campus:"
-   se sube también a Firestore (progreso/{uid}), y al entrar en otro
-   dispositivo se mezcla clave por clave: gana la fecha más nueva.
+   se manda también a un webhook de n8n, que lo guarda en MongoDB Atlas.
+   El Campus nunca habla directo con la base: la credencial de MongoDB
+   queda guardada en n8n.
 
-   No se sincronizan "campus:examen:..." (guarda nombre y apellido para el
-   comprobante) ni las claves internas "campus:_...".
+   Al entrar en otro dispositivo se mezcla clave por clave: gana la fecha
+   más nueva. No se sincronizan "campus:examen:..." (guarda nombre y
+   apellido para el comprobante) ni las claves internas "campus:_...".
 
-   Si Firebase no está configurado o no carga, todo sigue andando como antes. */
+   Si las direcciones de campus-config.js están vacías, o n8n no responde,
+   todo sigue andando como antes. */
 (function () {
   "use strict";
 
-  const VERSION_SDK = "13.4.0";
-  const BASE_SDK = `https://www.gstatic.com/firebasejs/${VERSION_SDK}/`;
   const K_TIEMPOS = "campus:_tiempos";
   const K_PENDIENTES = "campus:_pendientes";
-  const K_SESION = "campus:_sesion";
+  const K_CLAVE = "campus:_clave";   // la clave de este dispositivo, para guardar sin volver a pedirla
+  const K_ID = "campus:_id";
   const RETARDO = 2000;           // ms: agrupa cambios antes de subir
-  const ESPERA_MAXIMA = 15000;    // ms: si Firestore no contesta, se reintenta después
+  const ESPERA_MAXIMA = 15000;    // ms: si n8n no contesta, se reintenta después
   const MAX_VALOR = 50000;        // caracteres: un valor más largo queda solo en el dispositivo
 
-  const cfg = window.FIREBASE_CONFIG || {};
-  const op = window.CAMPUS_OPCIONES || {};
-  const activo = !!(cfg.apiKey && cfg.projectId);
+  const cfg = window.CAMPUS_CONFIG || {};
+  const activo = !!(cfg.webhookLeer && cfg.webhookGuardar);
 
   /* ---------- localStorage ---------- */
   const ls = {
@@ -34,6 +35,7 @@
   };
   const leerJSON = (k, def) => { try { return JSON.parse(ls.get(k)) || def; } catch (e) { return def; } };
   const sincronizable = k => k.startsWith("campus:") && !k.startsWith("campus:examen:") && !k.startsWith("campus:_");
+  const sesionAbierta = () => activo && !!ls.get(K_CLAVE);
 
   function anotar(k) {
     if (!sincronizable(k)) return;
@@ -55,53 +57,35 @@
   /* ---------- Estado visible ---------- */
   // local | cargando | sincronizado | guardando | sin-conexion
   let estado = "local";
-  const sesionAbierta = () => activo && ls.get(K_SESION) === "1";
+  let esDocente = false;
   function poner(e) {
     estado = e;
     window.dispatchEvent(new CustomEvent("campus:estado", { detail: e }));
   }
 
-  /* ---------- Firebase ---------- */
-  let fb = null, cargando = null, usuario = null, listo = null;
+  function error(msg, codigo) { const e = new Error(msg); e.codigo = codigo; return e; }
+  const SIN_RED = "No pudimos conectarnos. Revisá tu conexión y probá de nuevo.";
 
-  function cargar() {
-    if (!activo) return Promise.reject(new Error("Firebase no está configurado."));
-    if (cargando) return cargando;
-    cargando = Promise.all([
-      import(BASE_SDK + "firebase-app.js"),
-      import(BASE_SDK + "firebase-auth.js"),
-      import(BASE_SDK + "firebase-firestore.js")
-    ]).then(([app, auth, fs]) => {
-      const a = app.initializeApp(cfg);
-      const au = auth.getAuth(a);
-      const db = fs.getFirestore(a);
-      if (op.emulador) {
-        auth.connectAuthEmulator(au, op.emulador.auth, { disableWarnings: true });
-        fs.connectFirestoreEmulator(db, op.emulador.firestore.host, op.emulador.firestore.puerto);
-      }
-      fb = { auth, fs, au, db };
-      listo = new Promise(res => {
-        let primera = true;
-        auth.onAuthStateChanged(au, u => {
-          usuario = u;
-          if (primera) { primera = false; res(); }
-        });
-      });
-      return listo.then(() => fb);
-    });
-    cargando.catch(() => { cargando = null; });
-    return cargando;
+  /* POST a un webhook de n8n, con JSON. El webhook acepta solo el origen
+     del Campus (opción Allowed Origins de n8n). */
+  async function llamar(url, cuerpo) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), ESPERA_MAXIMA);
+    let r;
+    try {
+      r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo), signal: ctrl.signal });
+    } catch (e) {
+      throw error(SIN_RED, "red");
+    } finally { clearTimeout(t); }
+    let datos = null;
+    try { datos = await r.json(); } catch (e) {}
+    if (!r.ok) throw error((datos && datos.mensaje) || "El servidor respondió con un error (" + r.status + ").", String(r.status));
+    return datos || {};
   }
 
-  const refProgreso = () => fb.fs.doc(fb.db, "progreso", usuario.uid);
-  const conTiempo = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("tiempo")), ms))]);
-
-  /* Baja el documento, mezcla clave por clave (gana la fecha más nueva)
-     y escribe el resultado en los dos lados. */
-  async function mezclar() {
-    poner("cargando");
-    const snap = await conTiempo(fb.fs.getDoc(refProgreso()), ESPERA_MAXIMA);
-    const remoto = (snap.exists() && snap.data().datos) || {};
+  /* Mezcla lo que vino del servidor con lo local (gana la fecha más nueva)
+     y devuelve lo que hay que subir. */
+  function mezclar(remoto) {
     const tiempos = leerJSON(K_TIEMPOS, {});
     const ahora = Date.now();
     const subir = {};
@@ -123,14 +107,23 @@
       }
     }
     ls.set(K_TIEMPOS, JSON.stringify(tiempos));
-    if (Object.keys(subir).length) {
-      await conTiempo(fb.fs.setDoc(refProgreso(), { datos: subir }, { merge: true }), ESPERA_MAXIMA);
-    }
-    // Lo que se escribió mientras tanto queda pendiente para la próxima subida.
-    const t2 = leerJSON(K_TIEMPOS, {});
-    ls.set(K_PENDIENTES, JSON.stringify(leerJSON(K_PENDIENTES, []).filter(k => t2[k] !== tiempos[k])));
     if (cambio) window.dispatchEvent(new CustomEvent("campus:datos"));
-    poner("sincronizado");
+    return subir;
+  }
+
+  /* Baja el progreso, lo mezcla y sube lo que el servidor no tenía. */
+  async function sincronizarTodo() {
+    poner("cargando");
+    const r = await llamar(cfg.webhookLeer, { clave: ls.get(K_CLAVE) });
+    esDocente = r.docente === true;
+    const subir = mezclar(r.datos || {});
+    const enviados = Object.keys(subir);
+    if (enviados.length) await llamar(cfg.webhookGuardar, { clave: ls.get(K_CLAVE), datos: subir });
+    // Lo que se escribió mientras tanto queda pendiente para la próxima subida.
+    const t = leerJSON(K_TIEMPOS, {});
+    ls.set(K_PENDIENTES, JSON.stringify(leerJSON(K_PENDIENTES, []).filter(k => !(k in subir) || t[k] !== subir[k].t)));
+    window.dispatchEvent(new CustomEvent("campus:docente", { detail: esDocente }));
+    return r;
   }
 
   let temporizador = null, subiendo = false;
@@ -143,13 +136,11 @@
   async function subirPendientes() {
     if (!sesionAbierta()) return;
     const pend = leerJSON(K_PENDIENTES, []);
-    if (!pend.length) { if (usuario) poner("sincronizado"); return; }
+    if (!pend.length) { poner("sincronizado"); return; }
     if (navigator.onLine === false) { poner("sin-conexion"); return; }
     if (subiendo) { programar(); return; }
     subiendo = true;
     try {
-      await cargar(); await listo;
-      if (!usuario) { subiendo = false; return; }
       const tiempos = leerJSON(K_TIEMPOS, {});
       const datos = {};
       for (const k of pend) {
@@ -157,7 +148,7 @@
         if (v !== null && v.length > MAX_VALOR) continue;
         datos[k] = { v, t: tiempos[k] || Date.now() };
       }
-      await conTiempo(fb.fs.setDoc(refProgreso(), { datos }, { merge: true }), ESPERA_MAXIMA);
+      await llamar(cfg.webhookGuardar, { clave: ls.get(K_CLAVE), datos });
       // Saca de pendientes solo lo que no cambió mientras se subía.
       const t2 = leerJSON(K_TIEMPOS, {});
       const quedan = leerJSON(K_PENDIENTES, []).filter(k => !(k in datos) || t2[k] !== datos[k].t);
@@ -175,104 +166,74 @@
     return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
   }
 
-  function error(msg, codigo) { const e = new Error(msg); e.codigo = codigo; return e; }
-
   /* Entra con una clave. Devuelve { nueva: true } si es la primera vez que se usa. */
   async function entrar(clave) {
     const C = window.CLAVES;
     const prob = C.problema(clave);
     if (prob) throw error(prob, "clave");
     const n = C.normalizar(clave);
-    try { await cargar(); await listo; }
-    catch (e) { throw error("No pudimos conectarnos. Revisá tu conexión y probá de nuevo.", "red"); }
-    const correo = (await sha256hex(n)).slice(0, 32) + "@" + (op.dominioClaves || "clave.campus.invalid");
-    let nueva = false;
+    let r;
     try {
-      await fb.auth.signInWithEmailAndPassword(fb.au, correo, n);
+      r = await llamar(cfg.webhookLeer, { clave: n });
     } catch (e) {
-      const c = e && e.code || "";
-      if (c === "auth/network-request-failed") throw error("No pudimos conectarnos. Revisá tu conexión y probá de nuevo.", "red");
-      if (c === "auth/too-many-requests") throw error("Hubo demasiados intentos. Esperá unos minutos y probá de nuevo.", "intentos");
-      if (!/invalid-credential|user-not-found|invalid-login-credentials|wrong-password/.test(c)) throw error("No pudimos entrar. Probá de nuevo en un rato.", c);
-      try {
-        await fb.auth.createUserWithEmailAndPassword(fb.au, correo, n);
-        nueva = true;
-      } catch (e2) {
-        const c2 = e2 && e2.code || "";
-        if (c2 === "auth/network-request-failed") throw error("No pudimos conectarnos. Revisá tu conexión y probá de nuevo.", "red");
-        throw error("No pudimos entrar con esa clave. Si la copiaste bien, pedile ayuda al docente.", c2);
-      }
+      if (e.codigo === "401") throw error("Esa clave no está registrada. Revisala o pedile ayuda al docente.", "401");
+      throw e;
     }
-    usuario = fb.au.currentUser;
-    ls.set(K_SESION, "1");
-    try { await mezclar(); } catch (e) { poner("sin-conexion"); }
-    return { nueva };
+    ls.set(K_CLAVE, n);
+    ls.set(K_ID, await sha256hex(n));
+    esDocente = r.docente === true;
+    try {
+      const subir = mezclar(r.datos || {});
+      if (Object.keys(subir).length) await llamar(cfg.webhookGuardar, { clave: n, datos: subir });
+      ls.set(K_PENDIENTES, "[]");
+      poner("sincronizado");
+    } catch (e) { poner("sin-conexion"); }
+    return { nueva: r.nueva === true };
   }
 
   function limpiarLocal() {
     ls.claves().filter(k => sincronizable(k) || k === K_TIEMPOS || k === K_PENDIENTES).forEach(k => ls.del(k));
   }
 
-  /* Sale en este dispositivo: sube lo pendiente y borra la copia local y la sesión. */
+  /* Sale en este dispositivo: sube lo pendiente y borra la copia local y la clave. */
   async function salir() {
     clearTimeout(temporizador);
-    try { await conTiempo(subirPendientes(), ESPERA_MAXIMA); } catch (e) {}
-    try { await cargar(); await fb.auth.signOut(fb.au); } catch (e) {}
-    usuario = null;
-    ls.del(K_SESION);
+    try { await subirPendientes(); } catch (e) {}
+    ls.del(K_CLAVE); ls.del(K_ID);
+    esDocente = false;
     limpiarLocal();
     window.dispatchEvent(new CustomEvent("campus:datos"));
     poner("local");
   }
 
-  /* Borra el progreso en Firebase y en este dispositivo. La clave sigue sirviendo. */
+  /* Borra el progreso en la base y en este dispositivo. La clave sigue sirviendo. */
   async function borrarTodo() {
     clearTimeout(temporizador);
-    if (sesionAbierta()) {
-      await cargar(); await listo;
-      if (usuario) await conTiempo(fb.fs.deleteDoc(refProgreso()), ESPERA_MAXIMA);
-    }
+    if (sesionAbierta()) await llamar(cfg.webhookGuardar, { clave: ls.get(K_CLAVE), borrar: true });
     limpiarLocal();
     window.dispatchEvent(new CustomEvent("campus:datos"));
     poner(sesionAbierta() ? "sincronizado" : "local");
   }
 
-  /* Datos del documento docentes/{uid}, o null si no es docente. */
-  async function docente() {
-    if (!sesionAbierta()) return null;
-    try {
-      await cargar(); await listo;
-      if (!usuario) return null;
-      const s = await conTiempo(fb.fs.getDoc(fb.fs.doc(fb.db, "docentes", usuario.uid)), ESPERA_MAXIMA);
-      return s.exists() ? s.data() : null;
-    } catch (e) { return null; }
-  }
-
-  /* Pide al flujo de n8n que envíe las claves pendientes. */
+  /* Pide al flujo de n8n que envíe las claves pendientes. n8n vuelve a
+     comprobar que la clave sea de docente: esto solo decide si se ve el botón. */
   async function enviarClaves() {
-    const d = await docente();
-    if (!d || !d.webhook) throw error("Tu cuenta no tiene permiso de docente.", "docente");
-    const token = await usuario.getIdToken();
-    let r;
+    if (!cfg.webhookEnviarClaves) throw error("Falta la dirección del envío de claves en campus-config.js.", "config");
     try {
-      r = await fetch(d.webhook, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-        body: JSON.stringify({ uid: usuario.uid })
-      });
-    } catch (e) { throw error("No pudimos comunicarnos con el envío de claves.", "red"); }
-    if (r.status === 403) throw error("El envío de claves no reconoció tu cuenta de docente.", "403");
-    if (!r.ok) throw error("El envío de claves respondió con un error (" + r.status + ").", String(r.status));
-    return r.json();
+      return await llamar(cfg.webhookEnviarClaves, { clave: ls.get(K_CLAVE) });
+    } catch (e) {
+      if (e.codigo === "403") throw error("El envío de claves no reconoció tu clave de docente.", "403");
+      throw e;
+    }
   }
 
   /* ---------- Arranque ---------- */
   if (sesionAbierta()) {
-    poner("cargando");
-    cargar().then(() => listo).then(() => {
-      if (!usuario) { ls.del(K_SESION); poner("local"); return; }
-      return mezclar().then(subirPendientes);
-    }).catch(() => poner("sin-conexion"));
+    sincronizarTodo().then(subirPendientes).then(() => poner(leerJSON(K_PENDIENTES, []).length ? "guardando" : "sincronizado"))
+      .catch(e => {
+        if (e.codigo === "401") { ls.del(K_CLAVE); ls.del(K_ID); poner("local"); return; }
+        poner("sin-conexion");
+      });
   }
   window.addEventListener("online", () => { if (sesionAbierta()) subirPendientes(); });
   window.addEventListener("offline", () => { if (sesionAbierta()) poner("sin-conexion"); });
@@ -282,10 +243,11 @@
 
   window.CAMPUS = {
     activo, guardar, leer, quitar, borrar,
-    entrar, salir, borrarTodo, docente, enviarClaves,
+    entrar, salir, borrarTodo, enviarClaves,
     sesion: sesionAbierta,
     estado: () => estado,
-    uid: () => (usuario && usuario.uid) || "",
-    formularioClave: op.formularioClave || ""
+    docente: () => esDocente && !!cfg.webhookEnviarClaves,
+    id: () => ls.get(K_ID) || "",
+    formularioClave: cfg.formularioClave || ""
   };
 })();
