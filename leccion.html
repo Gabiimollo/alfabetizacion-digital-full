@@ -260,6 +260,8 @@
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+<script src="firebase-config.js"></script>
+<script src="sync.js"></script>
 <script src="cursos/cursos.js"></script>
 <script src="cursos/examenes.js"></script>
 <script src="actividades.js"></script>
@@ -284,8 +286,8 @@ const dos = n => String(n).padStart(2, "0");
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /* ---------- Guardado local ---------- */
-const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-const leer = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const guardar = (k, v) => CAMPUS.guardar(k, v);
+const leer = k => CAMPUS.leer(k);
 function leerProgreso() { try { return JSON.parse(leer(CLAVE_PROGRESO)) || {}; } catch (e) { return {}; } }
 /* Marca un nodo como hecho. Devuelve la XP ganada (0 si ya estaba completo). */
 function completar(nodo, xp, extra) {

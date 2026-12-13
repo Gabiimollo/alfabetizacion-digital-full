@@ -284,6 +284,73 @@
   .clase-bloq strong { font: 700 16px var(--font-display); }
   .reiniciar { display: block; margin: 40px auto 0; background: none; border: 0; color: #94a3b8; text-decoration: underline; text-underline-offset: 4px; font: 15px var(--font-body); cursor: pointer; }
 
+
+  /* ---------- Mi progreso ---------- */
+  .acciones-top { display: flex; align-items: center; gap: 8px; }
+  .btn-progreso {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 44px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface); cursor: pointer;
+    font: 600 15px var(--font-body); color: var(--violeta-hondo); white-space: nowrap;
+  }
+  .btn-progreso:hover, .btn-progreso:active { border-color: var(--violeta); }
+  .btn-progreso[hidden] { display: none; }
+  .btn-progreso.ok { color: var(--verde); }
+  .btn-progreso.off { color: var(--naranja); }
+  .btn-progreso .corto { display: none; }
+  @media (max-width: 480px) {
+    .btn-progreso .largo { display: none; }
+    .btn-progreso .corto { display: inline; }
+    body.en-curso .btn-progreso { display: none; }
+  }
+  dialog.panel {
+    width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px);
+    border: none; border-radius: var(--radius); padding: 0;
+    background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgba(31, 26, 51, 0.25);
+  }
+  dialog.panel::backdrop { background: rgba(31, 26, 51, 0.45); }
+  .panel-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 0; }
+  .panel-cab h2 { font-size: 22px; color: var(--violeta-hondo); }
+  .panel-cerrar { width: 44px; height: 44px; border: none; background: none; border-radius: 12px; cursor: pointer; color: var(--ink-soft); font-size: 26px; line-height: 1; }
+  .panel-cuerpo { padding: 12px 20px 20px; display: grid; gap: 14px; font-size: 16px; }
+  .panel-cuerpo p { color: var(--ink-soft); }
+  .panel label { font-weight: 600; color: var(--ink); }
+  .fila-clave { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fila-clave input {
+    flex: 1 1 200px; min-height: 48px; padding: 0 14px; border-radius: 12px;
+    border: 2px solid var(--line); font: 600 18px ui-monospace, "SFMono-Regular", Menlo, monospace;
+    letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); background: #fff;
+  }
+  .fila-clave input:focus { border-color: var(--violeta); outline: none; }
+  .bp {
+    min-height: 48px; padding: 0 18px; border-radius: 12px; cursor: pointer;
+    font: 600 16px var(--font-body); border: 2px solid transparent;
+  }
+  .bp.pri { background: var(--violeta); color: #fff; }
+  .bp.pri:hover { background: var(--violeta-hondo); }
+  .bp.sec { background: var(--surface); color: var(--violeta-hondo); border-color: var(--line); }
+  .bp.peligro { background: var(--surface); color: #b91c1c; border-color: #fecaca; }
+  .bp[disabled] { opacity: 0.6; cursor: wait; }
+  .panel-error { color: #b91c1c !important; font-weight: 600; }
+  .panel-error:empty { display: none; }
+  .clave-grande {
+    padding: 16px; border-radius: 14px; background: var(--violeta-suave); text-align: center;
+    font: 700 clamp(17px, 5vw, 26px) ui-monospace, "SFMono-Regular", Menlo, monospace; letter-spacing: 0.04em; color: var(--violeta-hondo);
+    white-space: nowrap;
+  }
+  .aviso-clave { padding: 12px 14px; border-radius: 12px; background: var(--naranja-suave); color: #7c2d12 !important; font-weight: 500; }
+  .estado-sync { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink) !important; }
+  .estado-sync.ok { color: var(--verde) !important; }
+  .estado-sync.off { color: var(--naranja) !important; }
+  .botones { display: flex; flex-wrap: wrap; gap: 8px; }
+  .privacidad { font-size: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .tecnico { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--ink-soft); }
+  .tecnico code { font-size: 12px; word-break: break-all; }
+  .tecnico button { min-height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 12px; }
+  .docente { padding: 14px; border-radius: 14px; background: var(--celeste-suave); display: grid; gap: 10px; }
+  .docente strong { color: #0e4f5c; }
+  .enlace-pedir { color: var(--violeta-hondo); font-weight: 600; }
+
   footer { border-top: 1px solid var(--line); padding: 22px 0 calc(22px + env(safe-area-inset-bottom)); color: var(--ink-soft); font-size: 15px; }
   footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 </style>
@@ -299,12 +366,26 @@
         <span>Prof. Juan Gabriel Mollo</span>
       </span>
     </a>
+    <div class="acciones-top">
     <a class="volver" id="btn-volver" href="#" hidden>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
       <span class="largo">Todos los cursos</span><span class="corto">Cursos</span>
     </a>
+    <button type="button" class="btn-progreso" id="btn-progreso" hidden aria-haspopup="dialog">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+      <span id="btn-progreso-texto"><span class="largo">Mi progreso</span><span class="corto">Progreso</span></span>
+    </button>
+    </div>
   </div>
 </header>
+
+<dialog class="panel" id="panel-progreso" aria-labelledby="panel-titulo">
+  <div class="panel-cab">
+    <h2 id="panel-titulo">Mi progreso</h2>
+    <button type="button" class="panel-cerrar" id="panel-cerrar" aria-label="Cerrar">×</button>
+  </div>
+  <div class="panel-cuerpo" id="panel-cuerpo"></div>
+</dialog>
 
 <main>
   <!-- ===== Vista: portada con todos los cursos ===== -->
@@ -351,6 +432,9 @@
   </div>
 </footer>
 
+<script src="firebase-config.js"></script>
+<script src="claves.js"></script>
+<script src="sync.js"></script>
 <script src="cursos/cursos.js"></script>
 <script src="cursos/indice.js"></script>
 <script src="cursos/examenes.js"></script>
@@ -413,7 +497,7 @@ function tarjeta(curso) {
 
 const CLAVE_PROGRESO = "campus:progreso";
 const ZIGZAG = [0, -55, -85, -55, 0, 55, 85, 55];
-function leerProgreso() { try { return JSON.parse(localStorage.getItem(CLAVE_PROGRESO)) || {}; } catch (e) { return {}; } }
+function leerProgreso() { try { return JSON.parse(CAMPUS.leer(CLAVE_PROGRESO)) || {}; } catch (e) { return {}; } }
 
 function nodosDe(id) {
   const d = (window.INDICE || {})[id];
@@ -506,19 +590,19 @@ function rutear() {
     contenido.style.setProperty("--acento", col.acento);
     contenido.style.setProperty("--acento-suave", col.suave);
     contenido.innerHTML = vistaCurso(curso);
-    portada.hidden = true; vista.hidden = false; volver.hidden = false;
+    portada.hidden = true; vista.hidden = false; volver.hidden = false; document.body.classList.add("en-curso");
     document.title = `${curso.titulo} · Campus de Cursos`;
     document.getElementById("reiniciar").addEventListener("click", () => {
       if (!confirm("¿Querés reiniciar tu progreso en este curso? Se borran las lecciones completadas y la XP.")) return;
       const p = leerProgreso();
       Object.keys(p).filter(k => k.startsWith(curso.id + "-")).forEach(k => delete p[k]);
-      try { localStorage.setItem(CLAVE_PROGRESO, JSON.stringify(p)); } catch (e) {}
+      CAMPUS.guardar(CLAVE_PROGRESO, JSON.stringify(p));
       rutear();
     });
     const g = contenido.querySelector(".globo");
     if (g && contenido.querySelector(".nodo:not(.gris) svg path[d^='M5']")) { setTimeout(() => g.closest("li").scrollIntoView({ block: "center" }), 50); return; }
   } else {
-    portada.hidden = false; vista.hidden = true; volver.hidden = true;
+    portada.hidden = false; vista.hidden = true; volver.hidden = true; document.body.classList.remove("en-curso");
     document.title = "Campus de Cursos";
   }
   window.scrollTo(0, 0);
@@ -527,7 +611,9 @@ function rutear() {
 render();
 rutear();
 window.addEventListener("hashchange", rutear);
+window.addEventListener("campus:datos", () => { render(); rutear(); });
 window.addEventListener("pageshow", e => { if (e.persisted) rutear(); });
 </script>
+<script src="mi-progreso.js"></script>
 </body>
 </html>

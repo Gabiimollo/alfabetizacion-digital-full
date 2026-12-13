@@ -256,6 +256,8 @@
 <footer><div class="wrap">Prof. Juan Gabriel Mollo · Campus de Cursos</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+<script src="firebase-config.js"></script>
+<script src="sync.js"></script>
 <script src="cursos/cursos.js"></script>
 <script src="cursos/examenes.js"></script>
 <script src="actividades.js"></script>
@@ -280,9 +282,9 @@ const FLECHA_ABAJO = '<svg class="flecha" width="20" height="20" viewBox="0 0 24
 const EMOJI_INICIAL = /^\s*((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍(?:\p{Extended_Pictographic}))*️?)\s*/u;
 
 /* ---------- Guardado local (solo comodidad de cada alumno) ---------- */
-const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-const leer = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-const borrar = prefijo => { try { Object.keys(localStorage).filter(k => k.startsWith(prefijo)).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
+const guardar = (k, v) => CAMPUS.guardar(k, v);
+const leer = k => CAMPUS.leer(k);
+const borrar = prefijo => CAMPUS.borrar(prefijo);
 
 /* ---------- Markdown a HTML con el diseño del Campus ---------- */
 function md(texto) {
