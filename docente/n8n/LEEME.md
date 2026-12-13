@@ -95,8 +95,8 @@ Los tres flujos ya están publicados en n8n. Las credenciales de Google Sheets y
 1. **Credentials > Add credential > MongoDB**: tipo *Connection String*, pegá la cadena del paso 1.6 con el usuario y la contraseña, y Database `campus`.
 2. **Import from file** de los tres flujos: `leer-progreso.json`, `guardar-progreso.json` y `enviar-claves.json`.
 3. En cada nodo de MongoDB, elegí esa credencial. En **Leer planilla** y **Anotar en la planilla**, la de Google Sheets; en **Enviar correo**, la de Gmail.
-4. En el nodo **Configuración** de "enviar claves", reemplazá `COMPLETAR_ID_DE_LA_PLANILLA` por el id de la planilla (lo que está entre `/d/` y `/edit` en su dirección). `urlCampus` ya tiene la dirección pública del Campus. `limitePorEnvio` queda en 450: Gmail gratuito envía a unos 500 destinatarios por día; lo que no entra queda Pendiente.
-5. Los webhooks ya aceptan solo el origen del Campus (`https://alfabetizacion-digital-steel.vercel.app`, en **Options > Allowed Origins**). Si el Campus cambia de dirección, cambialo en los tres.
+4. En el nodo **Configuración** de "enviar claves", reemplazá `COMPLETAR_ID_DE_LA_PLANILLA` por el id de la planilla (lo que está entre `/d/` y `/edit` en su dirección). `urlCampus` ya tiene la dirección pública del Campus (`https://cursosutec.juangabrielmollo.com.ar/`). `limitePorEnvio` queda en 450: Gmail gratuito envía a unos 500 destinatarios por día; lo que no entra queda Pendiente.
+5. Los webhooks ya aceptan solo los orígenes del Campus, en **Options > Allowed Origins**: `https://cursosutec.juangabrielmollo.com.ar,https://alfabetizacion-digital-steel.vercel.app`. Si el Campus cambia de dirección, cambialo en los tres.
 6. En **Anotar en la planilla**, revisá que la columna para buscar la fila sea `row_number`.
 7. Los flujos vienen con **Save successful production executions** en *Do not save*: así n8n no guarda claves, nombres ni correos. Las ejecuciones con error sí se guardan; borralas cuando las revises.
 8. Activá los tres flujos. Si las **Production URL** cambian, copialas en `campus-config.js`.

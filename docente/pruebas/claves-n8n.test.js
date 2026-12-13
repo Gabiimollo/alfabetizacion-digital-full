@@ -130,7 +130,7 @@ prueba("el flujo no trae datos, credenciales ni direcciones privadas", () => {
   assert(!/"credentials"/.test(txt));
   assert(!/@(gmail|hotmail|yahoo)\./i.test(txt));
   assert(txt.includes("COMPLETAR_ID_DE_LA_PLANILLA"));
-  const origen = "https://alfabetizacion-digital-steel.vercel.app";
+  const origen = "https://cursosutec.juangabrielmollo.com.ar,https://alfabetizacion-digital-steel.vercel.app";
   for (const f of [flujo, leerF, guardarF]) {
     const t = JSON.stringify(f);
     assert(!/"credentials"/.test(t) && !/mongodb(\+srv)?:\/\//.test(t));

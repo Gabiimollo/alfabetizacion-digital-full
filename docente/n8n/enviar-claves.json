@@ -7,7 +7,7 @@
         "path": "campus-enviar-claves",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "https://alfabetizacion-digital-steel.vercel.app"
+          "allowedOrigins": "https://cursosutec.juangabrielmollo.com.ar,https://alfabetizacion-digital-steel.vercel.app"
         }
       },
       "id": "c0a1b2c3-0000-4000-8000-000000000033",
@@ -44,7 +44,7 @@
             {
               "id": "c0a1b2c3-0000-4000-8000-000000000036",
               "name": "urlCampus",
-              "value": "https://alfabetizacion-digital-steel.vercel.app/index.html",
+              "value": "https://cursosutec.juangabrielmollo.com.ar/",
               "type": "string"
             },
             {

@@ -7,7 +7,7 @@
         "path": "campus-leer",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "https://alfabetizacion-digital-steel.vercel.app"
+          "allowedOrigins": "https://cursosutec.juangabrielmollo.com.ar,https://alfabetizacion-digital-steel.vercel.app"
         }
       },
       "id": "c0a1b2c3-0000-4000-8000-000000000001",
