@@ -11,11 +11,11 @@
    "Mi progreso". Los pasos para completarlo están en docente/n8n/LEEME.md. */
 window.CAMPUS_CONFIG = {
   // Production URL del webhook del flujo "Campus: leer progreso".
-  webhookLeer: "",
+  webhookLeer: "https://n8n-vv8a.srv2110018.hstgr.cloud/webhook/campus-leer",
   // Production URL del webhook del flujo "Campus: guardar progreso".
-  webhookGuardar: "",
+  webhookGuardar: "https://n8n-vv8a.srv2110018.hstgr.cloud/webhook/campus-guardar",
   // Production URL del webhook del flujo "Campus: enviar claves". Vacío: no se muestra "Enviar claves".
-  webhookEnviarClaves: "",
+  webhookEnviarClaves: "https://n8n-vv8a.srv2110018.hstgr.cloud/webhook/campus-enviar-claves",
   // Enlace al formulario "Pedí tu clave". Vacío: no se muestra "No tengo clave: pedila acá".
   formularioClave: ""
 };

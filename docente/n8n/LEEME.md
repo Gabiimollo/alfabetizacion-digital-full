@@ -29,7 +29,7 @@ Base `campus` (o el nombre que elijas), dos colecciones:
 
 | Colección | Documento | Quién lo escribe |
 |---|---|---|
-| `claves` | `{ id, emitida, usada, docente }` | `id` y `emitida`: el envío de claves. `usada`: el primer ingreso. `docente: true`: vos, a mano. |
+| `claves` | `{ id, emitida, docente, usada }` | `id`, `emitida` y `docente`: el envío de claves, según la columna Docente de la planilla. `usada`: el primer ingreso. |
 | `progreso` | `{ id, datos, actualizado }` | El flujo guardar progreso. |
 
 `id` es el SHA-256 (hexadecimal) de la clave sin guiones ni espacios, en mayúsculas. Es el mismo valor que el panel muestra como **Identificador técnico**. Con el `id` no se puede reconstruir la clave.
@@ -56,9 +56,9 @@ Si el envío lo pidió el Campus: **Validar clave** → **Hash de la clave** →
 El botón **Enviar claves** solo aparece si la cuenta es docente y `webhookEnviarClaves` tiene una dirección.
 
 ### 4. Envío de claves (`campus-enviar-claves` o a mano)
-1. **Leer planilla** → **Elegir pendientes** (Estado *Pendiente* o vacío, con correo; como máximo `limitePorEnvio`).
+1. **Leer planilla** → **Elegir pendientes** (Estado *Pendiente* o vacío, con correo; como máximo `limitePorEnvio`). También lee la columna **Docente**.
 2. **Bytes al azar** → **Armar claves y correos**: genera las claves que faltan, sin repetir ninguna de la planilla. Si un correo ya tiene clave, se reenvía la misma.
-3. **Hash de cada clave** → **Registrar clave** en `claves`.
+3. **Hash de cada clave** → **Registrar clave** en `claves`, con `docente: true` si la fila dice Sí en Docente, o `false` si no.
 4. **Enviar correo** (Gmail). Si un envío falla, sigue con los demás.
 5. **Anotar en la planilla**: *Enviada* con fecha y hora, o *Error*.
 6. **Contar** → **Responder al Campus** con `{ enviadas, pendientes, errores }`.
@@ -75,47 +75,47 @@ Si cambiás el algoritmo de `claves.js`, copiá el bloque marcado "bloque compar
 5. **Network Access > Add IP Address**: la IP pública del servidor de n8n en Hostinger. Evitá `0.0.0.0/0`.
 6. **Connect > Drivers**: copiá la cadena de conexión (`mongodb+srv://...`). Va solo en n8n; no la pegues en el repositorio ni en el Campus.
 
+En Atlas no hay que tocar nada a mano después: los docentes se marcan desde la planilla.
+
 ### 2. La planilla
-1. En tu Drive, creá la planilla **Claves del Campus**, con una hoja **Claves** y estas columnas en la fila 1, escritas así:
+1. En tu Drive, la planilla **Claves del Campus**, pestaña **Hoja 1**, con estas columnas en la fila 1, escritas así:
 
-   | Nombre | Correo | Clave | Estado | Enviada el |
-   |---|---|---|---|---|
+   | Nombre | Correo | Clave | Estado | Docente | Enviada el |
+   |---|---|---|---|---|---|
 
-2. Anotate vos en la primera fila con Estado **Pendiente**. La columna Clave la completa n8n.
-3. No compartas la planilla: quien la vea ve todas las claves.
+2. **Docente**: *Sí*, *Si* o *X* marca a un docente; vacía, es alumno.
+3. Anotate vos en la primera fila con Docente **Sí** y Estado **Pendiente**. La columna Clave la completa n8n.
+4. No compartas la planilla: quien la vea ve todas las claves.
 
-Para reenviarle la clave a alguien, cambiá su Estado a **Pendiente**.
+Para reenviarle la clave a alguien, cambiá su Estado a **Pendiente**. Para que alguien que ya tiene clave pase a ser docente (o deje de serlo), cambiá su Docente y poné su Estado en **Pendiente**: el envío actualiza la base y le reenvía la misma clave.
 
 ### 3. n8n
+Los tres flujos ya están publicados en n8n. Las credenciales de Google Sheets y Gmail son de la cuenta **prof.jgabimollo**; la de MongoDB, la del usuario del paso 1.4. Para volver a armarlos desde cero:
+
 1. **Credentials > Add credential > MongoDB**: tipo *Connection String*, pegá la cadena del paso 1.6 con el usuario y la contraseña, y Database `campus`.
 2. **Import from file** de los tres flujos: `leer-progreso.json`, `guardar-progreso.json` y `enviar-claves.json`.
-3. En cada nodo de MongoDB, elegí esa credencial. En **Leer planilla** y **Anotar en la planilla**, tu credencial de Google Sheets; en **Enviar correo**, la de Gmail.
-4. En cada webhook (**Campus pide su progreso**, **Campus guarda su progreso**, **Botón Enviar claves**), en **Options > Allowed Origins**, reemplazá `COMPLETAR_DIRECCION_DEL_CAMPUS` por el origen del Campus, sin la ruta (por ejemplo `https://tu-usuario.github.io`).
-5. En el nodo **Configuración** de "enviar claves":
-   - `idPlanilla`: lo que está entre `/d/` y `/edit` en la dirección de la planilla.
-   - `urlCampus`: la dirección completa del Campus, la que va en el correo.
-   - `limitePorEnvio` queda en 450: Gmail gratuito envía a unos 500 destinatarios por día. Lo que no entra queda Pendiente.
+3. En cada nodo de MongoDB, elegí esa credencial. En **Leer planilla** y **Anotar en la planilla**, la de Google Sheets; en **Enviar correo**, la de Gmail.
+4. En el nodo **Configuración** de "enviar claves", reemplazá `COMPLETAR_ID_DE_LA_PLANILLA` por el id de la planilla (lo que está entre `/d/` y `/edit` en su dirección). `urlCampus` ya tiene la dirección pública del Campus. `limitePorEnvio` queda en 450: Gmail gratuito envía a unos 500 destinatarios por día; lo que no entra queda Pendiente.
+5. Los webhooks ya aceptan solo el origen del Campus (`https://alfabetizacion-digital-steel.vercel.app`, en **Options > Allowed Origins**). Si el Campus cambia de dirección, cambialo en los tres.
 6. En **Anotar en la planilla**, revisá que la columna para buscar la fila sea `row_number`.
-7. Los flujos ya vienen con **Save successful production executions** en *Do not save*: así n8n no guarda claves, nombres ni correos. Las ejecuciones con error sí se guardan; borralas cuando las revises.
-8. Activá los tres flujos y copiá la **Production URL** de cada webhook.
+7. Los flujos vienen con **Save successful production executions** en *Do not save*: así n8n no guarda claves, nombres ni correos. Las ejecuciones con error sí se guardan; borralas cuando las revises.
+8. Activá los tres flujos. Si las **Production URL** cambian, copialas en `campus-config.js`.
 
 ### 4. El Campus
-En `campus-config.js` (raíz del repositorio) pegá las tres direcciones:
+`campus-config.js` ya tiene las tres direcciones:
 
 ```js
-webhookLeer: "https://.../webhook/campus-leer",
-webhookGuardar: "https://.../webhook/campus-guardar",
-webhookEnviarClaves: "https://.../webhook/campus-enviar-claves",
+webhookLeer: "https://n8n-vv8a.srv2110018.hstgr.cloud/webhook/campus-leer",
+webhookGuardar: "https://n8n-vv8a.srv2110018.hstgr.cloud/webhook/campus-guardar",
+webhookEnviarClaves: "https://n8n-vv8a.srv2110018.hstgr.cloud/webhook/campus-enviar-claves",
 ```
 
-Publicá el Campus. Desde ahí aparece el botón **Mi progreso**.
+Con el Campus publicado, aparece el botón **Mi progreso**.
 
 ### 5. Tu cuenta de docente
-1. En n8n, abrí "Campus: enviar claves" y tocá **Test workflow** (disparador manual). Te llega tu clave.
-2. Entrá al Campus con esa clave (Mi progreso > Tengo una clave) y copiá el **Identificador técnico** del panel.
-3. En Atlas, **Browse Collections > campus > claves**, buscá `{ "id": "<ese identificador>" }` y agregale el campo `docente` de tipo **Boolean** en `true`.
-4. Volvé a abrir Mi progreso: aparece **Enviar claves**.
-5. Antes de enviar al grupo, probá con otro correo tuyo como Pendiente.
+1. Con tu fila en Docente **Sí** y Estado **Pendiente**, en n8n abrí "Campus: enviar claves" y tocá **Test workflow** (disparador manual). Te llega tu clave, ya registrada como docente.
+2. Entrá al Campus con esa clave (Mi progreso > Tengo una clave): aparece **Enviar claves**.
+3. Antes de enviar al grupo, probá con otro correo tuyo como Pendiente y Docente vacío: esa clave entra, pero no ve Enviar claves.
 
 ### 6. Opcional: "Pedí tu clave"
 Un formulario (Google o Form Trigger de n8n) que agregue la fila con Estado **Pendiente**. Pegá su enlace en `formularioClave` de `campus-config.js` y el panel muestra **No tengo clave: pedila acá**. Conviene que el envío siga siendo con el botón, después de mirar la lista: si fuera automático, cualquiera podría hacer que tu Gmail escriba a direcciones ajenas.

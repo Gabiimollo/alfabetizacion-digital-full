@@ -70,10 +70,10 @@ function correr(js, entrada, otros) {
 const cfg = [{ json: { urlCampus: "https://ejemplo.invalid/campus/", limitePorEnvio: 3 } }];
 const existente = C.generar();
 const planilla = [
-  { json: { row_number: 2, Nombre: "Ana", Correo: "ana@ejemplo.invalid", Clave: "", Estado: "Pendiente" } },
+  { json: { row_number: 2, Nombre: "Ana", Correo: "ana@ejemplo.invalid", Clave: "", Estado: "Pendiente", Docente: "Sí" } },
   { json: { row_number: 3, Nombre: "Beto", Correo: "beto@ejemplo.invalid", Clave: existente, Estado: "Enviada" } },
   { json: { row_number: 4, Nombre: "Beto", Correo: "BETO@ejemplo.invalid ", Clave: "", Estado: "Pendiente" } },
-  { json: { row_number: 5, Nombre: "Cora", Correo: "cora@ejemplo.invalid", Clave: "", Estado: "" } },
+  { json: { row_number: 5, Nombre: "Cora", Correo: "cora@ejemplo.invalid", Clave: "", Estado: "", Docente: "x" } },
   { json: { row_number: 6, Nombre: "Cora", Correo: "cora@ejemplo.invalid", Clave: "", Estado: "Pendiente" } },
   { json: { row_number: 7, Nombre: "Dani", Correo: "dani@ejemplo.invalid", Clave: "", Estado: "Pendiente" } },
   { json: { row_number: 8, Nombre: "Sin correo", Correo: "", Clave: "", Estado: "Pendiente" } }
@@ -82,6 +82,9 @@ const elegidas = correr(nodo("Elegir pendientes").parameters.jsCode, planilla, {
 prueba("elige las pendientes, respeta el límite y cuenta las que quedan", () => {
   assert.deepStrictEqual(elegidas.map(e => e.json.row_number), [2, 4, 5]);
   assert.strictEqual(elegidas[0].json.restantes, 2);
+});
+prueba("la columna Docente marca a los docentes (Sí, Si o X)", () => {
+  assert.deepStrictEqual(elegidas.map(e => e.json.docente), [true, false, true]);
 });
 prueba("si el correo ya tiene clave, la reusa", () => {
   assert.strictEqual(elegidas[1].json.Clave, existente);
@@ -104,6 +107,11 @@ prueba("el correo tiene el saludo, la clave, el enlace y el aviso", () => {
   for (const p of ["Mi progreso", "Tengo una clave"]) assert(h.includes(p) && t.includes(p));
   assert.strictEqual(armadas[0].json.asunto, "Tu clave para el Campus de cursos");
 });
+prueba("el registro de la clave guarda si es docente", () => {
+  assert.deepStrictEqual(armadas.map(a => a.json.docente), [true, false, true, false]);
+  assert.strictEqual(nodo("Registrar clave").parameters.fields, "id,emitida,docente");
+  for (const n of ["Leer planilla", "Anotar en la planilla"]) assert.strictEqual(nodo(n).parameters.sheetName.value, "Hoja 1");
+});
 prueba("escapa el nombre en el HTML", () => {
   const r = correr(jsArmar, [{ json: { row_number: 9, Nombre: "<b>x</b>", Correo: "x@ejemplo.invalid", Clave: "", aleatorio: crypto.randomBytes(32).toString("hex") } }],
     { "Configuración": cfg, "Leer planilla": [] });
@@ -121,10 +129,12 @@ prueba("el flujo no trae datos, credenciales ni direcciones privadas", () => {
   const txt = JSON.stringify(flujo);
   assert(!/"credentials"/.test(txt));
   assert(!/@(gmail|hotmail|yahoo)\./i.test(txt));
-  for (const campo of ["COMPLETAR_ID_DE_LA_PLANILLA", "COMPLETAR_DIRECCION_DEL_CAMPUS"]) assert(txt.includes(campo));
-  for (const f of [leerF, guardarF]) {
+  assert(txt.includes("COMPLETAR_ID_DE_LA_PLANILLA"));
+  const origen = "https://alfabetizacion-digital-steel.vercel.app";
+  for (const f of [flujo, leerF, guardarF]) {
     const t = JSON.stringify(f);
-    assert(!/"credentials"/.test(t) && !/mongodb(\+srv)?:\/\//.test(t) && t.includes("COMPLETAR_DIRECCION_DEL_CAMPUS"));
+    assert(!/"credentials"/.test(t) && !/mongodb(\+srv)?:\/\//.test(t));
+    assert.strictEqual(f.nodes.find(n => n.type === "n8n-nodes-base.webhook").parameters.options.allowedOrigins, origen);
   }
 });
 

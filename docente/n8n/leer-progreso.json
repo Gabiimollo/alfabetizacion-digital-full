@@ -7,7 +7,7 @@
         "path": "campus-leer",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "COMPLETAR_DIRECCION_DEL_CAMPUS"
+          "allowedOrigins": "https://alfabetizacion-digital-steel.vercel.app"
         }
       },
       "id": "c0a1b2c3-0000-4000-8000-000000000001",
