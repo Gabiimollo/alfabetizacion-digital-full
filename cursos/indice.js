@@ -266,6 +266,34 @@ window.INDICE = {
   "quiz": 10,
   "tarea": "Mi ecosistema de IA, segunda parte"
  },
+ "ia-aplicada-al-trabajo-03": {
+  "temas": [
+   "¿Qué es una skill?",
+   "Cómo se arma una buena skill",
+   "Agentes: ¿cuánta autonomía le das?",
+   "Investigación profunda con tu cuaderno como fuente",
+   "Conectores: la IA conectada a tus herramientas",
+   "El semáforo de permisos",
+   "La instrucción escondida",
+   "De la reunión al acta",
+   "El mapa de tu ecosistema de IA"
+  ],
+  "practicas": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "resumen": true,
+  "practica": null,
+  "quiz": 10,
+  "tarea": "Mi ecosistema de IA, tercera parte"
+ },
  "planillas-de-calculo-01": {
   "temas": [
    "¿Qué es una planilla de cálculo?",
