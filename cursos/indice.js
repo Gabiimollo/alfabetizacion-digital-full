@@ -238,6 +238,34 @@ window.INDICE = {
   "quiz": 10,
   "tarea": "Mi ecosistema de IA, primera parte"
  },
+ "ia-aplicada-al-trabajo-02": {
+  "temas": [
+   "Las cuatro partes de un buen pedido",
+   "Que la IA te pregunte primero",
+   "Conversar con la IA para mejorar la respuesta",
+   "Canvas: editar un documento junto a la IA",
+   "Instrucciones personalizadas: tu propio system prompt",
+   "Proyectos: una carpeta de trabajo para la IA",
+   "Cuadernos: respuestas con tus fuentes",
+   "Verificar contra la fuente",
+   "¿Chat, proyecto o cuaderno?"
+  ],
+  "practicas": [
+   2,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "resumen": true,
+  "practica": null,
+  "quiz": 10,
+  "tarea": "Mi ecosistema de IA, segunda parte"
+ },
  "planillas-de-calculo-01": {
   "temas": [
    "¿Qué es una planilla de cálculo?",
