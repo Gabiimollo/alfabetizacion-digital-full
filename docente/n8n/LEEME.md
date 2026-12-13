@@ -32,7 +32,7 @@ Base `campus` (o el nombre que elijas), dos colecciones:
 | `claves` | `{ id, emitida, docente, usada }` | `id`, `emitida` y `docente`: el envío de claves, según la columna Docente de la planilla. `usada`: el primer ingreso. |
 | `progreso` | `{ id, datos, actualizado }` | El flujo guardar progreso. |
 
-`id` es el SHA-256 (hexadecimal) de la clave sin guiones ni espacios, en mayúsculas. Es el mismo valor que el panel muestra como **Identificador técnico**. Con el `id` no se puede reconstruir la clave.
+`id` es el SHA-256 (hexadecimal) de la clave sin guiones ni espacios, en mayúsculas. Con el `id` no se puede reconstruir la clave.
 
 ## Los cuatro flujos
 

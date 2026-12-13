@@ -18,7 +18,9 @@
   const K_TIEMPOS = "campus:_tiempos";
   const K_PENDIENTES = "campus:_pendientes";
   const K_CLAVE = "campus:_clave";   // la clave de este dispositivo, para guardar sin volver a pedirla
-  const K_ID = "campus:_id";
+  const K_ID = "campus:_id";         // ya no se usa: se borra si quedó de una versión anterior
+  const K_ULTIMA = "campus:_ultima"; // fecha de la última vez que todo quedó guardado en la cuenta
+  const REINTENTO = 30000;        // ms: si falló el guardado, se vuelve a probar solo
   const RETARDO = 2000;           // ms: agrupa cambios antes de subir
   const ESPERA_MAXIMA = 15000;    // ms: si n8n no contesta, se reintenta después
   const MAX_VALOR = 50000;        // caracteres: un valor más largo queda solo en el dispositivo
@@ -55,16 +57,26 @@
   function borrar(prefijo) { ls.claves().filter(k => k.startsWith(prefijo)).forEach(quitar); }
 
   /* ---------- Estado visible ---------- */
-  // local | cargando | sincronizado | guardando | sin-conexion
+  // local | cargando | sincronizado | guardando | sin-conexion | error
   let estado = "local";
   let esDocente = false;
+  let leido = false; // ya se trajo el avance de la cuenta en esta visita
+  let aviso = "";   // mensaje para mostrar una vez en el panel (por ejemplo, si la clave dejó de valer)
+  let reintento = null;
   function poner(e) {
     estado = e;
+    if (e === "sincronizado") ls.set(K_ULTIMA, String(Date.now()));
+    clearTimeout(reintento);
+    if (e === "error" && sesionAbierta()) reintento = setTimeout(subirPendientes, REINTENTO);
     window.dispatchEvent(new CustomEvent("campus:estado", { detail: e }));
   }
 
   function error(msg, codigo) { const e = new Error(msg); e.codigo = codigo; return e; }
-  const SIN_RED = "No pudimos conectarnos. Revisá tu conexión y probá de nuevo.";
+  const SIN_RED = "No hay conexión a internet. Conectate y probá de nuevo.";
+  const SIN_SERVIDOR = "No pudimos conectarnos con el Campus en este momento. Probá de nuevo en unos minutos.";
+  const CLAVE_MAL = "Esa clave no existe. Revisá que esté bien copiada o pedile una nueva al docente.";
+  // Sin internet en el dispositivo, o el Campus no responde: para mostrar el estado correcto.
+  const estadoFalla = () => navigator.onLine === false ? "sin-conexion" : "error";
 
   /* POST a un webhook de n8n, con JSON. El webhook acepta solo el origen
      del Campus (opción Allowed Origins de n8n). */
@@ -75,11 +87,11 @@
     try {
       r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo), signal: ctrl.signal });
     } catch (e) {
-      throw error(SIN_RED, "red");
+      throw error(navigator.onLine === false ? SIN_RED : SIN_SERVIDOR, "red");
     } finally { clearTimeout(t); }
     let datos = null;
     try { datos = await r.json(); } catch (e) {}
-    if (!r.ok) throw error((datos && datos.mensaje) || "El servidor respondió con un error (" + r.status + ").", String(r.status));
+    if (!r.ok) throw error(SIN_SERVIDOR, String(r.status));
     return datos || {};
   }
 
@@ -116,6 +128,7 @@
     poner("cargando");
     const r = await llamar(cfg.webhookLeer, { clave: ls.get(K_CLAVE) });
     esDocente = r.docente === true;
+    leido = true;
     const subir = mezclar(r.datos || {});
     const enviados = Object.keys(subir);
     if (enviados.length) await llamar(cfg.webhookGuardar, { clave: ls.get(K_CLAVE), datos: subir });
@@ -135,6 +148,7 @@
 
   async function subirPendientes() {
     if (!sesionAbierta()) return;
+    if (!leido) return arrancar();
     const pend = leerJSON(K_PENDIENTES, []);
     if (!pend.length) { poner("sincronizado"); return; }
     if (navigator.onLine === false) { poner("sin-conexion"); return; }
@@ -155,15 +169,19 @@
       ls.set(K_PENDIENTES, JSON.stringify(quedan));
       if (quedan.length) programar(); else poner("sincronizado");
     } catch (e) {
-      poner("sin-conexion");
+      if (e.codigo === "401") { cerrarPorClave(); return; }
+      poner(estadoFalla());
     } finally {
       subiendo = false;
     }
   }
 
-  async function sha256hex(texto) {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
-    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  /* La clave guardada en el dispositivo dejó de valer: se sale sin borrar el avance local. */
+  function cerrarPorClave() {
+    ls.del(K_CLAVE); ls.del(K_ID); ls.del(K_ULTIMA); ls.del(K_PENDIENTES);
+    esDocente = false; leido = false;
+    aviso = "Tu clave ya no sirve. Tu avance sigue en este dispositivo. Pedile una clave nueva al docente.";
+    poner("local");
   }
 
   /* Entra con una clave. Devuelve { nueva: true } si es la primera vez que se usa. */
@@ -176,18 +194,20 @@
     try {
       r = await llamar(cfg.webhookLeer, { clave: n });
     } catch (e) {
-      if (e.codigo === "401") throw error("Esa clave no está registrada. Revisala o pedile ayuda al docente.", "401");
+      if (e.codigo === "401") throw error(CLAVE_MAL, "401");
       throw e;
     }
     ls.set(K_CLAVE, n);
-    ls.set(K_ID, await sha256hex(n));
+    ls.del(K_ID);
+    aviso = "";
+    leido = true;
     esDocente = r.docente === true;
     try {
       const subir = mezclar(r.datos || {});
       if (Object.keys(subir).length) await llamar(cfg.webhookGuardar, { clave: n, datos: subir });
       ls.set(K_PENDIENTES, "[]");
       poner("sincronizado");
-    } catch (e) { poner("sin-conexion"); }
+    } catch (e) { poner(estadoFalla()); }
     return { nueva: r.nueva === true };
   }
 
@@ -199,8 +219,9 @@
   async function salir() {
     clearTimeout(temporizador);
     try { await subirPendientes(); } catch (e) {}
-    ls.del(K_CLAVE); ls.del(K_ID);
-    esDocente = false;
+    clearTimeout(reintento);
+    ls.del(K_CLAVE); ls.del(K_ID); ls.del(K_ULTIMA);
+    esDocente = false; leido = false;
     limpiarLocal();
     window.dispatchEvent(new CustomEvent("campus:datos"));
     poner("local");
@@ -222,24 +243,30 @@
     try {
       return await llamar(cfg.webhookEnviarClaves, { clave: ls.get(K_CLAVE) });
     } catch (e) {
-      if (e.codigo === "403") throw error("El envío de claves no reconoció tu clave de docente.", "403");
+      if (e.codigo === "403") throw error("Tu clave no figura como docente. Revisá la columna Docente de la planilla.", "403");
       throw e;
     }
   }
 
   /* ---------- Arranque ---------- */
-  if (sesionAbierta()) {
-    sincronizarTodo().then(subirPendientes).then(() => poner(leerJSON(K_PENDIENTES, []).length ? "guardando" : "sincronizado"))
+  let arrancando = null;
+  function arrancar() {
+    if (arrancando) return arrancando;
+    arrancando = sincronizarTodo().then(subirPendientes)   // subirPendientes deja el estado final
       .catch(e => {
-        if (e.codigo === "401") { ls.del(K_CLAVE); ls.del(K_ID); poner("local"); return; }
-        poner("sin-conexion");
-      });
+        if (e.codigo === "401") { cerrarPorClave(); return; }
+        poner(estadoFalla());
+      })
+      .finally(() => { arrancando = null; });
+    return arrancando;
   }
+  if (sesionAbierta()) arrancar();
   window.addEventListener("online", () => { if (sesionAbierta()) subirPendientes(); });
   window.addEventListener("offline", () => { if (sesionAbierta()) poner("sin-conexion"); });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden" && sesionAbierta()) { clearTimeout(temporizador); subirPendientes(); }
   });
+  if (ls.get(K_ID)) ls.del(K_ID);
 
   window.CAMPUS = {
     activo, guardar, leer, quitar, borrar,
@@ -247,7 +274,10 @@
     sesion: sesionAbierta,
     estado: () => estado,
     docente: () => esDocente && !!cfg.webhookEnviarClaves,
-    id: () => ls.get(K_ID) || "",
+    ultima: () => Number(ls.get(K_ULTIMA)) || 0,
+    pendientes: () => leerJSON(K_PENDIENTES, []).length,
+    aviso: () => { const a = aviso; aviso = ""; return a; },
+    reintentar: () => { if (sesionAbierta()) { poner("guardando"); return subirPendientes(); } },
     formularioClave: cfg.formularioClave || ""
   };
 })();
