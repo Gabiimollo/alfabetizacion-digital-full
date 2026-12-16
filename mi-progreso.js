@@ -98,8 +98,24 @@
 
   function vistaSinClave() {
     const aviso = C.aviso();
-    const pedir = C.formularioClave
-      ? `<p><a class="enlace-pedir" href="${esc(C.formularioClave)}" target="_blank" rel="noopener">No tengo clave: pedila acá</a></p>` : "";
+    const pedir = C.pedirActivo ? `
+      <details class="pedir-clave" id="pedir-clave">
+        <summary>¿Perdiste tu clave o no tenés una?</summary>
+        <form id="form-pedir" novalidate>
+          <p>Escribí tu correo y te mandamos tu clave. Si ya tenías una, te llega la misma y no perdés tu avance.</p>
+          <label for="pedir-correo">Tu correo</label>
+          <input id="pedir-correo" type="email" autocomplete="email" inputmode="email" maxlength="120" spellcheck="false" aria-describedby="error-pedir">
+          <label for="pedir-nombre">Tu nombre <span class="opcional">(opcional)</span></label>
+          <input id="pedir-nombre" autocomplete="name" maxlength="80">
+          <div class="trampa" aria-hidden="true"><label for="pedir-sitio">No completes este campo</label><input id="pedir-sitio" tabindex="-1" autocomplete="off"></div>
+          <button type="submit" class="bp pri" id="btn-pedir">Enviarme la clave</button>
+          <p class="panel-info" id="info-pedir" aria-live="polite"></p>
+          <p class="panel-error" id="error-pedir" role="alert"></p>
+          <p class="nota">Usamos tu correo solo para mandarte la clave.</p>
+        </form>
+      </details>`
+      : C.formularioClave
+        ? `<p><a class="enlace-pedir" href="${esc(C.formularioClave)}" target="_blank" rel="noopener">No tengo clave: pedila acá</a></p>` : "";
     cuerpo.innerHTML = `
       ${aviso ? `<p class="aviso-clave" role="alert">${esc(aviso)}</p>` : ""}
       <div class="estado-sync" id="estado-local">
@@ -148,7 +164,39 @@
         b.disabled = false; b.textContent = "Entrar";
       }
     });
+    if (C.pedirActivo) prepararPedido();
     setTimeout(() => campo.focus(), 50);
+  }
+
+  /* "¿Perdiste tu clave o no tenés una?": n8n manda la clave al correo. La
+     respuesta es siempre la misma, así no se puede averiguar qué correos están anotados. */
+  function prepararPedido() {
+    const form = document.getElementById("form-pedir");
+    const correo = document.getElementById("pedir-correo");
+    const info = document.getElementById("info-pedir");
+    const err = document.getElementById("error-pedir");
+    const b = document.getElementById("btn-pedir");
+    document.getElementById("pedir-clave").addEventListener("toggle", e => { if (e.currentTarget.open) correo.focus(); });
+    correo.addEventListener("input", () => { err.textContent = ""; correo.removeAttribute("aria-invalid"); });
+    form.addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const valor = correo.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valor)) {
+        err.textContent = valor ? "Revisá el correo: parece que tiene un error de tipeo." : "Escribí tu correo.";
+        correo.setAttribute("aria-invalid", "true"); correo.focus(); return;
+      }
+      b.disabled = true; b.textContent = "Enviando…"; err.textContent = ""; info.textContent = "";
+      try {
+        await C.pedirClave(valor, document.getElementById("pedir-nombre").value.trim(), document.getElementById("pedir-sitio").value);
+        info.textContent = `Listo. En unos minutos te llega la clave a ${valor}. Si no la ves, revisá el correo no deseado. Si en 15 minutos no llegó, volvé a pedirla.`;
+        b.textContent = "Enviarme la clave";
+        setTimeout(() => { b.disabled = false; }, 15000);
+      } catch (e) {
+        err.textContent = e.message;
+        if (e.codigo === "400") { correo.setAttribute("aria-invalid", "true"); correo.focus(); }
+        b.disabled = false; b.textContent = "Enviarme la clave";
+      }
+    });
   }
 
   function vistaConClave() {

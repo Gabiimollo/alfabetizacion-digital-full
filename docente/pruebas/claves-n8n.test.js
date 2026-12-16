@@ -8,6 +8,7 @@ const raiz = path.join(__dirname, "..", "..");
 const C = require(path.join(raiz, "claves.js"));
 const cargar = f => JSON.parse(fs.readFileSync(path.join(raiz, "docente/n8n", f), "utf8"));
 const flujo = cargar("enviar-claves.json"), leerF = cargar("leer-progreso.json"), guardarF = cargar("guardar-progreso.json");
+const pedirF = cargar("pedir-clave.json");
 const nodo = (n, f = flujo) => f.nodes.find(x => x.name === n);
 let pruebas = 0;
 const prueba = (nombre, fn) => { fn(); pruebas++; console.log("✔", nombre); };
@@ -53,7 +54,7 @@ const marca = /\/\/ --- inicio del bloque compartido con n8n ---[\s\S]*?\/\/ ---
 const jsArmar = nodo("Armar claves y correos").parameters.jsCode;
 prueba("los nodos Code usan el mismo algoritmo que claves.js, copiado tal cual", () => {
   const original = fs.readFileSync(path.join(raiz, "claves.js"), "utf8").match(marca)[0];
-  for (const [f, n] of [[flujo, "Armar claves y correos"], [flujo, "Validar clave"], [leerF, "Validar clave"], [guardarF, "Validar clave"]]) {
+  for (const [f, n] of [[flujo, "Armar claves y correos"], [flujo, "Validar clave"], [leerF, "Validar clave"], [guardarF, "Validar clave"], [pedirF, "Decidir"]]) {
     const js = nodo(n, f).parameters.jsCode;
     assert.strictEqual(js.match(marca)[0], original, f.name + " / " + n);
     assert(!/Math\.random/.test(js));
@@ -131,7 +132,7 @@ prueba("el flujo no trae datos, credenciales ni direcciones privadas", () => {
   assert(!/@(gmail|hotmail|yahoo)\./i.test(txt));
   assert(txt.includes("COMPLETAR_ID_DE_LA_PLANILLA"));
   const origen = "https://cursosutec.juangabrielmollo.com.ar,https://alfabetizacion-digital-steel.vercel.app";
-  for (const f of [flujo, leerF, guardarF]) {
+  for (const f of [flujo, leerF, guardarF, pedirF]) {
     const t = JSON.stringify(f);
     assert(!/"credentials"/.test(t) && !/mongodb(\+srv)?:\/\//.test(t));
     assert.strictEqual(f.nodes.find(n => n.type === "n8n-nodes-base.webhook").parameters.options.allowedOrigins, origen);
@@ -185,5 +186,82 @@ prueba("el Campus y n8n calculan el mismo identificador (SHA-256 de la clave nor
   const h = n => nodo(n, leerF);
   assert.strictEqual(h("Hash de la clave").parameters.type, "SHA256");
   assert.strictEqual(nodo("Hash de cada clave").parameters.value, "={{ $json.claveNormalizada }}");
+});
+
+// 5. Pedir clave (formulario "¿Perdiste tu clave?")
+const pedir = n => nodo(n, pedirF).parameters.jsCode;
+const pedidoDe = body => correr(pedir("Validar pedido"), [{ json: { body } }], {})[0].json;
+prueba("Validar pedido normaliza el correo, rechaza los inválidos y detecta el campo trampa", () => {
+  const p = pedidoDe({ correo: "  Ana@Ejemplo.Invalid ", nombre: "Ana <b>" });
+  assert(p.valido && p.correo === "ana@ejemplo.invalid" && p.nombre === "Ana b" && !p.trampa);
+  for (const c of ["", "ana", "ana@", "a b@x.com", "a@b", "a@b.com, c@d.com", "x".repeat(120) + "@b.com"]) assert(!pedidoDe({ correo: c }).valido, c);
+  assert(pedidoDe(JSON.stringify({ correo: "a@b.com", sitio: "http://spam" })).trampa);
+  assert(!pedidoDe("no es json").valido);
+});
+const cfgP = [{ json: { urlCampus: "https://ejemplo.invalid/campus/", pedidosPorCorreo: 3, minutosEntrePedidos: 15, nuevasPorDia: 2, pedidosPorDia: 5 } }];
+const filaP = [
+  { json: { row_number: 2, NOMBRE: "Ana", CORREO: "Ana@ejemplo.invalid ", CLAVE: existente, ESTADO: "Enviada", DOCENTE: "" } },
+  { json: { row_number: 3, NOMBRE: "Beto", CORREO: "beto@ejemplo.invalid", CLAVE: "", ESTADO: "Pendiente", DOCENTE: "Sí" } }
+];
+const decidir = (correo, pedidos = [], planilla = filaP) => correr(pedir("Decidir"),
+  [{ json: { aleatorio: crypto.randomBytes(32).toString("hex") } }],
+  { "Configuración": cfgP, "Validar pedido": [{ json: { correo, nombre: "Nueva Persona" } }],
+    "Hash del correo": [{ json: { idCorreo: hashDe(correo) } }], "Pedidos de hoy": pedidos.map(p => ({ json: p })), "Leer planilla": planilla })[0].json;
+prueba("si el correo ya tiene clave, reenvía la misma (no toca el progreso)", () => {
+  const d = decidir("ana@ejemplo.invalid");
+  assert.strictEqual(d.accion, "reenviar");
+  assert.strictEqual(d.clave, existente);
+  assert.strictEqual(d.row_number, 2);
+  assert(d.html.includes("Hola, Ana:") && d.html.includes(existente));
+});
+prueba("si el correo no está, genera una clave nueva válida y una fila nueva", () => {
+  const d = decidir("nuevo@ejemplo.invalid");
+  assert.strictEqual(d.accion, "nueva");
+  assert(C.esValida(d.clave) && d.clave !== existente);
+  assert.strictEqual(d.row_number, null);
+  assert.strictEqual(d.docente, false);
+  assert.strictEqual(d.nombre, "Nueva Persona");
+  assert.deepStrictEqual(d.columnas, { nombre: "NOMBRE", correo: "CORREO", clave: "CLAVE", estado: "ESTADO", docente: "DOCENTE", enviada: "ENVIADO EL." });
+  assert.strictEqual(d.idCorreo, hashDe("nuevo@ejemplo.invalid"));
+});
+prueba("si el correo estaba anotado sin clave, completa esa fila y respeta Docente", () => {
+  const d = decidir("beto@ejemplo.invalid");
+  assert.strictEqual(d.accion, "nueva");
+  assert.strictEqual(d.row_number, 3);
+  assert.strictEqual(d.docente, true);
+  assert.strictEqual(d.nombre, "Beto");
+});
+prueba("respeta los límites: por correo, minutos entre pedidos, claves nuevas y total del día", () => {
+  const ahora = Date.now(), id = hashDe("ana@ejemplo.invalid");
+  assert.strictEqual(decidir("ana@ejemplo.invalid", [{ id, fecha: ahora - 5 * 60000, tipo: "reenviar" }]).accion, "nada");
+  assert.strictEqual(decidir("ana@ejemplo.invalid", [{ id, fecha: ahora - 20 * 60000, tipo: "reenviar" }]).accion, "reenviar");
+  assert.strictEqual(decidir("ana@ejemplo.invalid", [1, 2, 3].map(h => ({ id, fecha: ahora - h * 3600000, tipo: "reenviar" }))).accion, "nada");
+  assert.strictEqual(decidir("ana@ejemplo.invalid", [{ id, fecha: ahora - 25 * 3600000, tipo: "reenviar" }]).accion, "reenviar");
+  const nuevas = [1, 2].map(h => ({ id: "otro" + h, fecha: ahora - h * 3600000, tipo: "nueva" }));
+  assert.strictEqual(decidir("nuevo@ejemplo.invalid", nuevas).accion, "nada");
+  assert.strictEqual(decidir("ana@ejemplo.invalid", nuevas).accion, "reenviar");
+  const muchos = [1, 2, 3, 4, 5].map(h => ({ id: "x" + h, fecha: ahora - h * 60000, tipo: "reenviar" }));
+  assert.strictEqual(decidir("ana@ejemplo.invalid", muchos).accion, "nada");
+  assert.strictEqual(decidir("ana@ejemplo.invalid", [{}]).accion, "reenviar");   // "Pedidos de hoy" vacío da un ítem vacío
+});
+prueba("con la planilla vacía usa los nombres de columna de la planilla real", () => {
+  const d = decidir("nuevo@ejemplo.invalid", [], [{ json: {} }]);
+  assert.strictEqual(d.accion, "nueva");
+  assert.strictEqual(d.columnas.enviada, "ENVIADO EL.");
+});
+prueba("la fila de la planilla: nueva con nombre y correo, existente por número de fila, y Error si Gmail falla", () => {
+  const nueva = decidir("nuevo@ejemplo.invalid"), vieja = decidir("ana@ejemplo.invalid");
+  const fila = (d, gmail) => correr(pedir("Fila para la planilla"), [{ json: gmail }], { "Decidir": [{ json: d }] })[0].json;
+  assert.deepStrictEqual(fila(nueva, { id: "x" }), { NOMBRE: "Nueva Persona", CORREO: "nuevo@ejemplo.invalid", CLAVE: nueva.clave, ESTADO: "Enviada", "ENVIADO EL.": "01/01/2027 10:00" });
+  assert.deepStrictEqual(fila(vieja, { error: "falló" }), { row_number: 2, CLAVE: existente, ESTADO: "Error" });
+});
+prueba("el pedido se anota sin el correo, solo con su SHA-256", () => {
+  const d = decidir("nuevo@ejemplo.invalid");
+  const p = correr(pedir("Datos del pedido"), [{ json: {} }], { "Decidir": [{ json: d }] })[0].json;
+  assert.deepStrictEqual(Object.keys(p), ["id", "fecha", "tipo"]);
+  assert.strictEqual(p.id, hashDe("nuevo@ejemplo.invalid"));
+  assert.strictEqual(nodo("Anotar pedido", pedirF).parameters.fields, "id,fecha,tipo");
+  assert.strictEqual(nodo("Registrar clave", pedirF).parameters.fields, "id,emitida,docente");
+  assert.strictEqual(nodo("Hash de la clave", pedirF).parameters.value, "={{ $json.claveNormalizada }}");
 });
 console.log(`\n${pruebas} pruebas bien`);

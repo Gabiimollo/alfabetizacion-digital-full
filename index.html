@@ -365,6 +365,18 @@
   .docente { padding: 14px; border-radius: 14px; background: var(--celeste-suave); display: grid; gap: 10px; }
   .docente strong { color: #0e4f5c; }
   .enlace-pedir { color: var(--violeta-hondo); font-weight: 600; }
+  .pedir-clave summary { cursor: pointer; color: var(--violeta-hondo); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  .pedir-clave form { display: grid; gap: 8px; padding: 4px 0 0; }
+  .pedir-clave input {
+    min-height: 48px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--line);
+    font: 500 17px var(--font-body); color: var(--ink); background: #fff;
+  }
+  .pedir-clave input:focus { border-color: var(--violeta); outline: none; }
+  .pedir-clave input[aria-invalid="true"] { border-color: #b91c1c; }
+  .pedir-clave .opcional { font-weight: 400; color: var(--ink-soft); }
+  .pedir-clave .bp { justify-self: start; margin-top: 4px; }
+  .pedir-clave .nota { font-size: 14px; }
+  .trampa { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 
   footer { border-top: 1px solid var(--line); padding: 22px 0 calc(22px + env(safe-area-inset-bottom)); color: var(--ink-soft); font-size: 15px; }
   footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
