@@ -270,6 +270,7 @@ window.INDICE = {
   "temas": [
    "¿Qué es una skill?",
    "Cómo se arma una buena skill",
+   "La carpeta del agente",
    "Agentes: ¿cuánta autonomía le das?",
    "Investigación profunda con tu cuaderno como fuente",
    "Conectores: la IA conectada a tus herramientas",
@@ -287,11 +288,12 @@ window.INDICE = {
    1,
    1,
    1,
+   1,
    1
   ],
   "resumen": true,
   "practica": null,
-  "quiz": 10,
+  "quiz": 11,
   "tarea": "Mi ecosistema de IA, tercera parte"
  },
  "planillas-de-calculo-01": {

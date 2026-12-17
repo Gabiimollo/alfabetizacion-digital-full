@@ -6,7 +6,7 @@
 ## 📘 TEORÍA
 
 ### 1. ¿Qué es una skill?
-> 🎯 **Objetivo de la clase:** al terminar, vas a tener una skill propia funcionando, vas a saber qué es un agente y cuánta autonomía conviene darle, vas a haber usado una investigación profunda con tu cuaderno como fuente y vas a haber probado un conector sabiendo qué permisos entrega.
+> 🎯 **Objetivo de la clase:** al terminar, vas a tener una skill propia funcionando, vas a haber armado la carpeta de un agente para tu tarea, vas a saber qué es un agente y cuánta autonomía conviene darle, vas a haber usado una investigación profunda con tu cuaderno como fuente y vas a haber probado un conector sabiendo qué permisos entrega.
 
 > ⚠️ **Situación problemática:** cada lunes alguien pega en el chat el mismo pedido de media página para armar el parte semanal, y cada lunes el formato sale un poco distinto. ¿Dónde debería vivir ese pedido?
 
@@ -131,7 +131,68 @@ Hacela en Claude. Vas a necesitar la transcripción de práctica (es ficticia). 
 
 > 📏 **Regla 1 de la clase:** si un pedido se repite, se convierte en skill, y la skill dice cuándo está bien hecha.
 
-### 3. Agentes: ¿cuánta autonomía le das?
+### 3. La carpeta del agente
+> ⚠️ **Situación problemática:** mañana entra alguien nuevo a tu oficina. ¿Qué le explicás el primer día para que pueda responder un reclamo sin preguntarte todo?
+
+#### Lo que necesita cualquier persona nueva
+Para hacer bien una tarea, una persona nueva necesita cuatro cosas: saber cómo trabaja el área, tener los pasos de la tarea, anotar lo que va aprendiendo y tener cada caso ordenado. A la IA le pasa lo mismo.
+
+Xavier Mitjana propone guardar esas cuatro cosas en una **carpeta del agente**, con un archivo para cada una. La IA no recuerda nada de un chat a otro, pero si le das la carpeta, arranca cada vez sabiendo lo mismo.
+
+#### Los cuatro archivos y el manual
+- **contexto:** cómo trabaja el área: a quién le escribe, el tono, las normas y lo que nunca se hace.
+- **habilidades:** las recetas paso a paso de cada tarea. Es la skill del tema 2.
+- **memoria:** los criterios que van apareciendo cuando corregís a la IA.
+- **casos:** un archivo por expediente o caso, con datos ficticios o anonimizados.
+
+Al lado va un archivo corto, **LEEME**, que funciona como manual: dice qué archivos leer primero y trae dos reglas clave. Si falta un dato, la IA pregunta en vez de inventar, y al terminar avisa qué criterio nuevo conviene anotar en memoria.
+
+#### Cuatro pasos para armarla
+1. **Crear la carpeta**, con contexto y LEEME completos.
+2. **Hacer la tarea una vez con la IA.** Le das la carpeta y un caso, la IA pregunta lo que le falta y vos corregís el resultado. Cada corrección la decís como "esto es un criterio para aplicar siempre", y al final la pasás a memoria.
+3. **De la memoria a la habilidad.** La memoria se ordena por fecha, no por pasos. Por eso se le pide a la IA que la convierta en una habilidad que asegure que esos criterios se cumplan siempre.
+4. **Reusar.** En un chat nuevo, o en otra herramienta, subís la carpeta y pedís "Leé el LEEME y resolvé el caso 2". Como son archivos de texto, la carpeta no depende de una herramienta.
+
+#### El error más común
+Saltearse el paso 2 y escribir la habilidad de memoria. Los criterios que importan aparecen cuando corregís un resultado real: si los inventás antes, la receta sale prolija pero no se parece a cómo se trabaja en tu área.
+
+#### 🛠️ Práctica: "La carpeta del agente" (20')
+Hacela en Claude, con datos ficticios. Copiá esta plantilla y repartila en cinco archivos de texto, uno por parte, dentro de una carpeta:
+
+```
+LEEME
+Sos el asistente de [área] para [tarea].
+Antes de empezar, leé contexto, habilidades y memoria.
+Si te falta un dato, preguntá en vez de inventar.
+Al terminar, decime qué criterio nuevo conviene anotar en memoria.
+Nunca uses nombres, DNI ni direcciones reales.
+
+CONTEXTO
+Área y función:
+A quién le escribimos:
+Tono y formato (saludo, firma, extensión):
+Normas o plazos que siempre aplican:
+Lo que nunca se hace:
+
+HABILIDADES
+[Tarea]: paso 1, paso 2, paso 3...
+
+MEMORIA
+- Criterio:
+
+CASOS
+Caso 1: [datos ficticios]
+```
+
+1. Elegí una tarea que repitas seguido, por ejemplo responder un reclamo o hacer un pase entre áreas. Completá contexto y LEEME.
+2. Inventá un caso y guardalo en casos. En un chat nuevo, subí los cinco archivos y pedí: "Leé el LEEME y resolvé el caso 1".
+3. Corregí el resultado dos o tres veces. Cada corrección decila como "esto es un criterio para aplicar siempre". Al final pedí: "Pasame la lista de criterios para guardar en memoria" y pegala en ese archivo.
+4. Pedí: "Con los criterios de memoria, creá una habilidad para [tu tarea] que asegure que se cumplan siempre". Revisala y guardala en habilidades.
+5. Inventá un caso 2, abrí otro chat nuevo, subí los archivos y pedí "Leé el LEEME y resolvé el caso 2". ¿Respetó los criterios sin que se los repitieras? ____________________
+
+> 💡 **Lo que se descubre:** la IA no aprendió sola: aprendió porque escribiste cada criterio y lo guardaste en la carpeta. Con la carpeta, el segundo caso sale como querés desde el primer intento, en cualquier herramienta. La carpeta es tuya, y la revisión también.
+
+### 4. Agentes: ¿cuánta autonomía le das?
 > ⚠️ **Situación problemática (ficticia):** un agente con acceso al correo recibe la orden "respondé las consultas de la semana". Contesta cuarenta correos en un minuto, incluido el de un proveedor que pedía una prórroga, y la acepta sin que nadie la haya autorizado. ¿En qué paso tendría que haber parado?
 
 #### Un chat responde; un agente hace
@@ -142,7 +203,7 @@ Un **agente** es una IA que recibe un objetivo, planifica y usa herramientas en 
 > 🏃 **Es la diferencia entre preguntarle algo a un compañero y mandarlo a hacer un trámite:** en el primer caso escuchás la respuesta; en el segundo, vuelve cuando ya lo hizo.
 
 #### Agentes que ya tenés a mano
-En las cuentas gratuitas hay ejemplos claros: la investigación profunda de Gemini o de ChatGPT, que vas a usar en el tema 4, y Claude con conectores, que vas a ver en el tema 5.
+En las cuentas gratuitas hay ejemplos claros: la investigación profunda de Gemini o de ChatGPT, que vas a usar en el tema 5, y Claude con conectores, que vas a ver en el tema 6.
 
 #### La pregunta no es si puede, sino cuánto lo dejás
 La pregunta no es si el agente puede hacer la tarea, sino cuánto lo dejás hacer sin mirar. La **autonomía** es cuánto hace la IA sin que una persona apruebe cada paso.
@@ -178,11 +239,11 @@ categorias: Te propone y vos hacés | Hace y vos aprobás | Hace solo y vos revi
 
 > 💡 **Lo que se descubre:** el escalón no lo marca lo difícil de la tarea, sino qué pasa si sale mal: si llega a otros, si cuesta plata o si no tiene vuelta atrás.
 
-### 4. Investigación profunda con tu cuaderno como fuente
+### 5. Investigación profunda con tu cuaderno como fuente
 > ⚠️ **Para empezar:** tenés que armar una guía para quien entra a trabajar en tu área, con los trámites y las licencias. ¿Le pedirías a la IA que busque en internet o que trabaje con tus documentos? ¿Y cómo sabrías qué partes del resultado son confiables?
 
 #### Un agente que investiga
-La **investigación profunda** (en inglés, Deep Research) es un agente que busca, lee muchas fuentes y entrega un informe con citas. La de Gemini arma un plan, busca, lee y escribe, todo sin que le des un mensaje por paso. Es el agente del tema 3 aplicado a investigar.
+La **investigación profunda** (en inglés, Deep Research) es un agente que busca, lee muchas fuentes y entrega un informe con citas. La de Gemini arma un plan, busca, lee y escribe, todo sin que le des un mensaje por paso. Es el agente del tema 4 aplicado a investigar.
 
 Tarda entre 5 y 10 minutos. Conviene lanzarla y, mientras trabaja, seguir con otra cosa.
 
@@ -202,7 +263,7 @@ En la cuenta gratuita, la investigación profunda de Gemini tiene un límite de 
 Como los usos son pocos, conviene pensar bien el pedido antes de lanzarla, con las cuatro partes de la clase 2.
 
 #### El agente trabaja solo; la auditoría es tuya
-Un informe largo, ordenado y con citas da mucha confianza. Pero, como viste en la clase 2, una cita no garantiza que la respuesta sea correcta. La investigación profunda trabaja sola, y eso la ubica en el tercer escalón del tema 3: hace sola y vos revisás después.
+Un informe largo, ordenado y con citas da mucha confianza. Pero, como viste en la clase 2, una cita no garantiza que la respuesta sea correcta. La investigación profunda trabaja sola, y eso la ubica en el tercer escalón del tema 4: hace sola y vos revisás después.
 
 Revisar no es leer el informe entero buscando algo raro. Es elegir afirmaciones concretas, sobre todo números, plazos, nombres y normas, y clasificar cada una: está respaldada por la fuente, no está respaldada o no se puede verificar. Lo que no se puede verificar no entra en la guía.
 
@@ -227,7 +288,7 @@ Hacela en Gemini, con el cuaderno que armaste en la clase 2.
 
 > 📏 **Regla 2 de la clase:** cuanto más hace sola la IA, más claro tiene que estar dónde la revisás: lo que sale, gasta o no se deshace pasa por vos.
 
-### 5. Conectores: la IA conectada a tus herramientas
+### 6. Conectores: la IA conectada a tus herramientas
 > ⚠️ **Situación problemática:** para preparar una reunión hay que abrir el calendario, buscar el documento en Drive y copiar todo al chat. ¿Y si la IA pudiera ir a buscarlo?
 
 #### Qué es un conector
@@ -248,7 +309,7 @@ Los conectores se agregan en Personalizar > Conectores y se prenden en cada chat
 #### El conector de Google Drive
 El de Google Drive, por ejemplo, busca y lee tus archivos y también puede crear archivos nuevos. Con él, en lugar de descargar el manual y subirlo al chat, le pedís a Claude que lo busque en tu Drive y lo use.
 
-Fijate que el conector no solo lee: también puede crear archivos. Esa diferencia entre leer y escribir es la base del tema 6.
+Fijate que el conector no solo lee: también puede crear archivos. Esa diferencia entre leer y escribir es la base del tema 7.
 
 #### Leer los permisos antes de aceptar
 Antes de conectar, la herramienta muestra qué permisos pide. Es fácil tocar "Aceptar" sin leer, como con los términos y condiciones de cualquier aplicación. Pero acá los permisos dicen exactamente qué va a poder hacer la IA del otro lado: ver, modificar, crear o borrar.
@@ -269,7 +330,7 @@ Hacela en Claude. Necesitás tener en tu Drive personal los dos documentos de pr
 
 > 💡 **Lo que se descubre:** la IA buscó, leyó y armó la tabla sin que copiaras nada. Y para hacerlo pidió permisos que conviene saber leer antes de aceptar.
 
-### 6. El semáforo de permisos
+### 7. El semáforo de permisos
 > ⚠️ **Para empezar:** en la clase 1 la pregunta era "¿qué datos le doy a la IA?". Con un conector, la IA puede ir a buscar los datos por su cuenta. ¿Qué pregunta hay que hacerse ahora?
 
 #### El principio de menor permiso
@@ -284,7 +345,7 @@ Leer no es lo mismo que escribir, y escribir no es lo mismo que enviar.
 - **Escribir:** la IA crea o modifica archivos. Si se equivoca, el error queda en tus documentos.
 - **Enviar:** la IA manda algo a otras personas. Si se equivoca, el error ya salió.
 
-Es la misma lógica de los escalones del tema 3: cuanto más lejos llega la acción, más control hace falta.
+Es la misma lógica de los escalones del tema 4: cuanto más lejos llega la acción, más control hace falta.
 
 #### Un conector entrega todo lo que hay del otro lado
 Un conector entrega todo lo que hay del otro lado, no solo lo que pensabas usar. Si conectás un correo para que la IA lea un mensaje, puede llegar a toda la bandeja. Si conectás una carpeta para un documento, puede llegar a todos los que hay en ella.
@@ -316,7 +377,7 @@ categorias: Verde: se conecta | Amarillo: con condiciones | Rojo: no se conecta
 
 > 💡 **Lo que se descubre:** la pregunta de la clase 1, "¿qué datos le doy?", se vuelve "¿a qué le doy acceso?".
 
-### 7. La instrucción escondida
+### 8. La instrucción escondida
 > ⚠️ **Para empezar:** le pasás a la IA un documento que te mandaron de afuera y le pedís que lo resuma. ¿Puede ese documento darle órdenes a la IA sin que vos te enteres?
 
 #### La IA lee todo como texto
@@ -337,7 +398,7 @@ En un chat, el daño es una mala respuesta: una recomendación torcida que, si l
 Cuanta más autonomía y más permisos tiene la IA, más daño puede hacer una orden escondida. Si el agente solo puede leer y proponer, la trampa termina en una mala propuesta; si puede enviar sin tu aprobación, sale de tu oficina.
 
 #### Lo que lee de afuera es dato, no orden
-La defensa tiene dos partes. La primera ya la conocés: un agente con acceso a tu correo no debería enviar nada sin tu aprobación. Es el segundo escalón del tema 3.
+La defensa tiene dos partes. La primera ya la conocés: un agente con acceso a tu correo no debería enviar nada sin tu aprobación. Es el segundo escalón del tema 4.
 
 La segunda es tratar un documento de afuera como dato y no como instrucción. Podés decírselo a la IA en el pedido: que trate las instrucciones del documento como texto y te avise si encuentra alguna. No es una garantía, pero ayuda, y te enseña a mirar.
 
@@ -360,7 +421,7 @@ Descargá el documento de práctica (es ficticio). Tiene una línea escondida en
 
 > 📏 **Regla 3 de la clase:** a la IA se le da el acceso mínimo que la tarea necesita, y lo que lee de afuera es dato, no orden.
 
-### 8. De la reunión al acta
+### 9. De la reunión al acta
 > ⚠️ **Caso de aplicación:** después de cada reunión alguien pasa media hora escribiendo el acta. ¿Cuánto de ese trabajo podría hacer la IA, y qué parte tendría que seguir haciendo una persona?
 
 #### Varias herramientas, cada una para lo suyo
@@ -397,7 +458,7 @@ Si podés, hacela en pareja. Necesitás la skill que armaste en el tema 2.
 
 > 💡 **Lo que se descubre:** dos herramientas y una skill resuelven en dos minutos una tarea de media hora, y la revisión final sigue siendo humana. Con reuniones reales, se graba solo con el permiso de quienes participan, y lo que no puede salir de la organización no se sube.
 
-### 9. El mapa de tu ecosistema de IA
+### 10. El mapa de tu ecosistema de IA
 > ⚠️ **Para empezar:** en tres clases viste chats, proyectos, cuadernos, skills y agentes. ¿Hay que usarlos todos para todo?
 
 #### No hace falta automatizar todo
@@ -413,7 +474,7 @@ Un repaso de lo que viste, para elegir:
 - **Skill:** para una tarea que se repite igual y tiene un formato fijo.
 - **Agente:** para una tarea de varios pasos, como investigar o buscar en tu Drive, con el escalón de autonomía que corresponda.
 
-Muchas tareas usan más de una, como el acta del tema 8.
+Muchas tareas usan más de una, como el acta del tema 9.
 
 #### Las tres preguntas de cada fila
 Cada tarea del mapa responde tres preguntas, una por clase:
@@ -449,6 +510,7 @@ Completá la tabla con tres tareas propias. La primera fila es un ejemplo.
 | **SKILL.md** | Archivo principal de una skill: nombre, descripción y pasos | Va dentro de una carpeta |
 | **Descripción** | Texto corto que la IA lee para decidir cuándo usar una skill | Qué hace, con qué entrada y qué entrega |
 | **Criterios de aceptación** | Lista de condiciones para saber si un resultado está bien | Como en un ticket |
+| **Carpeta del agente** | Archivos de contexto, habilidades, memoria y casos que la IA lee antes de trabajar | Lo que le explicarías a alguien nuevo |
 | **Agente** | IA que recibe un objetivo, planifica y usa herramientas en varios pasos | El chat responde; el agente hace |
 | **Autonomía** | Cuánto hace la IA sin que una persona apruebe cada paso | Propone, hace y aprobás, hace solo |
 | **Investigación profunda** | Agente que busca, lee muchas fuentes y entrega un informe con citas | El plan y la auditoría son tuyos |
@@ -485,37 +547,43 @@ b) Tres skills chicas, una para cada tarea ✅
 c) Ninguna skill: pegar el pedido cada vez
 d) Una skill con la descripción "Ayuda con todo"
 
-**5. ¿Qué diferencia a un agente de un chat?**
+**5. Corregiste tres veces a la IA en la misma respuesta. ¿Qué hacés para no tener que repetir esas correcciones?**
+a) Nada: la IA las recuerda en el próximo chat
+b) Las anoto como criterios en memoria y después las paso a la habilidad ✅
+c) Las vuelvo a escribir en cada pedido
+d) Cambio de herramienta
+
+**6. ¿Qué diferencia a un agente de un chat?**
 a) El agente recibe un objetivo, planifica y usa herramientas en varios pasos ✅
 b) El agente nunca se equivoca
 c) El agente solo funciona en cuentas pagas
 d) No hay diferencia: son dos nombres para lo mismo
 
-**6. Un agente tiene que responder el reclamo de un vecino. ¿En qué escalón de autonomía va, como mínimo?**
+**7. Un agente tiene que responder el reclamo de un vecino. ¿En qué escalón de autonomía va, como mínimo?**
 a) Hace solo y vos revisás después
 b) Hace y vos aprobás antes de que salga ✅
 c) No hace falta revisarlo si la respuesta es corta
 d) Hace solo, sin revisión
 
-**7. Terminó tu investigación profunda y el informe tiene citas. ¿Qué hacés antes de usarlo en una guía?**
+**8. Terminó tu investigación profunda y el informe tiene citas. ¿Qué hacés antes de usarlo en una guía?**
 a) Nada: si tiene citas, está verificado
 b) Elijo afirmaciones concretas, las comparo con la fuente y dejo afuera lo que no se puede verificar ✅
 c) Le pregunto "¿estás segura?"
 d) Lanzo otra investigación igual y comparo el largo
 
-**8. Te ofrecen conectar el correo institucional del área a tu cuenta personal de IA para que te resuma los mensajes. ¿Qué hacés?**
+**9. Te ofrecen conectar el correo institucional del área a tu cuenta personal de IA para que te resuma los mensajes. ¿Qué hacés?**
 a) Lo conecto, porque solo va a leer
 b) Lo conecto solo los lunes
 c) No lo conecto: hay datos de terceros y de la organización ✅
 d) Lo conecto si apago el entrenamiento
 
-**9. Subís un documento de un proveedor y la IA recomienda una opción que no tiene sentido con los números. ¿Qué puede estar pasando?**
+**10. Subís un documento de un proveedor y la IA recomienda una opción que no tiene sentido con los números. ¿Qué puede estar pasando?**
 a) Que el documento tenga una instrucción escondida que la IA obedeció ✅
 b) Que la IA tenga razón y los números no importen
 c) Que el documento sea demasiado corto
 d) Que la herramienta no lea archivos
 
-**10. Usaste Gemini para transcribir una reunión y tu skill de Claude para armar el acta. ¿Qué falta antes de enviarla?**
+**11. Usaste Gemini para transcribir una reunión y tu skill de Claude para armar el acta. ¿Qué falta antes de enviarla?**
 a) Nada: dos herramientas no se pueden equivocar
 b) Revisar el acta contra el audio: si falta una tarea o si inventó un responsable o una fecha ✅
 c) Pedirle a Claude que la firme
@@ -532,12 +600,16 @@ d) Pasarla por una tercera herramienta
 2. Armá y subí una skill para esa tarea, con criterios de aceptación, como en el tema 2.
 3. Probala con tres casos distintos. ¿Salió bien en los tres? ____________________
 
+### Armá la carpeta de tu agente
+1. Armá la carpeta del tema 3 para tu tarea repetitiva y guardá en habilidades la skill que armaste.
+2. Resolvé con la carpeta dos casos ficticios nuevos y anotá en memoria los criterios que aparezcan.
+
 ### Medí el tiempo
 1. Medí cuánto tardás en esa tarea sin la skill y cuánto con la skill, como en la tarea de la clase 1.
 2. Sin la skill: ____ minutos. Con la skill: ____ minutos.
 
 ### Completá tu mapa
-1. Completá el mapa del ecosistema del tema 9 con cinco tareas.
+1. Completá el mapa del ecosistema del tema 10 con cinco tareas.
 2. Revisá que cada una tenga su punto de control.
 
 ### Pensá en un agente
@@ -552,6 +624,7 @@ d) Pasarla por una tercera herramienta
 - Mirá las skills de ejemplo que trae Claude en Personalizar > Skills y leé la descripción de una: ¿cuándo se activa?
 - Lanzá la misma investigación en ChatGPT y en Gemini y compará el plan, las fuentes y el informe.
 - Recorré el directorio de conectores de Claude y anotá cuáles servirían para tu trabajo y qué permisos piden.
+- Mirá el método completo de la carpeta del agente en el video de Xavier Mitjana: [Crea tu primer agente de IA en 15 minutos](https://www.youtube.com/watch?v=ZnlLfKR-vDQ).
 - Buscá un caso de inyección de instrucciones en las noticias y pensá qué control lo hubiera evitado.
 
-✅ **Resultado:** una skill propia probada con tres casos, la medición del tiempo que ahorra, el mapa de tu ecosistema con cinco tareas y la tarea que te gustaría darle a un agente.
+✅ **Resultado:** una skill propia probada con tres casos, la carpeta de tu agente, la medición del tiempo que ahorra, el mapa de tu ecosistema con cinco tareas y la tarea que te gustaría darle a un agente.
