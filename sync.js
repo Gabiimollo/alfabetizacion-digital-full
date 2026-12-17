@@ -248,6 +248,19 @@
     }
   }
 
+  /* Pide que n8n mande la clave a un correo: la misma si ya tenía una, o una nueva.
+     n8n responde siempre lo mismo, mande o no el correo (por los límites), así
+     nadie puede averiguar qué correos están en la planilla. */
+  async function pedirClave(correo, nombre, sitio) {
+    if (!cfg.webhookPedirClave) throw error("Falta la dirección del pedido de claves en campus-config.js.", "config");
+    try {
+      return await llamar(cfg.webhookPedirClave, { correo, nombre, sitio });
+    } catch (e) {
+      if (e.codigo === "400") throw error("Revisá el correo: parece que tiene un error de tipeo.", "400");
+      throw e;
+    }
+  }
+
   /* ---------- Arranque ---------- */
   let arrancando = null;
   function arrancar() {
@@ -270,7 +283,7 @@
 
   window.CAMPUS = {
     activo, guardar, leer, quitar, borrar,
-    entrar, salir, borrarTodo, enviarClaves,
+    entrar, salir, borrarTodo, enviarClaves, pedirClave,
     sesion: sesionAbierta,
     estado: () => estado,
     docente: () => esDocente && !!cfg.webhookEnviarClaves,
@@ -278,6 +291,7 @@
     pendientes: () => leerJSON(K_PENDIENTES, []).length,
     aviso: () => { const a = aviso; aviso = ""; return a; },
     reintentar: () => { if (sesionAbierta()) { poner("guardando"); return subirPendientes(); } },
+    pedirActivo: !!cfg.webhookPedirClave,
     formularioClave: cfg.formularioClave || ""
   };
 })();

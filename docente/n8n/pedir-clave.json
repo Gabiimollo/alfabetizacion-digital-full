@@ -1,0 +1,833 @@
+{
+  "name": "Campus: pedir clave",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "campus-pedir-clave",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://cursosutec.juangabrielmollo.com.ar,https://alfabetizacion-digital-steel.vercel.app"
+        }
+      },
+      "id": "75e907df-fc76-40eb-812a-a64279ccbdd0",
+      "name": "Formulario Pedir clave",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "c0f98d7c-1c94-43ad-adaf-be0d8aac82de"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eba12dd0-939e-45f0-93d8-239e422600e0",
+              "name": "idPlanilla",
+              "value": "COMPLETAR_ID_DE_LA_PLANILLA",
+              "type": "string"
+            },
+            {
+              "id": "7be4d278-0103-40e1-9e36-b4bd07164b7f",
+              "name": "urlCampus",
+              "value": "https://cursosutec.juangabrielmollo.com.ar/",
+              "type": "string"
+            },
+            {
+              "id": "38882a77-76a8-41c4-af5d-eb33ddf97e63",
+              "name": "pedidosPorCorreo",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "5080831b-7027-4a49-a197-1b9695a3be36",
+              "name": "minutosEntrePedidos",
+              "value": 15,
+              "type": "number"
+            },
+            {
+              "id": "2d4c92fb-31bc-410b-9f9f-bfa5e1f83a39",
+              "name": "nuevasPorDia",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "109cd3c4-5520-44bf-9b0b-184744d9ea01",
+              "name": "pedidosPorDia",
+              "value": 100,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b0e62fcf-b4df-4197-b651-abaded76ac76",
+      "name": "Configuración",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lee el pedido del formulario \"¿Perdiste tu clave?\" del Campus: correo, nombre (opcional) y el campo trampa.\nlet b = $input.first().json.body;\nif (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }\nif (!b || typeof b !== 'object' || Array.isArray(b)) b = {};\nconst correo = String(b.correo || '').trim().toLowerCase();\nconst valido = correo.length <= 120 && /^[^\\s@,;:<>()\\[\\]\"'\\\\]+@[^\\s@,;:<>()\\[\\]\"'\\\\]+\\.[a-z]{2,}$/.test(correo);\nconst nombre = String(b.nombre || '').replace(/[\\u0000-\\u001f<>]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 80);\n// El campo \"sitio\" está escondido en el formulario: si viene completo, lo llenó un bot.\nconst trampa = String(b.sitio || '').trim() !== '';\nreturn [{ json: { correo: valido ? correo : '', nombre, valido, trampa } }];\n"
+      },
+      "id": "c9008f03-c93f-4bcd-84a6-eec2589e510f",
+      "name": "Validar pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "8f9e2a06-5ecd-4caf-9e76-ec26db8aaa61",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ba82955c-4a70-4eb9-a8a0-fb9e66be0f11",
+      "name": "¿Correo válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"error\": \"correo\", \"mensaje\": \"Revisá el correo\" }",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "2acdf3c3-10bc-49e4-8bfd-ad6e293221cc",
+      "name": "Responder 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        896,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": true }",
+        "options": {}
+      },
+      "id": "bb8d42e1-e517-4cd6-a793-cc1ff384b3b8",
+      "name": "Responder OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        896,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "a33bedbf-6ad9-4642-94b4-5802c0b4467a",
+              "leftValue": "={{ $('Validar pedido').first().json.trampa }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "47c1a75f-7105-474c-9517-2dcd64465a5c",
+      "name": "¿Es una persona?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "type": "SHA256",
+        "value": "={{ $('Validar pedido').first().json.correo }}",
+        "dataPropertyName": "idCorreo"
+      },
+      "id": "f64f2e21-ddf0-47bb-9edf-c13ac338e2d3",
+      "name": "Hash del correo",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "collection": "pedidos",
+        "query": "={{ JSON.stringify({ fecha: { $lt: Date.now() - 86400000 } }) }}",
+        "queryParameters": "=[]"
+      },
+      "id": "1338e030-2f73-4976-9bd0-db5ca87b0e29",
+      "name": "Borrar pedidos viejos",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.5,
+      "position": [
+        1568,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "collection": "pedidos",
+        "options": {},
+        "query": "={{ JSON.stringify({ fecha: { $gte: Date.now() - 86400000 } }) }}",
+        "queryParameters": "=[]"
+      },
+      "id": "5b6f09f4-ca11-40cc-a874-e2fc8c2aa280",
+      "name": "Pedidos de hoy",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.5,
+      "position": [
+        1792,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Configuración').first().json.idPlanilla }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Hoja 1",
+          "mode": "list",
+          "value": "gid=0"
+        },
+        "options": {}
+      },
+      "id": "36a5372a-5cfe-479e-9875-606d3231afed",
+      "name": "Leer planilla",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2016,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "action": "generate",
+        "dataPropertyName": "aleatorio",
+        "encodingType": "hex",
+        "stringLength": 64
+      },
+      "id": "523d1765-4281-4d0a-896a-45daedda4bee",
+      "name": "Bytes al azar",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [
+        2240,
+        0
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Decide qué hacer con el pedido:\n// - reenviar: el correo ya tiene clave en la planilla, se le manda la misma (su progreso sigue igual);\n// - nueva: el correo no tiene clave, se genera una, se registra y se manda;\n// - nada: se pasó de algún límite (no se manda nada; el Campus ya respondió lo mismo que siempre).\n// El bloque compartido es una copia exacta del de claves.js del Campus.\n  // --- inicio del bloque compartido con n8n ---\n  const ALFABETO = \"23456789ABCDEFGHJKMNPQRSTUVWXYZ\";\n  const LARGO_AZAR = 15;\n\n  function caracterControl(cuerpo) {\n    let suma = 0;\n    for (let i = 0; i < cuerpo.length; i++) suma += (i + 1) * ALFABETO.indexOf(cuerpo[i]);\n    return ALFABETO[suma % ALFABETO.length];\n  }\n\n  /* Convierte bytes al azar en una clave. Descarta los bytes de 248 en\n     adelante (248 = 31 × 8) para que todos los caracteres salgan con la\n     misma probabilidad. Devuelve null si no alcanzaron los bytes. */\n  function claveDesdeBytes(bytes) {\n    let cuerpo = \"\";\n    for (let i = 0; i < bytes.length && cuerpo.length < LARGO_AZAR; i++) {\n      if (bytes[i] < 248) cuerpo += ALFABETO[bytes[i] % ALFABETO.length];\n    }\n    if (cuerpo.length < LARGO_AZAR) return null;\n    return formatear(cuerpo + caracterControl(cuerpo));\n  }\n\n  function normalizar(texto) {\n    return String(texto || \"\").toUpperCase().replace(/[\\s-]/g, \"\");\n  }\n\n  function formatear(texto) {\n    return normalizar(texto).replace(/(.{4})(?=.)/g, \"$1-\");\n  }\n\n  function esValida(texto) {\n    const n = normalizar(texto);\n    if (n.length !== LARGO_AZAR + 1) return false;\n    for (const c of n) if (ALFABETO.indexOf(c) < 0) return false;\n    return caracterControl(n.slice(0, LARGO_AZAR)) === n[LARGO_AZAR];\n  }\n  // --- fin del bloque compartido con n8n ---\n\nconst esc = t => String(t == null ? '' : t).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nfunction correoHtml(nombre, clave, url) {\n  const saludo = nombre ? 'Hola, ' + esc(nombre) + ':' : 'Hola:';\n  return '<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Tu clave para el Campus de cursos</title></head>'\n  + '<body style=\"margin:0;padding:0;background:#f8fafc;font-family:Segoe UI,Helvetica,Arial,sans-serif;color:#1f1a33;\">'\n  + '<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f8fafc;\"><tr><td align=\"center\" style=\"padding:24px 12px;\">'\n  + '<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:520px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e4e2ef;\">'\n  + '<tr><td style=\"background:#9333ea;background-image:linear-gradient(120deg,#9333ea,#06b6d4);padding:22px 24px;color:#ffffff;\">'\n  + '<div style=\"font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.9;\">Prof. Juan Gabriel Mollo</div>'\n  + '<div style=\"font-size:24px;font-weight:700;margin-top:4px;\">Campus de Cursos</div></td></tr>'\n  + '<tr><td style=\"padding:24px;font-size:16px;line-height:1.6;\">'\n  + '<p style=\"margin:0 0 12px;\">' + saludo + '</p>'\n  + '<p style=\"margin:0 0 18px;color:#4b5468;\">Esta es tu clave para guardar tu avance en el Campus de cursos y seguirlo en cualquier dispositivo.</p>'\n  + '<div style=\"background:#f3e8ff;border-radius:14px;padding:18px 12px;text-align:center;font-family:Consolas,Menlo,monospace;font-size:24px;font-weight:700;letter-spacing:.06em;color:#7e22ce;white-space:nowrap;\">' + esc(clave) + '</div>'\n  + '<p style=\"margin:22px 0 10px;font-weight:600;\">Para entrar:</p>'\n  + '<ol style=\"margin:0 0 18px;padding-left:22px;color:#4b5468;\">'\n  + '<li style=\"margin-bottom:6px;\">Abrí el Campus y tocá <strong style=\"color:#1f1a33;\">Mi progreso</strong>.</li>'\n  + '<li style=\"margin-bottom:6px;\">Tocá <strong style=\"color:#1f1a33;\">Tengo una clave</strong>.</li>'\n  + '<li>Pegá la clave y tocá <strong style=\"color:#1f1a33;\">Entrar</strong>.</li></ol>'\n  + '<p style=\"margin:0 0 22px;text-align:center;\"><a href=\"' + esc(url) + '\" style=\"display:inline-block;background:#9333ea;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:12px;\">Ir al Campus</a></p>'\n  + '<div style=\"background:#ffedd5;border-radius:12px;padding:12px 14px;color:#7c2d12;font-size:15px;\">Guardá esta clave. No la compartas: quien la tenga ve tus respuestas.</div>'\n  + '</td></tr>'\n  + '<tr><td style=\"padding:14px 24px 20px;border-top:1px solid #e4e2ef;font-size:13px;color:#4b5468;\">Si no pediste esta clave, podés ignorar este correo.</td></tr>'\n  + '</table></td></tr></table></body></html>';\n}\nfunction correoTexto(nombre, clave, url) {\n  return (nombre ? 'Hola, ' + nombre + ':' : 'Hola:') + '\\n\\n'\n    + 'Esta es tu clave para guardar tu avance en el Campus de cursos y seguirlo en cualquier dispositivo:\\n\\n'\n    + '    ' + clave + '\\n\\n'\n    + 'Para entrar:\\n1. Abrí el Campus y tocá Mi progreso.\\n2. Tocá Tengo una clave.\\n3. Pegá la clave y tocá Entrar.\\n\\n'\n    + 'Campus: ' + url + '\\n\\n'\n    + 'Guardá esta clave. No la compartas: quien la tenga ve tus respuestas.\\n\\n'\n    + 'Si no pediste esta clave, podés ignorar este correo.\\n';\n}\n\nconst cfg = $('Configuración').first().json;\nconst pedido = $('Validar pedido').first().json;\nconst idCorreo = $('Hash del correo').first().json.idCorreo;\nconst ahora = Date.now();\n\n// Límites, con los pedidos de las últimas 24 horas.\nconst pedidos = $('Pedidos de hoy').all().map(i => i.json).filter(p => p && p.id && Number(p.fecha) >= ahora - 86400000);\nconst mios = pedidos.filter(p => p.id === idCorreo);\nconst ultimo = mios.reduce((m, p) => Math.max(m, Number(p.fecha) || 0), 0);\nconst nuevasHoy = pedidos.filter(p => p.tipo === 'nueva').length;\nconst nada = motivo => [{ json: { accion: 'nada', motivo } }];\nif (pedidos.length >= Number(cfg.pedidosPorDia)) return nada('tope diario');\nif (mios.length >= Number(cfg.pedidosPorCorreo)) return nada('tope por correo');\nif (ahora - ultimo < Number(cfg.minutosEntrePedidos) * 60000) return nada('muy seguido');\n\n// La planilla. Los encabezados se reconocen sin importar mayúsculas, tildes ni puntos.\nconst norm = s => String(s == null ? '' : s).trim().toLowerCase();\nconst base = k => String(k).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');\nconst filas = $('Leer planilla').all().map(i => i.json).filter(f => f && f.row_number);\nconst encabezados = Object.keys(filas[0] || {}).filter(k => k !== 'row_number');\nconst col = (prefijos, porDefecto) => encabezados.find(k => prefijos.some(p => base(k).startsWith(p))) || porDefecto;\nconst columnas = {\n  nombre: col(['nombre'], 'NOMBRE'), correo: col(['correo', 'email', 'mail'], 'CORREO'), clave: col(['clave'], 'CLAVE'),\n  estado: col(['estado'], 'ESTADO'), docente: col(['docente'], 'DOCENTE'), enviada: col(['envi'], 'ENVIADO EL.')\n};\nconst esDocente = v => ['sí', 'si', 'x', 'true', '1'].includes(norm(v));\nconst delCorreo = filas.filter(f => norm(f[columnas.correo]) === pedido.correo);\nconst conClave = delCorreo.find(f => String(f[columnas.clave] || '').trim());\n\nlet accion, clave, fila;\nif (conClave) {\n  accion = 'reenviar';\n  fila = conClave;\n  clave = formatear(fila[columnas.clave]);\n  if (!esValida(clave)) throw new Error('La clave de la fila ' + fila.row_number + ' no es válida. Borrala de la planilla para que se genere una nueva.');\n} else {\n  if (nuevasHoy >= Number(cfg.nuevasPorDia)) return nada('tope de claves nuevas');\n  accion = 'nueva';\n  fila = delCorreo[0] || null;   // si el correo ya estaba anotado sin clave, se completa esa fila\n  const usadas = new Set(filas.map(f => normalizar(f[columnas.clave])).filter(Boolean));\n  const hex = String($input.first().json.aleatorio || '');\n  const bytes = [];\n  for (let k = 0; k + 1 < hex.length; k += 2) bytes.push(parseInt(hex.slice(k, k + 2), 16));\n  clave = claveDesdeBytes(bytes);\n  if (!clave || usadas.has(normalizar(clave))) throw new Error('No se pudo generar una clave nueva. El participante puede volver a pedirla.');\n}\nconst nombre = String((fila && fila[columnas.nombre]) || pedido.nombre || '').trim();\nreturn [{ json: {\n  accion, correo: pedido.correo, nombre, clave, claveNormalizada: normalizar(clave),\n  docente: fila ? esDocente(fila[columnas.docente]) : false,\n  row_number: fila ? fila.row_number : null, columnas,\n  idCorreo, fecha: ahora, emitida: new Date(ahora).toISOString(),\n  asunto: 'Tu clave para el Campus de cursos',\n  html: correoHtml(nombre, clave, cfg.urlCampus),\n  texto: correoTexto(nombre, clave, cfg.urlCampus)\n} }];\n"
+      },
+      "id": "37fa209f-737f-4fba-8282-2a5a64007558",
+      "name": "Decidir",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2464,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "5f2dfb0c-37dc-4f62-aee7-903e5d4506df",
+              "leftValue": "={{ $json.accion !== 'nada' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "cd990a3b-979d-461c-814a-5bd86abc0ddc",
+      "name": "¿Hay que enviar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2688,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "edcca1da-50cc-4ae6-9209-145ca9105b34",
+              "leftValue": "={{ $json.accion === 'nueva' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0bf4c473-c81e-4e99-806a-9b925cdbdf64",
+      "name": "¿Clave nueva?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2912,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "type": "SHA256",
+        "value": "={{ $json.claveNormalizada }}",
+        "dataPropertyName": "id"
+      },
+      "id": "db1e5384-7dc6-4396-9f9a-c7802ad6f8af",
+      "name": "Hash de la clave",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [
+        3136,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "findOneAndUpdate",
+        "collection": "claves",
+        "fields": "id,emitida,docente",
+        "upsert": true,
+        "options": {
+          "dateFields": "emitida"
+        }
+      },
+      "id": "13438cb1-dbec-4b6c-b0c0-e3054baa2e99",
+      "name": "Registrar clave",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.5,
+      "position": [
+        3360,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Decidir').first().json.correo }}",
+        "subject": "={{ $('Decidir').first().json.asunto }}",
+        "message": "={{ $('Decidir').first().json.html }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Campus de Cursos"
+        }
+      },
+      "id": "67db8b18-def9-4945-8b23-fa0488e04f4d",
+      "name": "Enviar correo",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3584,
+        0
+      ],
+      "webhookId": "a61b5ed7-fb50-4558-b630-ffc2e96de383",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lo que se escribe en la planilla, con los nombres de columna tal como están en ella.\nconst d = $('Decidir').first().json;\nconst c = d.columnas;\nconst fallo = !!($input.first().json && $input.first().json.error);\nconst fila = {};\nif (d.row_number) fila.row_number = d.row_number;\nelse { fila[c.nombre] = d.nombre; fila[c.correo] = d.correo; }\nfila[c.clave] = d.clave;\nfila[c.estado] = fallo ? 'Error' : 'Enviada';\nif (!fallo) fila[c.enviada] = $now.setZone('America/Argentina/Buenos_Aires').toFormat('dd/MM/yyyy HH:mm');\nreturn [{ json: fila }];\n"
+      },
+      "id": "658262e6-0f79-4000-8655-f9369ed6c057",
+      "name": "Fila para la planilla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3808,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "7fc77f28-5ba7-4a3c-8c4c-ed9db2a659a6",
+              "leftValue": "={{ !$('Decidir').first().json.row_number }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "68e7c6e2-3320-451d-8f2b-8647e2aeb5df",
+      "name": "¿Fila nueva?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        4032,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Configuración').first().json.idPlanilla }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Hoja 1",
+          "mode": "list",
+          "value": "gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "4e70bb9d-0c14-44d6-99c8-60077553bd86",
+      "name": "Agregar fila",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4256,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Configuración').first().json.idPlanilla }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Hoja 1",
+          "mode": "list",
+          "value": "gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "4728c307-3f7c-4f01-8d8c-f422463f6cbb",
+      "name": "Actualizar fila",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4256,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// El pedido que se anota para los límites: solo el SHA-256 del correo, la hora y el tipo. Nunca el correo.\nconst d = $('Decidir').first().json;\nreturn [{ json: { id: d.idCorreo, fecha: d.fecha, tipo: d.accion } }];\n"
+      },
+      "id": "7d961f43-aa9d-481e-a769-e8ea2d0ed2d6",
+      "name": "Datos del pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "pedidos",
+        "fields": "id,fecha,tipo",
+        "options": {}
+      },
+      "id": "45fb2915-e177-46a0-b538-9d8fc5f52620",
+      "name": "Anotar pedido",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.5,
+      "position": [
+        4704,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Formulario Pedir clave": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración": {
+      "main": [
+        [
+          {
+            "node": "Validar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar pedido": {
+      "main": [
+        [
+          {
+            "node": "¿Correo válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder OK": {
+      "main": [
+        [
+          {
+            "node": "¿Es una persona?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash del correo": {
+      "main": [
+        [
+          {
+            "node": "Borrar pedidos viejos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Borrar pedidos viejos": {
+      "main": [
+        [
+          {
+            "node": "Pedidos de hoy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedidos de hoy": {
+      "main": [
+        [
+          {
+            "node": "Leer planilla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer planilla": {
+      "main": [
+        [
+          {
+            "node": "Bytes al azar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bytes al azar": {
+      "main": [
+        [
+          {
+            "node": "Decidir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decidir": {
+      "main": [
+        [
+          {
+            "node": "¿Hay que enviar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash de la clave": {
+      "main": [
+        [
+          {
+            "node": "Registrar clave",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar clave": {
+      "main": [
+        [
+          {
+            "node": "Enviar correo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar correo": {
+      "main": [
+        [
+          {
+            "node": "Fila para la planilla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fila para la planilla": {
+      "main": [
+        [
+          {
+            "node": "¿Fila nueva?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agregar fila": {
+      "main": [
+        [
+          {
+            "node": "Datos del pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar fila": {
+      "main": [
+        [
+          {
+            "node": "Datos del pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos del pedido": {
+      "main": [
+        [
+          {
+            "node": "Anotar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Correo válido?": {
+      "main": [
+        [
+          {
+            "node": "Responder OK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es una persona?": {
+      "main": [
+        [
+          {
+            "node": "Hash del correo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay que enviar?": {
+      "main": [
+        [
+          {
+            "node": "¿Clave nueva?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Clave nueva?": {
+      "main": [
+        [
+          {
+            "node": "Hash de la clave",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar correo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Fila nueva?": {
+      "main": [
+        [
+          {
+            "node": "Agregar fila",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Actualizar fila",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "active": false
+}
