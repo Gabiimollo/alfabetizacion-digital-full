@@ -6,10 +6,11 @@
   const btn = document.getElementById("btn-progreso");
   const panel = document.getElementById("panel-progreso");
   const cuerpo = document.getElementById("panel-cuerpo");
+  const panelPedir = document.getElementById("panel-pedir");   // segundo modal: "Pedir mi clave"
   if (!C || !C.activo || !btn || !panel) return; // Sin las direcciones de n8n en campus-config.js: todo sigue como antes.
 
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const PRIVACIDAD = "Tu clave no tiene datos tuyos. Guardamos solo tu avance y tus respuestas. No escribas datos personales en las respuestas.";
+  const PRIVACIDAD = "Tu clave no tiene datos tuyos. No escribas datos personales en las respuestas.";
   const AVISO = "Guardá esta clave. Es la única forma de recuperar tu avance en otro dispositivo. No la compartas: quien la tenga ve tus respuestas.";
   // Texto del botón de arriba y del estado en el panel, según cómo está el guardado.
   const TEXTOS = {
@@ -98,31 +99,13 @@
 
   function vistaSinClave() {
     const aviso = C.aviso();
-    const pedir = C.pedirActivo ? `
-      <details class="pedir-clave" id="pedir-clave">
-        <summary>¿Perdiste tu clave o no tenés una?</summary>
-        <form id="form-pedir" novalidate>
-          <p>Escribí tu correo y te mandamos tu clave. Si ya tenías una, te llega la misma y no perdés tu avance.</p>
-          <label for="pedir-correo">Tu correo</label>
-          <input id="pedir-correo" type="email" autocomplete="email" inputmode="email" maxlength="120" spellcheck="false" aria-describedby="error-pedir">
-          <label for="pedir-nombre">Tu nombre <span class="opcional">(opcional)</span></label>
-          <input id="pedir-nombre" autocomplete="name" maxlength="80">
-          <div class="trampa" aria-hidden="true"><label for="pedir-sitio">No completes este campo</label><input id="pedir-sitio" tabindex="-1" autocomplete="off"></div>
-          <button type="submit" class="bp pri" id="btn-pedir">Enviarme la clave</button>
-          <p class="panel-info" id="info-pedir" aria-live="polite"></p>
-          <p class="panel-error" id="error-pedir" role="alert"></p>
-          <p class="nota">Usamos tu correo solo para mandarte la clave.</p>
-        </form>
-      </details>`
+    const pedir = C.pedirActivo && panelPedir
+      ? `<button type="button" class="enlace-boton" id="btn-abrir-pedir">¿Perdiste tu clave o no tenés una?</button>`
       : C.formularioClave
         ? `<p><a class="enlace-pedir" href="${esc(C.formularioClave)}" target="_blank" rel="noopener">No tengo clave: pedila acá</a></p>` : "";
     cuerpo.innerHTML = `
       ${aviso ? `<p class="aviso-clave" role="alert">${esc(aviso)}</p>` : ""}
-      <div class="estado-sync" id="estado-local">
-        <span class="icono" aria-hidden="true">📱</span>
-        <div><strong>Tu avance se guarda solo en este dispositivo</strong>
-        <span>Si entrás con tu clave, lo guardamos en tu cuenta y lo seguís en cualquier celular o computadora.</span></div>
-      </div>
+      <p>Entrá con tu clave para guardar tu avance y seguirlo en cualquier dispositivo.</p>
       <form id="form-clave" novalidate>
         <label for="campo-clave">Tengo una clave</label>
         <div class="fila-clave" style="margin-top:8px">
@@ -164,19 +147,43 @@
         b.disabled = false; b.textContent = "Entrar";
       }
     });
-    if (C.pedirActivo) prepararPedido();
+    const abrir = document.getElementById("btn-abrir-pedir");
+    if (abrir) abrir.addEventListener("click", abrirPedido);
     setTimeout(() => campo.focus(), 50);
   }
 
-  /* "¿Perdiste tu clave o no tenés una?": n8n manda la clave al correo. La
-     respuesta es siempre la misma, así no se puede averiguar qué correos están anotados. */
+  /* "¿Perdiste tu clave o no tenés una?" abre un segundo modal, "Pedir mi clave":
+     n8n manda la clave al correo. La respuesta es siempre la misma, así no se
+     puede averiguar qué correos están anotados. */
+  function abrirPedido() {
+    panel.close();
+    document.getElementById("pedir-cuerpo").innerHTML = `
+      <form id="form-pedir" class="pedir-clave" novalidate>
+        <p>Te la mandamos por correo. Si ya tenías una, te llega la misma.</p>
+        <label for="pedir-correo">Tu correo</label>
+        <input id="pedir-correo" type="email" autocomplete="email" inputmode="email" maxlength="120" spellcheck="false" aria-describedby="error-pedir">
+        <label for="pedir-nombre">Tu nombre <span class="opcional">(opcional)</span></label>
+        <input id="pedir-nombre" autocomplete="name" maxlength="80">
+        <div class="trampa" aria-hidden="true"><label for="pedir-sitio">No completes este campo</label><input id="pedir-sitio" tabindex="-1" autocomplete="off"></div>
+        <button type="submit" class="bp pri" id="btn-pedir">Enviarme la clave</button>
+        <p class="panel-info" id="info-pedir" aria-live="polite"></p>
+        <p class="panel-error" id="error-pedir" role="alert"></p>
+      </form>
+      <button type="button" class="enlace-boton" id="btn-volver-clave">Ya tengo una clave</button>`;
+    document.getElementById("btn-volver-clave").addEventListener("click", () => {
+      panelPedir.close(); panel.showModal(); dibujar();
+    });
+    panelPedir.showModal();
+    prepararPedido();
+    setTimeout(() => document.getElementById("pedir-correo").focus(), 50);
+  }
+
   function prepararPedido() {
     const form = document.getElementById("form-pedir");
     const correo = document.getElementById("pedir-correo");
     const info = document.getElementById("info-pedir");
     const err = document.getElementById("error-pedir");
     const b = document.getElementById("btn-pedir");
-    document.getElementById("pedir-clave").addEventListener("toggle", e => { if (e.currentTarget.open) correo.focus(); });
     correo.addEventListener("input", () => { err.textContent = ""; correo.removeAttribute("aria-invalid"); });
     form.addEventListener("submit", async ev => {
       ev.preventDefault();
@@ -188,7 +195,7 @@
       b.disabled = true; b.textContent = "Enviando…"; err.textContent = ""; info.textContent = "";
       try {
         await C.pedirClave(valor, document.getElementById("pedir-nombre").value.trim(), document.getElementById("pedir-sitio").value);
-        info.textContent = `Listo. En unos minutos te llega la clave a ${valor}. Si no la ves, revisá el correo no deseado. Si en 15 minutos no llegó, volvé a pedirla.`;
+        info.textContent = `Listo. Revisá ${valor} en unos minutos, también en el correo no deseado.`;
         b.textContent = "Enviarme la clave";
         setTimeout(() => { b.disabled = false; }, 15000);
       } catch (e) {
@@ -271,6 +278,10 @@
   document.getElementById("panel-cerrar").addEventListener("click", () => panel.close());
   panel.addEventListener("click", e => { if (e.target === panel) panel.close(); });
   panel.addEventListener("close", () => { claveNueva = ""; });
+  if (panelPedir) {
+    document.getElementById("pedir-cerrar").addEventListener("click", () => panelPedir.close());
+    panelPedir.addEventListener("click", e => { if (e.target === panelPedir) panelPedir.close(); });
+  }
   window.addEventListener("campus:estado", () => {
     pintarBoton();
     const el = document.getElementById("estado-sync");
