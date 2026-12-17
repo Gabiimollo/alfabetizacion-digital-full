@@ -365,8 +365,11 @@
   .docente { padding: 14px; border-radius: 14px; background: var(--celeste-suave); display: grid; gap: 10px; }
   .docente strong { color: #0e4f5c; }
   .enlace-pedir { color: var(--violeta-hondo); font-weight: 600; }
-  .pedir-clave summary { cursor: pointer; color: var(--violeta-hondo); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
-  .pedir-clave form { display: grid; gap: 8px; padding: 4px 0 0; }
+  .enlace-boton {
+    justify-self: start; min-height: 44px; padding: 0; border: none; background: none; cursor: pointer;
+    font: 600 16px var(--font-body); color: var(--violeta-hondo); text-decoration: underline; text-underline-offset: 3px;
+  }
+  .pedir-clave { display: grid; gap: 8px; }
   .pedir-clave input {
     min-height: 48px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--line);
     font: 500 17px var(--font-body); color: var(--ink); background: #fff;
@@ -375,7 +378,6 @@
   .pedir-clave input[aria-invalid="true"] { border-color: #b91c1c; }
   .pedir-clave .opcional { font-weight: 400; color: var(--ink-soft); }
   .pedir-clave .bp { justify-self: start; margin-top: 4px; }
-  .pedir-clave .nota { font-size: 14px; }
   .trampa { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 
   footer { border-top: 1px solid var(--line); padding: 22px 0 calc(22px + env(safe-area-inset-bottom)); color: var(--ink-soft); font-size: 15px; }
@@ -412,6 +414,14 @@
     <button type="button" class="panel-cerrar" id="panel-cerrar" aria-label="Cerrar">×</button>
   </div>
   <div class="panel-cuerpo" id="panel-cuerpo"></div>
+</dialog>
+
+<dialog class="panel" id="panel-pedir" aria-labelledby="pedir-titulo">
+  <div class="panel-cab">
+    <h2 id="pedir-titulo">Pedir mi clave</h2>
+    <button type="button" class="panel-cerrar" id="pedir-cerrar" aria-label="Cerrar">×</button>
+  </div>
+  <div class="panel-cuerpo" id="pedir-cuerpo"></div>
 </dialog>
 
 <main>
@@ -641,6 +651,6 @@ window.addEventListener("hashchange", rutear);
 window.addEventListener("campus:datos", () => { render(); rutear(); });
 window.addEventListener("pageshow", e => { if (e.persisted) rutear(); });
 </script>
-<script src="mi-progreso.js?v=88213f35"></script>
+<script src="mi-progreso.js?v=bf0bccc4"></script>
 </body>
 </html>
