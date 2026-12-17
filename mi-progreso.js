@@ -195,7 +195,7 @@
       b.disabled = true; b.textContent = "Enviando…"; err.textContent = ""; info.textContent = "";
       try {
         await C.pedirClave(valor, document.getElementById("pedir-nombre").value.trim(), document.getElementById("pedir-sitio").value);
-        info.textContent = `Listo. Revisá ${valor} en unos minutos, también en el correo no deseado.`;
+        info.textContent = "Listo. Revisá tu email en unos minutos, también en el correo no deseado.";
         b.textContent = "Enviarme la clave";
         setTimeout(() => { b.disabled = false; }, 15000);
       } catch (e) {
