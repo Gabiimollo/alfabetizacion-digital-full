@@ -17,7 +17,7 @@ window.CAMPUS_CONFIG = {
   // Production URL del webhook del flujo "Campus: enviar claves". Vacío: no se muestra "Enviar claves".
   webhookEnviarClaves: "https://n8n-vv8a.srv2110018.hstgr.cloud/webhook/campus-enviar-claves",
   // Production URL del webhook del flujo "Campus: pedir clave". Vacío: no se muestra "¿Perdiste tu clave o no tenés una?".
-  webhookPedirClave: "",
+  webhookPedirClave: "https://n8n-vv8a.srv2110018.hstgr.cloud/webhook/campus-pedir-clave",
   // Enlace a otro formulario "Pedí tu clave" (por ejemplo, de Google). Se usa solo si webhookPedirClave está vacío.
   formularioClave: ""
 };
