@@ -17,6 +17,7 @@ Mientras `webhookLeer` o `webhookGuardar` estén vacíos en `campus-config.js`, 
 | `leer-progreso.json` | Flujo "Campus: leer progreso". |
 | `guardar-progreso.json` | Flujo "Campus: guardar progreso" (también borra). |
 | `enviar-claves.json` | Flujo "Campus: enviar claves", con la verificación de docente. |
+| `pedir-clave.json` | Flujo "Campus: pedir clave": el formulario "¿Perdiste tu clave o no tenés una?". |
 | `correo-ejemplo.html` | Cómo se ve el correo, con datos ficticios. |
 | `../../campus-config.js` | Las direcciones de los webhooks que usa el Campus. |
 | `../pruebas/claves-n8n.test.js` | Prueba los flujos: `node docente/pruebas/claves-n8n.test.js` |
@@ -25,16 +26,17 @@ Ningún flujo trae credenciales, direcciones privadas ni datos.
 
 ## Lo que guarda la base
 
-Base `campus` (o el nombre que elijas), dos colecciones:
+Base `campus` (o el nombre que elijas), tres colecciones:
 
 | Colección | Documento | Quién lo escribe |
 |---|---|---|
 | `claves` | `{ id, emitida, docente, usada }` | `id`, `emitida` y `docente`: el envío de claves, según la columna Docente de la planilla. `usada`: el primer ingreso. |
 | `progreso` | `{ id, datos, actualizado }` | El flujo guardar progreso. |
+| `pedidos` | `{ id, fecha, tipo }` | El flujo pedir clave, para los límites. `id` es el SHA-256 del correo (nunca el correo). Se borran solos a las 24 horas. |
 
 `id` es el SHA-256 (hexadecimal) de la clave sin guiones ni espacios, en mayúsculas. Con el `id` no se puede reconstruir la clave.
 
-## Los cuatro flujos
+## Los flujos
 
 Todos los webhooks aceptan solo POST y solo el origen del Campus. El Campus manda la clave en el cuerpo (`{ "clave": "..." }`), nunca en la dirección.
 
@@ -63,7 +65,19 @@ El botón **Enviar claves** solo aparece si la cuenta es docente y `webhookEnvia
 5. **Anotar en la planilla**: *Enviada* con fecha y hora, o *Error*.
 6. **Contar** → **Responder al Campus** con `{ enviadas, pendientes, errores }`.
 
-Si cambiás el algoritmo de `claves.js`, copiá el bloque marcado "bloque compartido con n8n" en todos los nodos **Validar clave** y en **Armar claves y correos**. La prueba avisa si quedaron distintos.
+### 5. Pedir clave (`campus-pedir-clave`)
+El formulario "¿Perdiste tu clave o no tenés una?" del panel Mi progreso manda `{ correo, nombre, sitio }`.
+1. **Validar pedido**: si el correo no tiene formato válido → **Responder 400**. Si no, **Responder OK** enseguida, siempre igual, mande o no el correo: así nadie averigua qué correos están en la planilla.
+2. Si el campo escondido `sitio` vino completo (lo llenan los bots), no hace nada más.
+3. **Hash del correo** → **Borrar pedidos viejos** y **Pedidos de hoy** (colección `pedidos`) → **Leer planilla** → **Decidir**:
+   - Límites (en el nodo **Configuración**): 3 pedidos por correo cada 24 horas, 15 minutos entre uno y otro, 30 claves nuevas y 100 pedidos en total por día. Si se pasa, no manda nada.
+   - Si el correo ya tiene clave en la planilla, **reenvía la misma**: el progreso sigue igual.
+   - Si no, genera una clave nueva, la registra en `claves` (con Docente si su fila dice Sí) y la manda.
+4. **Enviar correo** (el mismo correo que el envío de claves) → **Agregar fila** (correo nuevo) o **Actualizar fila** (Clave, Estado *Enviada* o *Error*, Enviada el) → **Anotar pedido**.
+
+Las claves salen solas, sin que nadie las apruebe: cualquiera que escriba un correo recibe una. Los límites cuidan el cupo diario de Gmail, que comparte con el envío de claves.
+
+Si cambiás el algoritmo de `claves.js`, copiá el bloque marcado "bloque compartido con n8n" en todos los nodos **Validar clave**, en **Armar claves y correos** y en **Decidir** (pedir clave). La prueba avisa si quedaron distintos.
 
 ## Lo que tenés que hacer, una vez
 
@@ -117,8 +131,12 @@ Con el Campus publicado, aparece el botón **Mi progreso**.
 2. Entrá al Campus con esa clave (Mi progreso > Tengo una clave): aparece **Enviar claves**.
 3. Antes de enviar al grupo, probá con otro correo tuyo como Pendiente y Docente vacío: esa clave entra, pero no ve Enviar claves.
 
-### 6. Opcional: "Pedí tu clave"
-Un formulario (Google o Form Trigger de n8n) que agregue la fila con Estado **Pendiente**. Pegá su enlace en `formularioClave` de `campus-config.js` y el panel muestra **No tengo clave: pedila acá**. Conviene que el envío siga siendo con el botón, después de mirar la lista: si fuera automático, cualquiera podría hacer que tu Gmail escriba a direcciones ajenas.
+### 6. "¿Perdiste tu clave o no tenés una?"
+1. Importá `pedir-clave.json` como los otros: credencial de MongoDB en sus cuatro nodos de MongoDB, Google Sheets en **Leer planilla**, **Agregar fila** y **Actualizar fila**, y Gmail en **Enviar correo**. En **Configuración**, el id de la planilla.
+2. Activalo y copiá su **Production URL** en `webhookPedirClave` de `campus-config.js`. Con eso el panel muestra el formulario.
+3. Probalo con un correo tuyo que esté en la planilla (te llega la misma clave) y con uno que no esté (te llega una nueva y aparece la fila).
+
+`formularioClave` sigue sirviendo para enlazar otro formulario, pero solo se usa si `webhookPedirClave` está vacío.
 
 ## Un límite del nodo Gmail
 
