@@ -143,7 +143,7 @@ Xavier Mitjana propone guardar esas cuatro cosas en una **carpeta del agente**, 
 
 #### Los cuatro archivos y el manual
 - **contexto:** cómo trabaja el área: a quién le escribe, el tono, las normas y lo que nunca se hace.
-- **habilidades:** las recetas paso a paso de cada tarea. Es la skill del tema 2.
+- **habilidades:** las recetas paso a paso de cada tarea, como la skill del tema 2.
 - **memoria:** los criterios que van apareciendo cuando corregís a la IA.
 
 Habilidades y memoria **arrancan vacías**. No se llenan a mano: se llenan con lo que sale de trabajar con la IA.
