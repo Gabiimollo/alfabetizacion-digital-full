@@ -1,6 +1,7 @@
 """Genera, a partir de los .md de las clases:
   - cursos/contenido.js : una copia de todas las clases (respaldo si el navegador no deja leer los .md)
   - cursos/indice.js    : los nodos del camino de cada clase (temas, cofre, práctica, quiz y tarea)
+y después actualiza los números de versión de los archivos en las páginas (versionar.py).
 Correr después de modificar cualquier clase:  python3 empaquetar.py"""
 import json, glob, os, re
 
@@ -70,3 +71,6 @@ with open(os.path.join(base, "cursos", "indice.js"), "w", encoding="utf-8") as f
     f.write("/* Nodos del camino de cada clase. Se genera con empaquetar.py: no editar a mano. */\n")
     f.write("window.INDICE = " + json.dumps(indice, ensure_ascii=False, indent=1) + ";\n")
 print(len(contenido), "clases empaquetadas")
+
+import versionar
+versionar.main()

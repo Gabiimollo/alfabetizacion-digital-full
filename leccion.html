@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="actividades.css">
+<link rel="stylesheet" href="actividades.css?v=ee61a4e8">
 <style>
   /* Modo lección: una pantalla por vez, como en una app de idiomas.
      Arriba: salir y barra de avance. En el medio: el contenido. Abajo: los botones. */
@@ -260,11 +260,11 @@
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
-<script src="campus-config.js"></script>
-<script src="sync.js"></script>
-<script src="cursos/cursos.js"></script>
-<script src="cursos/examenes.js"></script>
-<script src="actividades.js"></script>
+<script src="campus-config.js?v=f8419e88"></script>
+<script src="sync.js?v=2a2aed6b"></script>
+<script src="cursos/cursos.js?v=0b16074e"></script>
+<script src="cursos/examenes.js?v=0a83c851"></script>
+<script src="actividades.js?v=b625c111"></script>
 <script>
 const CURSOS = window.CURSOS || [];
 const COLORES = {
@@ -1189,7 +1189,7 @@ function contenidoEmpaquetado(id) {
   return new Promise(resolve => {
     if (window.CONTENIDO) return resolve(window.CONTENIDO[id] || "");
     const sc = document.createElement("script");
-    sc.src = "cursos/contenido.js";
+    sc.src = "cursos/contenido.js?v=95217251";
     sc.onload = () => resolve((window.CONTENIDO || {})[id] || "");
     sc.onerror = () => resolve("");
     document.head.append(sc);
