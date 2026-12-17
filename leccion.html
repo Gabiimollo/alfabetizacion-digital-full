@@ -1189,7 +1189,7 @@ function contenidoEmpaquetado(id) {
   return new Promise(resolve => {
     if (window.CONTENIDO) return resolve(window.CONTENIDO[id] || "");
     const sc = document.createElement("script");
-    sc.src = "cursos/contenido.js?v=7b6457b2";
+    sc.src = "cursos/contenido.js?v=b4823e75";
     sc.onload = () => resolve((window.CONTENIDO || {})[id] || "");
     sc.onerror = () => resolve("");
     document.head.append(sc);
